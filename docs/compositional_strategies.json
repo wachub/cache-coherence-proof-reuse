@@ -1,0 +1,505 @@
+{
+  "format": "cache-proof-compositional-strategies/v1",
+  "purpose": "Agent-readable index of implemented proof decomposition and reuse strategies, with evidence and limits. This is an index, not a proof certificate.",
+  "repository_scope": {
+    "model": "abstract asynchronous directory cache with two private speculative stores and one speculative read per core",
+    "protocols": [
+      "MSI",
+      "MESI",
+      "MOESI"
+    ],
+    "current_branch": "feature/mesi-moesi-composable",
+    "historical_experiments_preserved": true
+  },
+  "evidence_interpretation": {
+    "unsat": "No violating step exists under the query assumptions; Z3 and the SMT encoding are trusted.",
+    "sat": "A satisfying model exists; a reachable execution is claimed only when initialization and actual transitions are replayed.",
+    "derived": "Logical substitution into checked premises; not an additional solver result.",
+    "unknown": "No proof.",
+    "historical": "Recorded result from the stated release; rerun the linked command after source or solver changes.",
+    "hashes": "Identify exact formulas or sources; they do not authenticate a solver answer."
+  },
+  "strategies": [
+    {
+      "id": "typed_transition_family_contracts",
+      "kind": "inductive_safety_decomposition",
+      "introduced": "v1.3",
+      "applies_to": "unchanged combined speculative MSI model",
+      "reusable_unit": "One transition family's typed architectural effect and local invariant-preservation obligations",
+      "method": "Partition all speculative transitions into seven known families; prove initialization, inherited-step framing, per-family invariant preservation and exact typed architectural effects. Dependency-sliced SMT contexts permit exact-query reuse for unaffected families.",
+      "families": [
+        "store_stage",
+        "resolve_speculation",
+        "store_issue",
+        "load_forward",
+        "load_cache_capture",
+        "load_retire",
+        "load_replay"
+      ],
+      "reuse_conditions": [
+        "Complete transition partition; unknown action names fail",
+        "Same local declarations, invariants, effect contract, transition formula and solver settings",
+        "Fresh checks for changed steps, shared context, baseline and full combined induction before release"
+      ],
+      "results": [
+        {
+          "claim": "29 contract obligations per configuration; seven families partition 76 transition schemas at 4 cores/2 lines and 108 at 4 cores/3 lines",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "documented_historical",
+          "evidence": [
+            "docs/COMPOSITIONAL_VERIFICATION.md"
+          ],
+          "reproduce": "python tools/compositional_verify.py --cores 4 --lines 2 --no-cache --baseline --full-regression --check-mutants --output-dir /tmp/compositional_4c2l"
+        }
+      ],
+      "negative_controls": [
+        "unvalidated_read",
+        "premature_read",
+        "stuttering_store_issue"
+      ],
+      "does_not_establish": [
+        "Full sequential-consistency trace refinement",
+        "Temporal liveness",
+        "Arbitrary cores or queue depths"
+      ],
+      "implementation": [
+        "tools/compositional_verify.py"
+      ],
+      "verification_commands": [
+        "python tools/compositional_verify.py --cores 4 --lines 2 --no-cache --baseline --full-regression --check-mutants --output-dir /tmp/compositional_4c2l",
+        "python tools/compositional_verify.py --cores 4 --lines 3 --no-cache --baseline --full-regression --check-mutants --output-dir /tmp/compositional_4c3l"
+      ],
+      "documentation": [
+        "docs/COMPOSITIONAL_VERIFICATION.md",
+        "docs/COMPOSITIONAL_QUICKSTART.md"
+      ]
+    },
+    {
+      "id": "template_guided_effect_inference",
+      "kind": "contract_inference_and_compatibility",
+      "introduced": "v1.4",
+      "applies_to": "the seven existing speculative transition families",
+      "reusable_unit": "An inferred one-step effect contract within a four-effect authored vocabulary",
+      "method": "Check family feasibility, completeness against the effect vocabulary, eliminate unnecessary effect kinds with SMT, and check the selected contract against the actual transition formula. Compare with the previous contract to reject weakening.",
+      "effect_vocabulary": [
+        "stutter",
+        "issue_store",
+        "retire_read",
+        "replay_read"
+      ],
+      "reuse_conditions": [
+        "Previously certified contract provided for an extension",
+        "Exact unchanged local SMT context and solver settings for exact-query reuse",
+        "Shared abstraction fingerprint unchanged, or rebuilt and revalidated",
+        "New or changed deltas freshly checked and full combined induction run for release"
+      ],
+      "results": [
+        {
+          "claim": "All seven family coverage checks passed; inferred effect choices matched the independently authored v1.3 contracts",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass",
+          "evidence": [
+            "docs/results/auto_contracts_4cores_2lines.json",
+            "docs/results/auto_contracts_4cores_3lines.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "unvalidated read retirement",
+        "premature read retirement",
+        "stuttering store issue rejected by previous-contract compatibility"
+      ],
+      "does_not_establish": [
+        "Automatic discovery of effects outside the authored vocabulary",
+        "Full sequential consistency",
+        "Reachability of each SAT feasibility state"
+      ],
+      "implementation": [
+        "tools/infer_ordering_contracts.py"
+      ],
+      "verification_commands": [
+        "python tools/infer_ordering_contracts.py --cores 4 --lines 2 --no-cache --output-dir /tmp/auto_contracts_4c2l",
+        "python tools/infer_ordering_contracts.py --cores 4 --lines 3 --no-cache --output-dir /tmp/auto_contracts_4c3l"
+      ],
+      "documentation": [
+        "docs/AUTOMATIC_ORDERING_CONTRACTS.md",
+        "docs/CONTRACT_SYNTHESIS_QUICKSTART.md"
+      ]
+    },
+    {
+      "id": "handoff_guarantee_audit_and_client_reuse",
+      "kind": "assume_guarantee_applicability",
+      "introduced": "handoff contract extension",
+      "applies_to": "MESI/MOESI baseline and pairwise acknowledgement handlers at selected concrete sizes",
+      "reusable_unit": "Three interface-level Read/Store/CAS client lemmas per configured core",
+      "method": "Audit nine authored handoff guarantees against actual candidate transitions; prove fresh backend initialization/induction, client projection and each actual completion-to-client-operation bridge before reusing the identical client lemma. Compare transition formulas and localize failed guarantees.",
+      "reuse_conditions": [
+        "Reference guarantee vocabulary and successful audit unchanged",
+        "Fresh candidate safety, all nine guarantees, projection and operation bridges",
+        "Exact client lemma query bytes, solver version/settings and artifacts",
+        "Rejected mutants receive no lemma reuse"
+      ],
+      "results": [
+        {
+          "claim": "Twelve client lemmas initially solved and 84 later applications reused in the four-core, two/three-line MESI/MOESI release; complete concrete induction remained fresh",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass",
+          "evidence": [
+            "docs/results/handoff_contracts_release.json",
+            "docs/results/handoff_moesi_integration.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "deliberately broken handoff candidates with initialized, replayed contract failures",
+        "unknown action or changed contract vocabulary fails"
+      ],
+      "does_not_establish": [
+        "Transfer of arbitrary concrete MSI proof certificates",
+        "Full sequential-consistency trace refinement",
+        "Global temporal progress from local handoff checks"
+      ],
+      "implementation": [
+        "tools/verify_handoff.py",
+        "tools/handoff_contracts.py",
+        "tools/handoff_evidence.py",
+        "experiments/14_handoff_contracts/handoff_model.py"
+      ],
+      "verification_commands": [
+        "python tools/verify_handoff.py --cores 4 --lines 2 3 --variant both --candidate batch_ack --check-mutants --no-cache --output-dir /tmp/handoff_checks"
+      ],
+      "documentation": [
+        "docs/HANDOFF_CONTRACTS.md"
+      ]
+    },
+    {
+      "id": "local_client_safety_composition_rule",
+      "kind": "logical_rule_and_instantiation",
+      "introduced": "local cache composition extension",
+      "applies_to": "Read/Store/CAS completions over selected MESI/MOESI backends",
+      "reusable_unit": "Generic rule I=>K, I&B=>A, K&A=>P therefore I&B=>P, plus client operation lemmas",
+      "method": "Check the generic rule with unconstrained Booleans, prove concrete invariant-to-client projection and actual-step bridge, then substitute these checked premises into the rule for each core, line and operation. Separately check that handoff guarantees supply the next client invariant.",
+      "reuse_conditions": [
+        "Generic rule and all three premises available",
+        "Fresh backend initialization/induction, handoff guarantees, projection and actual-step bridges",
+        "Exact query and source hashes match for reused client lemmas",
+        "Every derived application records its premise hashes"
+      ],
+      "results": [
+        {
+          "claim": "One UNSAT generic rule; 20 guarantee-supply checks; 240 derived local conclusions with zero additional solver calls per application; 12 initially solved client lemmas and 84 reuses",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass",
+          "evidence": [
+            "docs/results/cache_composition_rule.json",
+            "docs/results/composition_robustness.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "Removing any of the rule's three premises yields SAT",
+        "Dropping readable-data freshness yields SAT",
+        "Broken pair wait update violates local descent"
+      ],
+      "does_not_establish": [
+        "Abadi-Lamport temporal composition theorem",
+        "Global deadlock or starvation freedom by this local rule",
+        "Full sequential consistency"
+      ],
+      "implementation": [
+        "tools/cache_composition.py",
+        "tools/verify_handoff.py"
+      ],
+      "verification_commands": [
+        "python tools/verify_handoff.py --cores 4 --lines 2 3 --variant both --candidate batch_ack --check-mutants --no-cache --output-dir /tmp/cache_composition_checks"
+      ],
+      "documentation": [
+        "docs/CACHE_COMPOSITION_RULE.md"
+      ]
+    },
+    {
+      "id": "local_pair_ack_progress_obligations",
+      "kind": "local_enabledness_and_rank_decomposition",
+      "introduced": "local cache composition extension",
+      "applies_to": "pairwise acknowledgement handler at selected MESI/MOESI core and line counts",
+      "reusable_unit": "Constructive enabledness and two-wait-bit descent for each line and unordered core pair",
+      "method": "Substitute a complete next-state assignment into the actual pair transition to witness a legal successor when both acknowledgements are ready; prove every actual pair transition removes exactly two wait obligations.",
+      "reuse_conditions": [
+        "Same pair-handler transition and wait-count definition",
+        "All next-state fields explicitly framed",
+        "Fresh concrete backend induction and progress checks for changed handlers"
+      ],
+      "results": [
+        {
+          "claim": "120 local pair enabledness/descent checks passed across the four-core, two/three-line MESI/MOESI release matrix",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass",
+          "evidence": [
+            "docs/results/cache_composition_rule.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "Broken pair update retaining one wait obligation yields SAT rank violation"
+      ],
+      "does_not_establish": [
+        "That a ready pair eventually arises",
+        "That an enabled handler is scheduled",
+        "Global deadlock or starvation freedom"
+      ],
+      "implementation": [
+        "tools/cache_composition.py",
+        "tools/verify_handoff.py"
+      ],
+      "verification_commands": [
+        "python tools/verify_handoff.py --cores 4 --lines 2 3 --variant both --candidate batch_ack --check-mutants --no-cache --output-dir /tmp/pair_progress_checks"
+      ],
+      "documentation": [
+        "docs/CACHE_COMPOSITION_RULE.md"
+      ]
+    },
+    {
+      "id": "symbolic_line_client_composition",
+      "kind": "parameterized_abstract_interface_safety",
+      "introduced": "arbitrary-line client extension",
+      "applies_to": "abstract client interface at fixed core count; concrete MESI/MOESI backends only at selected line counts",
+      "reusable_unit": "Line-local client preservation and framing with symbolic active and observer indices",
+      "method": "Use SMT arrays and symbolic N, active and observer indices to check initialization, Read/Store/CAS preservation, operation correspondence, result correctness and framing. Universal observer generalization and mathematical induction lift the one-step checks to every finite positive abstract line count.",
+      "reuse_conditions": [
+        "N is positive; active and observer in range",
+        "Environment satisfies its authored permission/value contract and frames other lines",
+        "Core count and abstract interface semantics fixed",
+        "Fresh concrete projection/bridge and backend induction for each selected implementation count"
+      ],
+      "results": [
+        {
+          "claim": "51 UNSAT symbolic-line obligations at four fixed cores, three initialized SAT operation witnesses and an unframed-store SAT negative control",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": "any_finite_positive_abstract"
+            }
+          ],
+          "status": "recorded_pass_with_documented_induction_lift",
+          "evidence": [
+            "docs/results/arbitrary_line_composition.json",
+            "docs/results/composition_robustness.json"
+          ]
+        },
+        {
+          "claim": "Concrete four-line MESI/MOESI example checked separately at three cores",
+          "configurations": [
+            {
+              "cores": 3,
+              "lines": 4
+            }
+          ],
+          "status": "recorded_pass",
+          "evidence": [
+            "docs/results/arbitrary_line_composition.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "unframed cross-line store",
+        "far-apart symbolic observer indices"
+      ],
+      "does_not_establish": [
+        "All-line concrete MESI/MOESI implementation theorem",
+        "Arbitrary core count",
+        "Temporal progress"
+      ],
+      "implementation": [
+        "tools/line_composition.py",
+        "tools/verify_handoff.py"
+      ],
+      "verification_commands": [
+        "python tools/line_composition.py --cores 4 --timeout-ms 30000 --output-dir /tmp/any_line_checks",
+        "python tools/verify_handoff.py --cores 3 --lines 4 --variant both --candidate batch_ack --no-cache --timeout-ms 30000 --output-dir /tmp/concrete_four_line_checks"
+      ],
+      "documentation": [
+        "docs/ARBITRARY_LINE_COMPOSITION.md"
+      ]
+    },
+    {
+      "id": "conditional_temporal_state_machine_lifting",
+      "kind": "related_general_theorem_not_automatic_safety_reuse",
+      "introduced": "starvation freedom extension",
+      "applies_to": "issued architectural operations on selected MESI/MOESI configurations, under explicit infinite-trace fairness",
+      "reusable_unit": "Lean theorem parameterized by state, core and line types, consuming local rank and frontend obligations",
+      "method": "Lift local invariant/rank/enablement/identity premises along an infinite state-machine trace. A pending-request rank decreases on fair internal steps; weak ask fairness and strong completion fairness yield the first completion of the same issued command.",
+      "reuse_conditions": [
+        "Fresh full concrete invariant induction and local SMT premises for each backend",
+        "Weak fairness of each line's combined service/start event",
+        "Weak fairness of each core's ask event",
+        "Strong fairness of each core's completion event",
+        "SMT encoding and solver validity remain trusted when applying the Lean theorem"
+      ],
+      "results": [
+        {
+          "claim": "Lean kernel checked the general conditional theorem; 4,444 concrete UNSAT obligations, 16 expected SAT controls and 32 initialized/replayed completion traces across eight four-core cases",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass_with_trusted_smt_to_lean_mapping",
+          "evidence": [
+            "docs/results/starvation_freedom.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "old weak invariant permits incompatible active grant",
+        "unfair arbiter violates rank nonincrease",
+        "Lean abstract weak-completion-fairness counterexample"
+      ],
+      "does_not_establish": [
+        "Unconditional scheduler fairness",
+        "All-size concrete backend theorem",
+        "Retirement of unconfirmed speculative work",
+        "Full sequential consistency",
+        "Kernel replay of concrete SMT validity"
+      ],
+      "implementation": [
+        "tools/starvation_verify.py",
+        "proofs/Starvation.lean",
+        "proofs/StarvationState.lean",
+        "proofs/StarvationCounterexamples.lean"
+      ],
+      "verification_commands": [
+        "python tools/starvation_verify.py --cores 4 --lines 2 3 --variant both --candidate both --output-dir /tmp/starvation_checks"
+      ],
+      "documentation": [
+        "docs/STARVATION_FREEDOM.md"
+      ]
+    },
+    {
+      "id": "ordinary_sc_forward_simulation",
+      "kind": "sequential_memory_trace_refinement",
+      "introduced": "ordinary-path SC extension",
+      "applies_to": "Ordinary-only MESI/MOESI view at checked finite sizes; speculative delta excluded",
+      "reusable_unit": "Generic Lean finite-run simulation lifting plus explicit sequential Read/Store/CAS reference machine",
+      "method": "Project coherent memory and outstanding CPU commands; check every retained concrete step as a call, matching completion or reference stutter. Lean lifts invariant-preserving local laws to a sequential completion history with per-core call order.",
+      "reuse_conditions": [
+        "Fresh initialization and complete invariant induction",
+        "Fresh simulation of every retained step, including all cross-line frames and command identity",
+        "One issued command per core, initially none",
+        "Concrete SMT encoding, solver validity and SMT-to-Lean interpretation trusted",
+        "No transfer to excluded speculative actions"
+      ],
+      "results": [
+        {
+          "claim": "Ordinary-path finite-execution operational SC via Lean lifting and fresh concrete simulation; initialized operation traces, reachable wrong-read control and bounded two-line publication checks",
+          "configurations": [
+            {
+              "cores": 4,
+              "lines": 2
+            },
+            {
+              "cores": 4,
+              "lines": 3
+            }
+          ],
+          "status": "recorded_pass_with_trusted_smt_to_lean_mapping",
+          "evidence": [
+            "docs/results/sc_ordinary_refinement.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "Wrong returned read value has initialized/replayed SAT violation",
+        "Cross-line memory corruption violates simulation",
+        "Busy-core reissue violates call discipline"
+      ],
+      "does_not_establish": [
+        "Full combined speculative-system SC theorem",
+        "All-size concrete backend correctness",
+        "Native kernel replay of concrete SMT validity",
+        "ISA/program-counter refinement"
+      ],
+      "implementation": [
+        "tools/sc_refinement.py",
+        "proofs/SequentialConsistency.lean"
+      ],
+      "verification_commands": [
+        "python3 tools/sc_refinement.py --cores 4 --lines 2 3 --variant both --candidate both --output-dir /tmp/sc_ordinary_checks"
+      ],
+      "documentation": [
+        "docs/SC_REFINEMENT.md"
+      ]
+    }
+  ],
+  "open_proof_goals": [
+    {
+      "id": "full_sc_trace_refinement",
+      "status": "unproved",
+      "description": "Full combined speculative-system trace refinement remains open. The ordinary-only path now has fresh per-step SMT simulation and a Lean general finite-trace lifting theorem; concrete SMT validity/interpretation remain trusted."
+    },
+    {
+      "id": "all_size_concrete_backend",
+      "status": "unproved",
+      "description": "Concrete MESI/MOESI induction and interface correspondence for arbitrary positive core and line counts."
+    },
+    {
+      "id": "speculative_preissue_progress",
+      "status": "unproved",
+      "description": "Fairness and stability premises sufficient to force unconfirmed speculative work to issue or retire."
+    },
+    {
+      "id": "independently_checked_smt_certificates",
+      "status": "unproved",
+      "description": "Replay concrete Z3 UNSAT proof objects in an independent checker or Lean."
+    }
+  ]
+}

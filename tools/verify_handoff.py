@@ -18,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from handoff_contracts import ClientContract, HandoffSpec, handoff_clauses, transition_diff, a, o, neg, eq
 from handoff_evidence import Evidence, sha, macro_goals, find_trace, seeds, permission_bad
+from cache_composition import (RULE_DECLARATIONS, rule_goal, contract_projection_goals,
+                               ack_progress_goals, compose_applications, backend_safety_goals)
+from line_composition import verify_symbolic_lines
+from proof_run import tracked_report
 
 
 EXPLANATIONS = {
@@ -34,13 +38,7 @@ EXPLANATIONS = {
 
 
 def full_goals(m):
-    return {
-        "initial": a(m.init(), neg(m.inv())),
-        "induction": a(m.inv(), m.T(), neg(m.inv(True))),
-        "badflag": a(m.inv(), m.v("bad")),
-        "speculative_interface": a(m.inv(), o(*(f for _, f in m.delta_steps())), neg(m.interface_contract())),
-        **{f"line{line}_safety": a(m.inv(), m.map_line(m.p.bad(), line)) for line in range(m.k)},
-    }
+    return backend_safety_goals(m)
 
 
 def run_goals(evidence, prefix, declarations, goals):
@@ -124,6 +122,10 @@ def report_markdown(report):
     lines = ["# Ownership-handoff audit and client-proof reuse", "",
              f"Z3 `{report['solver_version']}`; Python `{report['python_version']}`. "
              f"Suite passed: **{report['passed']}**.", "",
+             "The local safety composition rule is solver checked. Each derived cache completion cites its rule, projection, bridge and client lemma artifacts.",
+             "The abstract client line rule uses symbolic indices for any finite positive line count at the configured core count; concrete backend checks remain per selected count.",
+             "Handoff contracts supply the next client invariant; pair-ack enabledness and wait-count descent are checked locally.",
+             "These are not a mechanization of Abadi–Lamport's temporal composition theorem, a global deadlock proof or a global liveness proof.", "",
              "The contract vocabulary and scenario prefixes are authored. Guarantee checks, "
              "formula diffs, failing-transition localization and bounded suffix selection are automatic.", "",
              "| Model | Edit | Contract | Fresh safety/bridges | Client lemmas reused | Reachable evidence |",
@@ -187,11 +189,31 @@ def report_markdown(report):
     return "\n".join(lines)
 
 
-def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants=True, timeout_ms=30000):
+def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants=True,
+        timeout_ms=30000, candidate="batch_ack"):
+    with tracked_report(output) as finish:
+        report = _run(output, cores, lines, variants, check_mutants, timeout_ms, candidate)
+        finish(report)
+        return report
+
+
+def _run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants=True,
+         timeout_ms=30000, candidate="batch_ack"):
     if cores < 3 or not lines or any(k < 1 for k in lines) or not variants:
         raise ValueError("This witness suite requires >=3 cores and positive line counts")
+    if candidate not in ("baseline", "batch_ack"):
+        raise ValueError("Unknown candidate backend")
     start = time.monotonic()
     evidence = Evidence(output, timeout_ms)
+    rule = evidence.check("composition_rule/local_safety", RULE_DECLARATIONS, rule_goal())
+    controls = [evidence.check(f"composition_rule/missing_{premise}", RULE_DECLARATIONS,
+                              rule_goal(omit=premise), expected="sat")
+                for premise in ("projection", "bridge", "client")]
+    if not rule["passed"] or not all(r["passed"] for r in controls):
+        raise RuntimeError("Local composition rule or its negative controls failed")
+    symbolic_lines = verify_symbolic_lines(evidence, cores)
+    if not symbolic_lines["passed"]:
+        raise RuntimeError("Arbitrary-line abstract client composition failed")
     client = ClientContract(cores)
     client_goals = client.goals()
     original = {name: evidence.check(f"client_reference/{name}", client.declarations(), goal)
@@ -200,6 +222,11 @@ def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants
         raise RuntimeError("Reference client proof failed")
     report = {"solver_version": evidence.version, "python_version": sys.version.split()[0],
               "timeout_ms": timeout_ms, "seed": evidence.seed, "models": [],
+              "client_operations": ["read", "store", "cas"], "candidate": candidate,
+              "composition_rule": rule, "rule_negative_controls": controls,
+              "symbolic_lines": symbolic_lines,
+              "composition_scope": "Solver-checked local safety rule; not the full temporal Abadi–Lamport theorem",
+              "progress_scope": "Pair-ack enabledness and wait-count descent only; global deadlock/liveness unproved",
               "client_lemmas_initially_solved": len(original), "client_lemmas_reused": 0,
               "source_sha256": source_manifest(), "passed": True}
     first = True
@@ -207,7 +234,7 @@ def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants
         for variant in variants:
             baseline = HandoffSpec(cores, k, variant, "baseline")
             reference = None
-            edits = ["baseline", "batch_ack"]
+            edits = ["baseline"] if candidate == "baseline" else ["baseline", "batch_ack"]
             if check_mutants:
                 edits += ["early_ack", "early_grant", "early_release", "drop_dirty"]
             for edit in edits:
@@ -220,17 +247,26 @@ def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants
                         "transition_count": len(m.steps()),
                         "transition_sha256": sha(m.T()), "invariant_sha256": sha(m.inv())}
                 if edit in ("baseline", "batch_ack"):
-                    gates = list(audited["checks"])
+                    item["initial_state"] = evidence.check(prefix + "/initial_reachable", m.declarations(),
+                                                           m.init(), expected="sat")
+                    gates = [rule, *symbolic_lines["checks"], *audited["checks"]]
                     gates += run_goals(evidence, prefix + "/full", m.declarations(), full_goals(m))
                     gates += run_goals(evidence, prefix + "/bridge", m.declarations(), client.bridge_goals(m))
+                    contract_supply = run_goals(evidence, prefix + "/contract_supply", m.declarations(),
+                                               contract_projection_goals(client, m))
+                    gates += contract_supply
+                    item["contract_supply"] = contract_supply
                     if edit == "batch_ack":
                         gates += run_goals(evidence, prefix + "/macro", m.declarations(), macro_goals(baseline, m))
                         item["witness"] = positive_witness(m, evidence, prefix)
-                    item["fresh_gates_passed"] = all(r["passed"] for r in gates)
+                        local_progress = run_goals(evidence, prefix + "/local_progress", m.declarations(), ack_progress_goals(m))
+                        gates += local_progress
+                        item["local_progress"] = local_progress
+                    item["fresh_gates_passed"] = all(r["passed"] for r in gates) and item["initial_state"]["passed"]
                     item["gates"] = gates
                     # No client reuse is authorized if even one fresh gate fails.
                     item["client_lemmas_reused"] = 0
-                    if item["fresh_gates_passed"]:
+                    if item["fresh_gates_passed"] and (edit == "baseline" or item["witness"]["reachable"]):
                         if not first:
                             item["client_proofs"] = [evidence.reuse(f"{prefix}/client/{name}",
                                 client.declarations(), goal, original[name], gates)
@@ -239,6 +275,8 @@ def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants
                         else:
                             item["client_proofs"] = list(original.values())
                             first = False
+                        item["composition_applications"] = compose_applications(
+                            evidence, client, m, prefix, rule, item["client_proofs"], gates)
                     item["passed"] = item["fresh_gates_passed"] and (
                         edit == "baseline" or item["witness"]["reachable"])
                     if edit == "baseline":
@@ -263,7 +301,6 @@ def run(output, cores=4, lines=(2, 3), variants=("MESI", "MOESI"), check_mutants
     report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     report["records"] = evidence.records
     report["source_sha256"] = source_manifest()
-    (evidence.root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     (evidence.root / "REPORT.md").write_text(report_markdown(report))
     return report
 
@@ -274,14 +311,17 @@ def main():
     ap.add_argument("--lines", type=int, nargs="+", default=[2, 3])
     ap.add_argument("--variant", choices=("MESI", "MOESI", "both"), default="both")
     ap.add_argument("--check-mutants", action="store_true")
+    ap.add_argument("--candidate", choices=("baseline", "batch_ack"), default="batch_ack",
+                    help="Check the baseline only, or compare it with pairwise acknowledgement handling")
     ap.add_argument("--no-cache", action="store_true", help="Explicit release flag; backend checks are always fresh. In-run client-theorem reuse remains measured.")
     ap.add_argument("--timeout-ms", type=int, default=30000)
     ap.add_argument("--output-dir", type=Path, default=ROOT / "artifacts/handoff_contracts")
     args = ap.parse_args()
     variants = ("MESI", "MOESI") if args.variant == "both" else (args.variant,)
-    report = run(args.output_dir, args.cores, args.lines, variants, args.check_mutants, args.timeout_ms)
+    report = run(args.output_dir, args.cores, args.lines, variants, args.check_mutants,
+                 args.timeout_ms, args.candidate)
     print(json.dumps({key: report[key] for key in (
-        "passed", "solver_version", "seconds", "client_lemmas_initially_solved", "client_lemmas_reused")}, indent=2))
+                  "passed", "solver_version", "seconds", "client_lemmas_initially_solved", "client_lemmas_reused")}, indent=2))
     return 0 if report["passed"] else 1
 
 

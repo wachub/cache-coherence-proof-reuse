@@ -10,13 +10,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'experiments/12_mesi_moesi'))
 from extended_system import ExtendedFairSpec
+from z3_output import single_check_sat_status
 from cache_smt_verifier import z3_smt,a,o,neg,eq,imp
 
 def emit(m,od,label,goal,timeout=20000, expected='unsat'):
     query=f'(set-option :timeout {timeout})\n'+m.declarations()+'\n(assert '+goal+')\n(check-sat)\n'
     digest=hashlib.sha256(query.encode()).hexdigest()
     (od/(label+'.smt2')).write_text(query)
-    t=time.monotonic();raw=z3_smt(query).strip();result=raw.splitlines()[0] if raw else 'error'
+    t=time.monotonic();raw=z3_smt(query);result=single_check_sat_status(raw)
     return {'check':label,'result':result,'expected':expected,'passed':result==expected,
             'sha256':digest,'seconds':round(time.monotonic()-t,4),'bytes':len(query)}
 

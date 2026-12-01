@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "solver_version": "4.8.12.0",
+  "cores": 4,
+  "lines": [
+    2,
+    3
+  ],
+  "variants": [
+    "MESI",
+    "MOESI"
+  ],
+  "store_slots": 2,
+  "speculative_reads": 1,
+  "timeout_ms": 30000,
+  "seconds": 189.8019,
+  "cases": 24,
+  "initial_states_sat": 8,
+  "client_lemmas_reused": 84,
+  "unsafe_variant_reuse": 0,
+  "symbolic_line_checks": 51,
+  "source_sha256": {
+    "experiments/09_combined_speculative_reads_writes/cache_smt_verifier.py": "26adc36cc8d01cfd56dfd14a66818e309bc914a52e3b0b56027d82078216ec3c",
+    "experiments/09_combined_speculative_reads_writes/combined_speculative_model.py": "05ee328437b98acfbf677d2c6c3ad741b4416359daee9cde3f4f316fb81bd1cf",
+    "experiments/09_combined_speculative_reads_writes/sc_msi_4core_verifier.py": "e69d4e28c547c8e32fa383a4602ed9eb41b1a5b8374f049ac07c6c454d83491c",
+    "experiments/10_fair_progress/fair_progress_model.py": "96b33d6b11635bcae5873abe5beb30c121ac2e6822f28f81eaad7d17552eceae",
+    "experiments/12_mesi_moesi/extended_protocol.py": "609356a186c8a566dcf65824785c40d8632495def105e18ef5161c61fc4aae07",
+    "experiments/12_mesi_moesi/extended_system.py": "ef44888adf7a5a776a92f34e9e1ed2c3e21adcb83cedb125b947c05578e69cea",
+    "experiments/14_handoff_contracts/handoff_model.py": "55f3943e965cf2ed8fd0bf7552ba292a2d2d785f4043bc9268bc6f02fee2da03",
+    "tools/cache_composition.py": "61c65be1ad6b1fa9d775e58b178370f4643d1b23cca28aededd8df09e30c6ba1",
+    "tools/fast_verify.py": "3c08c7333120f224d658da70fed3f401bde7f168ad7ce50d24b389ec43062801",
+    "tools/handoff_contracts.py": "c4eeb8740cec0ef31b81801efab0d2f0c571c9c7df7027eb092270262e06ea78",
+    "tools/handoff_evidence.py": "14851c28e3918fb1203bfe24541ade3322abd1ce007a186ee78aee82aae4e68d",
+    "tools/line_composition.py": "af91003ad321a59bbfc4448ab57265d0375251b694b7e94faf861fc2047259c6",
+    "tools/liveness_verify.py": "63c29f5d411062c13943eb241a9450941dda04956375ee29a43cf4b4f890d9a0",
+    "tools/progress_v16_verify.py": "321bddd30c77faaf1310b0115fd8467b2a0109b29560df1fcb49bbeaf4eb2757",
+    "tools/proof_run.py": "23e429349c87f15fed48acb418a6dcaac595fa2a7a4593d5f2ad6e06b85f3c43",
+    "tools/temporal_v17_verify.py": "1b655dcd58fa03fab459a2563656d527f7f579c183013bdbff25e5f40499e257",
+    "tools/verify_handoff.py": "a0cbbc5ebb5d00f73e43b2a9a341d6bfca317ca50a9bf6dbda441ff9f8baf9cb",
+    "tools/z3_output.py": "2312035311d6384947428ece6fb6c5540b9e8f8d574293fcd90f89408002e6cb",
+    "tools/gui_runner.py": "7cebb13a18294684cee1d871ec8a67e90b687523608e8347a7c673875005c448",
+    "tools/gui_jobs.py": "9a69709f64a5ab0c09e4eb5a292ede548aebcca6fadbeceea2a0d6d31ee1cd97",
+    "tools/verification_gui.py": "754499e9c80c7c6dfeed2241479eb372d8914334f39d9c1c5c4b3b04daab2194",
+    "tests/test_temporal_v17.py": "b41e3f591c32af0af4633ee1b8cb0f41e0fe652a8b56ebafdbd4265c0d06f5f6",
+    "tests/test_directory_invariant_minimize.py": "60b29a5f381abd858d97429fdd2fec02a879ed051ee90c8fb698a08005426f88",
+    "tests/test_gui_jobs.py": "5da47a0593c8c4e8828049bbd86ca7575cc4fc0a1ff4bff3ca80abd21aaf1c67",
+    "tests/test_line_composition.py": "1fc8d58572f4947b92e48ed183c6a3ec27dc2dd1107118929be898828ac1407f",
+    "tests/test_proof_run.py": "ece78684cb7f71db5d79d69314318d7104e65e908c434659dfe27929a5348768",
+    "tests/test_mesi_moesi_v20.py": "306113abeedd9a727b87a57426f426f5f3feb519d138054097b9ad7cb6175eb9",
+    "tests/test_liveness_verify.py": "96547f762930d0b55169c1d2a2e97dd57d43f328dacc5d895ee2d1582e7fc042",
+    "tests/test_progress_v16.py": "b566f04f64900f716778f3ef0b1d175e1cb2e9444c5eb76a94c667b523c39e4d",
+    "tests/test_verification_gui.py": "070f1a8d2457af83f3f3225cb0a16dfc75aea2e789119e28cb0b41f39297fb71",
+    "tests/test_infer_ordering_contracts.py": "8cedf7fd9c491cf87a310365a777d574e98c22f8edc6187dff9e8f8b8ab47919",
+    "tests/test_compositional_verify.py": "105b8b6f15f4d78f47a6ea498d8310748e8b22b1950f491c3f7353b777dc9761",
+    "tests/test_handoff_contracts.py": "c959b29ea0069c85bd5ed5c48fbe177ca6e9c949d5408e18f0583ff276c5c309",
+    "tests/test_cache_composition.py": "558ece61e76972d5901f4b8609f7e8aaf886a75df4dd3e52d78a46907c6d088c",
+    "tests/test_fast_verify.py": "1e9287d4ad599900c5865ac1fa568a01fda4cde14ccd6d5c963449ea364b9df8",
+    "tests/test_minimized_temporal_progress_v19.py": "4491b6977cfaf7fca553167ecbe46fc8b4a6feee4c7207038cb2a8500494864c"
+  },
+  "original_gates": [
+    {
+      "runner": "fast",
+      "cores": 4,
+      "lines": 2,
+      "passed": true,
+      "mutants_detected": true,
+      "no_cache": true
+    },
+    {
+      "runner": "compositional",
+      "cores": 4,
+      "lines": 2,
+      "passed": true,
+      "mutants_detected": true,
+      "no_cache": true
+    },
+    {
+      "runner": "fast",
+      "cores": 4,
+      "lines": 3,
+      "passed": true,
+      "mutants_detected": true,
+      "no_cache": true
+    },
+    {
+      "runner": "compositional",
+      "cores": 4,
+      "lines": 3,
+      "passed": true,
+      "mutants_detected": true,
+      "no_cache": true
+    }
+  ],
+  "artifacts": "/tmp/cache_robustness_release",
+  "fixes": [
+    "Complete exact gate inventory required",
+    "SAT backend initialization required",
+    "Strict solver output parsing",
+    "Atomic proof summaries invalidate stale success",
+    "Cancellation across jobs and termination-resistant descendants",
+    "Explicit failed/cancelled/incomplete/completed GUI states",
+    "Bounded log rendering and history loading"
+  ],
+  "tests": {
+    "passed": true,
+    "count": 100
+  },
+  "desktop_checks": [
+    "Real symbolic proof",
+    "Zero-exit process without summary remains incomplete",
+    "Captured settings retained during run",
+    "Close cancels active solver and saves state"
+  ],
+  "limitations": [
+    "No global deadlock or temporal liveness theorem",
+    "Concrete backend remains per configuration"
+  ]
+}

@@ -4,17 +4,42 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from handoff_contracts import ClientContract, HandoffSpec, handoff_clauses, transition_diff, a, neg
 from handoff_evidence import Evidence, macro_goals, read_values, find_trace, seeds
-from verify_handoff import audit, full_goals
+from verify_handoff import audit, full_goals, run
 from fast_verify import solve_goals
 from z3_output import single_check_sat_status
 
 
 class HandoffContractTests(unittest.TestCase):
+    def test_impossible_backend_initialization_cannot_pass_vacuously(self):
+        model = HandoffSpec(3, 1, "MESI", "baseline")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(model, "init", return_value="false"), \
+                patch("verify_handoff.HandoffSpec", return_value=model):
+            with self.assertRaises(RuntimeError):
+                run(tmp, 3, (1,), ("MESI",), False, 15000, "baseline")
+            self.assertFalse(json.loads((Path(tmp) / "summary.json").read_text())["passed"])
+    def test_component_choice_keeps_all_client_operations_and_fresh_gates(self):
+        for candidate in ("baseline", "batch_ack"):
+            with self.subTest(candidate=candidate), tempfile.TemporaryDirectory() as tmp:
+                report = run(Path(tmp), 3, (1,), ("MESI", "MOESI"), False, 15000, candidate)
+                self.assertTrue(report["passed"])
+                self.assertEqual(report["client_operations"], ["read", "store", "cas"])
+                self.assertEqual(report["client_lemmas_initially_solved"], 9)
+                expected_edits = {"baseline"} if candidate == "baseline" else {"baseline", "batch_ack"}
+                self.assertEqual({model["edit"] for model in report["models"]}, expected_edits)
+                for model in report["models"]:
+                    self.assertTrue(model["fresh_gates_passed"])
+                    names = {gate["name"].rsplit("/", 1)[-1] for gate in model["gates"]}
+                    for op in ("read", "store", "cas"):
+                        for c in range(3):
+                            self.assertIn(f"client_step_bridge_{op}_core{c}", names)
+                self.assertEqual(report["client_lemmas_reused"], 9 if candidate == "baseline" else 27)
+
     def test_single_solver_status_rejects_malformed_output(self):
         for status in ("sat", "unsat", "unknown"):
             self.assertEqual(single_check_sat_status("\n" + status + "\n"), status)

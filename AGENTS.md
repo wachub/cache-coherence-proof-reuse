@@ -16,6 +16,13 @@
 
 # Codex agent instructions — cache concurrency formal verification
 
+For an agent-readable index of implemented composition/reuse strategies,
+their exact evidence files, applicability gates and remaining proof gaps, read
+`docs/compositional_strategies.json`. Treat it as a catalog, not a proof
+certificate; check the linked source, query and result before extending a claim.
+Run `python3 tools/composition_inventory.py` to screen recorded source hashes
+against the current worktree and obtain conservative fresh-check commands.
+
 Read `CODEX_PROJECT_HANDOFF.md` first, then `docs/PROOF_STATUS.md`, `docs/FAST_SOLVER_PLAYBOOK.md`, `SAT_SMT_HEURISTICS.md`, and `experiments/09_combined_speculative_reads_writes/README.md`.
 
 ## Project scope

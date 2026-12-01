@@ -16,6 +16,9 @@
 
 ## First things to read
 
+- [`docs/SC_REFINEMENT.md`](docs/SC_REFINEMENT.md): ordinary Read/Store/CAS sequential-memory simulation and Lean finite-trace lifting, with the full speculative-system boundary stated explicitly.
+- [`docs/compositional_strategies.json`](docs/compositional_strategies.json): machine-readable catalog of the composition and proof-reuse strategies used so far, with results, evidence links, assumptions and open goals.
+- [`tools/composition_inventory.py`](tools/composition_inventory.py): read-only JSON report comparing that catalog's recorded source hashes with the current worktree and listing required reuse gates and reproduction commands.
 - [`SAT_SMT_HEURISTICS.md`](SAT_SMT_HEURISTICS.md): problem-specific solver tactics, proof-reuse patterns, common pitfalls, and a template for future optimizations.
 - [`docs/PROOF_STATUS.md`](docs/PROOF_STATUS.md): which claims were checked, which are paper-level arguments, and which remain assumptions.
 - [`docs/ADDING_A_FEATURE.md`](docs/ADDING_A_FEATURE.md): practical workflow for each new feature.
@@ -61,6 +64,20 @@ python tools/verify_representative.py
 ```
 
 The helper re-runs representative **new** queries in a temporary directory. It does not modify the archived proof artifacts. For the complete configuration matrix and mutation witnesses, follow each experiment's README/report.
+
+## Desktop verification GUI
+
+Launch the standard-library Tk desktop app from the repository root:
+
+```bash
+python3 tools/verification_gui.py
+```
+
+The GUI opens in **Proof Composer** mode. Choose MESI, MOESI, or both; core and line counts; and the acknowledgement handler: baseline (one at a time) or pairwise acknowledgements. Line counts are entered as any positive integer or list, such as `4` or `2, 4, 8`. Every composition checks Read, Store and CAS together, including all their client bridges. Fresh backend safety and all handoff contracts must pass before any client lemma is reused. The result view reports fresh gates, reused lemmas and applications of a checked local safety rule. Pairwise handling also checks local enabledness and wait-count descent. This composition run does not check temporal liveness. See [the local composition rule](docs/CACHE_COMPOSITION_RULE.md).
+
+The **starvation** mode checks a general Lean infinite-trace/state-machine theorem and fresh concrete MESI/MOESI premises: every issued architectural request eventually completes under weak line/ask fairness and strong completion fairness. It requires Lean (`LEAN_BIN` or PATH). Concrete SMT encoding and solver validity remain trusted; all-size concrete correctness, pre-issue speculative retirement and full SC refinement remain unproved. See [the exact statement, fairness conditions and reproduction commands](docs/STARVATION_FREEDOM.md).
+
+The **line-rule** mode proves abstract client safety for any finite positive line count using symbolic indices; it does not instantiate a concrete backend. See [arbitrary-line composition](docs/ARBITRARY_LINE_COMPOSITION.md). Concrete backend checks still cover only selected counts. Proof results, live output, and composition rule/evidence have separate tabs. Presets, command preview/copy, searchable logs, recent runs and Markdown reports support repeatable runs. Each run folder contains `gui.log`, `run.json`, verifier summaries and SMT queries. Separate safety, original-backend progress, witness, negative-control and Python test runners are also available. The original progress tools do not establish progress for a changed acknowledgement handler.
 
 Example direct reproduction:
 

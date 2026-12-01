@@ -17,12 +17,36 @@ branch; the current branch has its own fresh
 
 ## What the prototype does
 
+The [symbolic line rule](ARBITRARY_LINE_COMPOSITION.md) proves abstract client
+safety with no finite upper bound on the number of lines. The concrete backend
+projection, bridge and full-induction checks still run at selected counts.
+
+The new [local cache composition rule](CACHE_COMPOSITION_RULE.md) adds a
+solver-checked local inference rule, cache guarantee-to-client assumption
+checks, pair-ack enabledness/descent checks, and derived conclusion artifacts.
+The GUI exposes the rule and its evidence. Global deadlock freedom and temporal
+liveness remain open; this is not a formalization of Abadi–Lamport Theorem 2.
+
 `tools/verify_handoff.py` compares the actual SMT transition formulas of a
 reference asynchronous MESI/MOESI backend with small protocol edits. It checks
 a fixed vocabulary of consumer assumptions as producer guarantees, localizes
 violations to transition schemas, seeks reachable counterexamples, and refuses
 to apply an old client theorem unless the edited backend passes fresh proof
 gates.
+
+The GUI composition choice is the acknowledgement handler. `--candidate baseline`
+checks the baseline only; `--candidate batch_ack` (the default) also checks
+pairwise acknowledgement handling against the baseline. Read, Store and CAS
+remain enabled together and all their client lemmas and bridges are checked.
+Backend initialization/induction, all nine producer contracts and the shared
+interface projection are mandatory fresh gates. The earlier experimental
+`--client-ops` selector has been removed.
+
+Composition results show fresh gates, local rule applications and negative
+controls separately. The pairwise candidate now has local ready-handler
+enabledness and wait-count descent checks, not a global deadlock/progress proof.
+The standalone progress tools cover the original v2.0 backend; their results
+must not be transferred to the pairwise candidate automatically.
 
 This is a narrow, runnable proof-reuse prototype. It is **not** automatic
 invention of contracts, general semantic transfer of arbitrary old concrete

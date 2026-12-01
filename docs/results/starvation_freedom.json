@@ -1,0 +1,541 @@
+{
+  "branch": "feature/mesi-moesi-composable",
+  "base_commit": "c7061ab0c2094aee466bf16e05d49eb305041851",
+  "working_tree": "uncommitted proof/GUI changes",
+  "passed": true,
+  "property": "Each busy architectural request eventually reaches its first completion event",
+  "scope": "Kernel-checked general temporal/state-machine theorem and fresh concrete SMT premises; concrete SMT encoding and solver validity are trusted, not kernel-replayed",
+  "speculation_scope": "Covers issued ordinary commands, issued FIFO stores and replayed reads; does not promise retirement of unconfirmed speculative work",
+  "fairness": [
+    "WF per-line combined servicing/start event",
+    "WF per-core ask event",
+    "SF per-core completion event"
+  ],
+  "temporal_theorem": {
+    "passed": true,
+    "prover": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "theorem": "CacheStarvation.state_machine_starvation_free",
+    "sources": [
+      {
+        "file": "proofs/Starvation.lean",
+        "sha256": "d00369e2cecc1e65440333474a80648e5d294798af956156f7e20f1e499f7e95",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "passed": true,
+        "stdout": "Starvation.stdout"
+      },
+      {
+        "file": "proofs/StarvationState.lean",
+        "sha256": "541a137d122d605e429385ce0e4fb19fc0e60c6fab14bc61ac7c53ec82822952",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "passed": true,
+        "stdout": "StarvationState.stdout"
+      },
+      {
+        "file": "proofs/StarvationCounterexamples.lean",
+        "sha256": "73f393ae1ccc640ed32c9c72c94581b39799392ddf438082567722013c31f9ff",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "passed": true,
+        "stdout": "StarvationCounterexamples.stdout"
+      }
+    ],
+    "scope": "General conditional infinite-trace and state-machine theorem; concrete SMT formula interpretation and solver validity are trusted, not replayed in Lean"
+  },
+  "solver_version": "4.8.12.0",
+  "timeout_ms": 30000,
+  "seed": 0,
+  "checks_unsat": 4444,
+  "negative_controls_sat": 16,
+  "reachable_completion_traces": 32,
+  "cases": [
+    {
+      "cores": 4,
+      "lines": 2,
+      "variant": "MESI",
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "c2d9722d1630eedf3541e35dfc3b73c2335a448120926f0de0d1755667353a53",
+      "checks_unsat": 414,
+      "negative_controls": [
+        {
+          "name": "mesi_4c2l/baseline/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "1e03ae46092345a24e4b710c3aa5236386b4a881d3a0ceb9e772d0fd5a8acb0b"
+        },
+        {
+          "name": "mesi_4c2l/baseline/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "1215782fa21c5a27b38a93f0dbe1be503d21c17f89ec39264ede4b1b26f14e28"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "61f30b418695115fcf14f61423dfbee24feff48ceef1b90b4db5548541ba990f"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "c6d1bc003aac42384b436a1ceb410e10d39f10f78a1d5318afe46865589410d9"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "a2f26c1e331e9e1b97648d189bb55335df1209e6580d7a47b69a4206a3947fea"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2a61cc65f975d258a88bdc22546a3a05bfd08fbb4678f60cdfb9d112fdc18aa3"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 2,
+      "variant": "MESI",
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "c2d9722d1630eedf3541e35dfc3b73c2335a448120926f0de0d1755667353a53",
+      "checks_unsat": 438,
+      "negative_controls": [
+        {
+          "name": "mesi_4c2l/batch_ack/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "1e03ae46092345a24e4b710c3aa5236386b4a881d3a0ceb9e772d0fd5a8acb0b"
+        },
+        {
+          "name": "mesi_4c2l/batch_ack/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "8c1b6c8ba258700c9dad9252d6e9c9515f2a3ceea6c4081bd0bf799a561c88e5"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "61f30b418695115fcf14f61423dfbee24feff48ceef1b90b4db5548541ba990f"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "c6d1bc003aac42384b436a1ceb410e10d39f10f78a1d5318afe46865589410d9"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "a2f26c1e331e9e1b97648d189bb55335df1209e6580d7a47b69a4206a3947fea"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2a61cc65f975d258a88bdc22546a3a05bfd08fbb4678f60cdfb9d112fdc18aa3"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 2,
+      "variant": "MOESI",
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "5a18244d6aab9cc1593b2d311d77ca787f4c5f09dda57eca70f91b305d3a5e16",
+      "checks_unsat": 462,
+      "negative_controls": [
+        {
+          "name": "moesi_4c2l/baseline/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "631cfabfeb5736e35390f74257d6d4f39fc8339a8e2eccc054b1d21f0bab754f"
+        },
+        {
+          "name": "moesi_4c2l/baseline/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "ecc43e2eba9d573ebe27b3f92af1ba56c32dccbee9e20a813747cc52e39ab617"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "692d5437831df430ac39184e42a2faadbc8067de2eaead06a3776a006bef7d4f"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2b40e511f7b263fd93e5a7144e6710fee97e786d92dfff807404af29ba92cfda"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "15a2854eb70e92886d80a5e65a14d6170021d5a5e50edcc1a50e355dd6d980ed"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "d8a75da7ed3235942b862666dd60df6d59fc85d762d57f08532427a0f04c57f4"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 2,
+      "variant": "MOESI",
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "5a18244d6aab9cc1593b2d311d77ca787f4c5f09dda57eca70f91b305d3a5e16",
+      "checks_unsat": 486,
+      "negative_controls": [
+        {
+          "name": "moesi_4c2l/batch_ack/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "631cfabfeb5736e35390f74257d6d4f39fc8339a8e2eccc054b1d21f0bab754f"
+        },
+        {
+          "name": "moesi_4c2l/batch_ack/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "c2aad9eb776314ca415d87109dcbe97dd1b50a2a3c22457723d7dee55c1094d0"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "692d5437831df430ac39184e42a2faadbc8067de2eaead06a3776a006bef7d4f"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2b40e511f7b263fd93e5a7144e6710fee97e786d92dfff807404af29ba92cfda"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "15a2854eb70e92886d80a5e65a14d6170021d5a5e50edcc1a50e355dd6d980ed"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "d8a75da7ed3235942b862666dd60df6d59fc85d762d57f08532427a0f04c57f4"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 3,
+      "variant": "MESI",
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "13dfd87f96b4ad28c3613892a9fabad1e6f6fe9540738537c2d9d8168aabb8d1",
+      "checks_unsat": 607,
+      "negative_controls": [
+        {
+          "name": "mesi_4c3l/baseline/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "0937539f103d1c954d6ae2d93b9be7e290cd73d135c9321c2a18da5711fb258b"
+        },
+        {
+          "name": "mesi_4c3l/baseline/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "d8d980e9c044d5d119453463cdc210b988c83a4a727f192a9d27e1367c9c21d3"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "5174e7930e18cdfc51f6b7190aeb7f4bf2024bfa2ce193ab2d8cc517dae924cb"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2c7cc801f7a34587cde43736502cb94adef1283359fbf01893da661b87a7c8d7"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "b11b8a24805b5cad2720d70aa95274c4a8cd72c8a50f31a82cd41f10c875ca3e"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "7f795b163fe95891ff4f56f86824d601bbcdc073b31317bd359a923eb11de05f"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 3,
+      "variant": "MESI",
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "13dfd87f96b4ad28c3613892a9fabad1e6f6fe9540738537c2d9d8168aabb8d1",
+      "checks_unsat": 643,
+      "negative_controls": [
+        {
+          "name": "mesi_4c3l/batch_ack/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "0937539f103d1c954d6ae2d93b9be7e290cd73d135c9321c2a18da5711fb258b"
+        },
+        {
+          "name": "mesi_4c3l/batch_ack/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "0b41c8097779d4b9a38c563657d46c54e062dc24a0ced577ad622510ae50170e"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "5174e7930e18cdfc51f6b7190aeb7f4bf2024bfa2ce193ab2d8cc517dae924cb"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "2c7cc801f7a34587cde43736502cb94adef1283359fbf01893da661b87a7c8d7"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "b11b8a24805b5cad2720d70aa95274c4a8cd72c8a50f31a82cd41f10c875ca3e"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "7f795b163fe95891ff4f56f86824d601bbcdc073b31317bd359a923eb11de05f"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 3,
+      "variant": "MOESI",
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "8c74e1e62e955d553a88d13299f1df9faa99da5333a875657e8af4bcbc7011ee",
+      "checks_unsat": 679,
+      "negative_controls": [
+        {
+          "name": "moesi_4c3l/baseline/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "42585052c35422a29bff6196cfc8ffe80341582f7c0ee82e0941801aebc0ec97"
+        },
+        {
+          "name": "moesi_4c3l/baseline/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "0ee4164d46c06257b1614c43a13fb7754ce4545d4a6eb7ab90cfd34c9f7c063b"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "3e8ddb6f3ab8d946e5d29b4eb1137497a76cba76c4fdb5067f8902e74c73373b"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "585ae50053ac777856acf66d682201a03cd1cc79ea9058ab9ff4930d862a3de6"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "d3f221f7e5f781533aa3dc7b5345f8d0f002eb3f247a86ee18903c86de3796c0"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "7e312702955f777ec8e82434832c91d614ba44ea44f844dd76d3f8a65d5357ee"
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "lines": 3,
+      "variant": "MOESI",
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "unchanged_initialization_layout_transitions": true,
+      "invariant_sha256": "8c74e1e62e955d553a88d13299f1df9faa99da5333a875657e8af4bcbc7011ee",
+      "checks_unsat": 715,
+      "negative_controls": [
+        {
+          "name": "moesi_4c3l/batch_ack/negative_old_invariant",
+          "status": "sat",
+          "query_sha256": "42585052c35422a29bff6196cfc8ffe80341582f7c0ee82e0941801aebc0ec97"
+        },
+        {
+          "name": "moesi_4c3l/batch_ack/negative_unfair_arbiter",
+          "status": "sat",
+          "query_sha256": "3841ca4da11e5e2e8038a401390cf717db14773b017f21d59a11eef21c82182a"
+        }
+      ],
+      "witnesses": [
+        {
+          "operation": "read",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "3e8ddb6f3ab8d946e5d29b4eb1137497a76cba76c4fdb5067f8902e74c73373b"
+        },
+        {
+          "operation": "store",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "585ae50053ac777856acf66d682201a03cd1cc79ea9058ab9ff4930d862a3de6"
+        },
+        {
+          "operation": "cas_success",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "d3f221f7e5f781533aa3dc7b5345f8d0f002eb3f247a86ee18903c86de3796c0"
+        },
+        {
+          "operation": "cas_failure",
+          "steps": 7,
+          "replay_status": "sat",
+          "model_query_sha256": "7e312702955f777ec8e82434832c91d614ba44ea44f844dd76d3f8a65d5357ee"
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "experiments/09_combined_speculative_reads_writes/cache_smt_verifier.py": "26adc36cc8d01cfd56dfd14a66818e309bc914a52e3b0b56027d82078216ec3c",
+    "experiments/09_combined_speculative_reads_writes/combined_speculative_model.py": "05ee328437b98acfbf677d2c6c3ad741b4416359daee9cde3f4f316fb81bd1cf",
+    "experiments/09_combined_speculative_reads_writes/sc_msi_4core_verifier.py": "e69d4e28c547c8e32fa383a4602ed9eb41b1a5b8374f049ac07c6c454d83491c",
+    "experiments/10_fair_progress/fair_progress_model.py": "96b33d6b11635bcae5873abe5beb30c121ac2e6822f28f81eaad7d17552eceae",
+    "experiments/12_mesi_moesi/extended_protocol.py": "609356a186c8a566dcf65824785c40d8632495def105e18ef5161c61fc4aae07",
+    "experiments/12_mesi_moesi/extended_system.py": "ef44888adf7a5a776a92f34e9e1ed2c3e21adcb83cedb125b947c05578e69cea",
+    "experiments/14_handoff_contracts/handoff_model.py": "55f3943e965cf2ed8fd0bf7552ba292a2d2d785f4043bc9268bc6f02fee2da03",
+    "tools/cache_composition.py": "61c65be1ad6b1fa9d775e58b178370f4643d1b23cca28aededd8df09e30c6ba1",
+    "tools/fast_verify.py": "3c08c7333120f224d658da70fed3f401bde7f168ad7ce50d24b389ec43062801",
+    "tools/handoff_contracts.py": "c4eeb8740cec0ef31b81801efab0d2f0c571c9c7df7027eb092270262e06ea78",
+    "tools/handoff_evidence.py": "14851c28e3918fb1203bfe24541ade3322abd1ce007a186ee78aee82aae4e68d",
+    "tools/line_composition.py": "af91003ad321a59bbfc4448ab57265d0375251b694b7e94faf861fc2047259c6",
+    "tools/liveness_verify.py": "63c29f5d411062c13943eb241a9450941dda04956375ee29a43cf4b4f890d9a0",
+    "tools/progress_v16_verify.py": "321bddd30c77faaf1310b0115fd8467b2a0109b29560df1fcb49bbeaf4eb2757",
+    "tools/proof_run.py": "23e429349c87f15fed48acb418a6dcaac595fa2a7a4593d5f2ad6e06b85f3c43",
+    "tools/starvation_verify.py": "ae6464dcb604d6494b4898ae3ad59b3320174e5de9677359bc921d6d5f87c186",
+    "tools/temporal_v17_verify.py": "1b655dcd58fa03fab459a2563656d527f7f579c183013bdbff25e5f40499e257",
+    "tools/verify_handoff.py": "a0cbbc5ebb5d00f73e43b2a9a341d6bfca317ca50a9bf6dbda441ff9f8baf9cb",
+    "tools/z3_output.py": "2312035311d6384947428ece6fb6c5540b9e8f8d574293fcd90f89408002e6cb"
+  },
+  "query_manifest_sha256": "334b32288d61683b9cdf0ed6e6503d9c50d2c7d3f53dfcd28eec564455db9461",
+  "artifact_directory": "/tmp/starvation_certified",
+  "artifact_summary_sha256": "b1a6f22a13c97cdefe5fa2fe93081c796ee99c8bc6ebe0c748c854867bdd0865",
+  "seconds": 128.9936,
+  "tests": {
+    "passed": true,
+    "count": 111,
+    "log": "/tmp/starvation_tests_final.log",
+    "sha256": "8265f7e982dcf1eaeaf9f008cf5b1356842e5a3a78a853dfa0f4b830cf78bf09",
+    "lean_checks_included": true
+  },
+  "original_regressions": [
+    {
+      "cores": 4,
+      "lines": 2,
+      "no_cache": true,
+      "fast_proofs_passed": true,
+      "fast_mutants_detected": true,
+      "composition_checks_passed": true,
+      "composition_mutants_detected": true,
+      "fast_artifact": "/tmp/starvation_baseline_4c2l.json",
+      "fast_sha256": "3ed03c54f1e478530111c639245518c7e61dac9dec3fbb731671b1df3908ea74",
+      "composition_artifact": "/tmp/starvation_compositional_4c2l/contract_manifest.json",
+      "composition_sha256": "dcc1a0913a17a688256917822f9160148c80d891926a95ace76cfa582636b3ea"
+    },
+    {
+      "cores": 4,
+      "lines": 3,
+      "no_cache": true,
+      "fast_proofs_passed": true,
+      "fast_mutants_detected": true,
+      "composition_checks_passed": true,
+      "composition_mutants_detected": true,
+      "fast_artifact": "/tmp/starvation_baseline_4c3l.json",
+      "fast_sha256": "60f169fd187c7874643292985ab96654ec9d07c603633989b2569e060d9e3f57",
+      "composition_artifact": "/tmp/starvation_compositional_4c3l/contract_manifest.json",
+      "composition_sha256": "9a1cf6fbcf78e482c70e7c4351c4c539ecfa1549475ee45f9df785cc02bf7511"
+    }
+  ],
+  "gui": {
+    "real_starvation_run_passed": true,
+    "evidence_view_passed": true,
+    "report_export_passed": true,
+    "artifact_directory": "/tmp/starvation_gui_smoke/run_20261121_131632_819165",
+    "source_sha256": {
+      "tools/gui_runner.py": "e2ce358a9a378214dd44a28e76c88ca2712cc5b30141fb18d15754a305a70132",
+      "tools/verification_gui.py": "4626f47cfe51ad5f7f2844ad664f36bb56d0c3d100c6bc9ce94dd3c69b813a08",
+      "tests/test_verification_gui.py": "abda607f8f8e80a2612032cbf883856841e0191b5c9819eaacbcbafcf4028c54"
+    }
+  },
+  "limits": [
+    "No all-core/all-line concrete backend induction theorem",
+    "SMT formula encoding and solver validity trusted, not replayed in Lean",
+    "No full SC trace refinement",
+    "No pre-issue/unconfirmed speculative retirement guarantee",
+    "Fairness is an explicit infinite-trace assumption"
+  ]
+}
