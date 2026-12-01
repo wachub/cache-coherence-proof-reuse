@@ -2,6 +2,12 @@
 
 ## Active branch and parked hierarchy
 
+**Branch cleanup, 2026-12-02:** the branch names described below are historical.
+Their exact tips and complete reachable history are saved in the verified
+`archives/branch-history-2026-12-02.bundle`; see `archives/README.md`. The ongoing
+branch is `feature/mesi-moesi-composable`; the hierarchy remains outside its
+active model sources.
+
 The active protocol work is on `feature/mesi-moesi-composable`. The handoff
 prototype was selectively integrated from commit `1860712` on
 `codex/handoff-contract-audit`, together with its small `tools/z3_output.py`

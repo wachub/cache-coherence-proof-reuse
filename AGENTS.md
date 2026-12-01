@@ -9,8 +9,10 @@
 
 > **Handoff verification integration:** Read `docs/HANDOFF_CONTRACTS.md` for
 > the isolated `experiments/14_handoff_contracts` extension and
-> `tools/verify_handoff.py`. Keep the atomic hierarchy parked on
-> `experiment/hierarchical-cache-width-v2.1`; do not import it into this branch
+> `tools/verify_handoff.py`. The atomic hierarchy is preserved in
+> `archives/branch-history-2026-12-02.bundle` under its original
+> `experiment/hierarchical-cache-width-v2.1` ref; see `archives/README.md` to restore
+> it separately. Do not import it into this branch
 > without an explicit request. Local client-theorem reuse does not establish
 > full SC refinement, global temporal liveness or general certificate transfer.
 

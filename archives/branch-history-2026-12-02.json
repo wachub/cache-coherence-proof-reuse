@@ -1,0 +1,138 @@
+{
+  "format": "cache-proof-branch-archive/v1",
+  "date": "2026-12-02",
+  "bundle": "branch-history-2026-12-02.bundle",
+  "sha256": "53d4454b02b020ead6d60e8273f29d502cbc4f4493086673034530e9092996a1",
+  "bytes": 2443476,
+  "kept_branch": "feature/mesi-moesi-composable",
+  "source_head": "300a506382c0cae452840ffba39be5dab4d38e67",
+  "refs": [
+    {
+      "ref": "refs/heads/codex/backup-pre-app-publish-16fa060",
+      "sha": "16fa060d2d7dd565ae2a1e3e672ca839bcbf199d"
+    },
+    {
+      "ref": "refs/heads/codex/handoff-contract-audit",
+      "sha": "18607124aeb4d8b3ed512167f87409f9373c1101"
+    },
+    {
+      "ref": "refs/heads/codex/validate-z3-output",
+      "sha": "adb3aae1c77967d3dfa20d126cf08688260598b6"
+    },
+    {
+      "ref": "refs/heads/experiment/hierarchical-cache-width-v2.1",
+      "sha": "ef9f256a03c2fba307ba539b8f358de3b50e740e"
+    },
+    {
+      "ref": "refs/heads/feature/mesi-moesi-composable",
+      "sha": "300a506382c0cae452840ffba39be5dab4d38e67"
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "6b935dcf2c7131ff30e78ffa18297214550bd7df"
+    },
+    {
+      "ref": "refs/heads/proof/minimized-invariant-progress-v1.9",
+      "sha": "f321253c62c6833eea91d2e74c4e7345e68d65c8"
+    },
+    {
+      "ref": "refs/tags/v0.1",
+      "sha": "3d8626fcc0e98158055a20c871f1159ca90ad665"
+    },
+    {
+      "ref": "refs/tags/v0.2",
+      "sha": "0cfeed229e988b6b6069e40f03c94d48e97d432a"
+    },
+    {
+      "ref": "refs/tags/v0.3",
+      "sha": "f495e03a2f96ce52ae8b8deca0cd2cc9abb8bb41"
+    },
+    {
+      "ref": "refs/tags/v0.4",
+      "sha": "0e9ab0d0feebeaa02cab6f98c5037a90e5302985"
+    },
+    {
+      "ref": "refs/tags/v0.5",
+      "sha": "64194d5087acc17008db5e2cbc73990d08eb5dab"
+    },
+    {
+      "ref": "refs/tags/v0.6",
+      "sha": "910e7f616b3a888e43d00154c510b84e3bde7ec9"
+    },
+    {
+      "ref": "refs/tags/v0.7",
+      "sha": "1e8ebb3e9c142379fff2f2188801cca70a22c8ce"
+    },
+    {
+      "ref": "refs/tags/v0.8",
+      "sha": "c9a80b2b2dcc96541ad3c07ea83015b119830915"
+    },
+    {
+      "ref": "refs/tags/v0.9",
+      "sha": "19480d9324646628d5722b1c2405c34edce5ceca"
+    },
+    {
+      "ref": "refs/tags/v1.0",
+      "sha": "98da0b9b441b4eb910e7d3c8e87602fe92824c01"
+    },
+    {
+      "ref": "refs/tags/v1.1",
+      "sha": "ff6e73e4ddc7772e78ba0a3f101be608b4eb982e"
+    },
+    {
+      "ref": "refs/tags/v1.2",
+      "sha": "f3dd775c22775f92f11159170f862d5664a8f41e"
+    },
+    {
+      "ref": "refs/tags/v1.3",
+      "sha": "e255a0003fb7f4f6db5227c6e305db42e1927ad2"
+    },
+    {
+      "ref": "refs/tags/v1.4",
+      "sha": "c21466c4b268119872a6a4bdd68421c11d64f162"
+    },
+    {
+      "ref": "refs/tags/v1.5",
+      "sha": "58dd612e9de554ae4a7525863c4c6a5ffa91c8f0"
+    },
+    {
+      "ref": "refs/tags/v1.6",
+      "sha": "746011e499432f201cf7fa9d85ae1799aabe2cfd"
+    },
+    {
+      "ref": "refs/tags/v1.7-fair-temporal",
+      "sha": "f71e291b24cc2575d29ee470506782491a92cd6b"
+    },
+    {
+      "ref": "refs/tags/v2.0-mesi-moesi",
+      "sha": "d5563b10928a34b61818b971c0c8393da97e6e03"
+    },
+    {
+      "ref": "refs/remotes/origin/experiment/hierarchical-cache-width-v2.1",
+      "sha": "ef9f256a03c2fba307ba539b8f358de3b50e740e"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/mesi-moesi-composable",
+      "sha": "300a506382c0cae452840ffba39be5dab4d38e67"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "sha": "6b935dcf2c7131ff30e78ffa18297214550bd7df"
+    },
+    {
+      "ref": "refs/remotes/origin/proof/minimized-invariant-progress-v1.9",
+      "sha": "f321253c62c6833eea91d2e74c4e7345e68d65c8"
+    },
+    {
+      "ref": "HEAD",
+      "sha": "300a506382c0cae452840ffba39be5dab4d38e67"
+    }
+  ],
+  "verification": {
+    "bundle_verify": true,
+    "independent_mirror_clone": true,
+    "restored_ref_hashes_match": true,
+    "restored_git_fsck_full": true
+  },
+  "scope": "All local branch tips, remote-tracking branch tips, tags, HEAD and their complete reachable history. Untracked files and internal agent checkpoint refs are not published."
+}

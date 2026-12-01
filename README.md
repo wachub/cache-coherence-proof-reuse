@@ -1,10 +1,15 @@
 > **v2.0 MESI/MOESI extension:** See [MESI_MOESI_EXTENSION_v2_0.md](MESI_MOESI_EXTENSION_v2_0.md) for new abstract coherence variants, verified 4-core safety, progress premises and reproducible scripts. The full global temporal theorem is still open.
 
+> **Branch cleanup (2026-12-02):** The ongoing branch is
+> `feature/mesi-moesi-composable`. Earlier branch tips, including the hierarchy
+> lineage and old `main`, are recoverable from the [verified Git bundle and
+> restore instructions](archives/README.md). Historical version tags are retained.
+
 > **Active work: asynchronous MESI/MOESI and handoff verification.** The
 > `feature/mesi-moesi-composable` branch also contains the
 > [handoff-contract audit and client-proof reuse prototype](docs/HANDOFF_CONTRACTS.md).
 > The separate atomic hierarchy experiment is parked on
-> `experiment/hierarchical-cache-width-v2.1` for later work; its implementation
+> the archived `experiment/hierarchical-cache-width-v2.1` lineage for later work; its implementation
 > is not part of this branch. Experiment numbering is preserved, so directory
 > `14_handoff_contracts` intentionally follows `12_mesi_moesi` here.
 
