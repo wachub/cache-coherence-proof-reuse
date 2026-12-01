@@ -36,3 +36,46 @@ tests passed without modifying historical models.
 ## v2.0 MESI/MOESI selectable extension
 
 See `../MESI_MOESI_EXTENSION_v2_0.md` for the formal scope, new variants, SMT proofs, witnesses, negative controls, and commands. Safety induction for 4 cores × 2/3 lines passed for MESI and MOESI. 4×2 local progress obligations passed, but no global temporal-liveness certificate or full SC refinement theorem has been produced. **Do not reuse v1.9 MSI proof hashes as proofs of these changed systems.**
+
+## Ownership-handoff contract prototype — 2026-11-13
+
+See [HANDOFF_CONTRACTS.md](HANDOFF_CONTRACTS.md) and
+[the release record](results/handoff_contracts_release.json). The new
+`experiments/14_handoff_contracts` preserves historical sources and adds an
+isolated pairwise acknowledgement-consumption macro to the asynchronous v2.0
+MESI/MOESI model. Fresh checks with Z3 **4.8.12.0**, four cores and **two/three
+lines**, passed for both unchanged baselines and edited variants. The existing
+two speculative stores and one speculative read per core remain unchanged.
+
+Checked: complete initialization/induction, per-line safety, speculative-effect
+contracts, nine handoff guarantees, client projection/actual-step bridges, and
+each new pair step's expansion to two original steps. Four 26-step successful
+handoffs are SAT. All 16 deliberately broken mutant/configuration combinations
+have reachable, replayed contract failures. Premature-ack and premature-grant
+mutants additionally reach concrete writable/readable conflicts (25 and 21
+steps respectively). Early release is claimed only as a contract violation.
+
+Twelve implementation-independent local read/store/CAS lemmas were solved once
+and reused 84 times across the other seven accepted backend/configuration
+combinations, after fresh applicability checks. This is **narrow compositional
+client-theorem reuse**, not transfer of arbitrary old concrete certificates or
+a demonstrated verification speedup. Contracts and scenario seeds are authored;
+formula comparison, guarantee checking, localization and bounded suffix search
+are automatic. Saved solver results are not independently checked SMT proofs.
+
+Fresh 4×2/4×3 original fast-verifier and compositional release checks, including
+all required mutants, passed; the full **62-test** suite passed. Global temporal
+liveness, full SC trace refinement, arbitrary-core correctness, general
+cross-encoding certificate transfer, and production-protocol adapters remain
+unproved/unimplemented. The separate atomic hierarchy is not used.
+
+### Selective integration onto the MESI/MOESI branch
+
+The handoff prototype and its standalone Z3-response parser are integrated on
+`feature/mesi-moesi-composable` without the hierarchy implementation or tests.
+The hierarchy remains on `experiment/hierarchical-cache-width-v2.1`; `main`
+and the original handoff branch are preserved. The 62-test result above is the
+original development-branch run. This branch's full suite has **55 passing
+tests**, including a standalone regression for malformed solver output. See
+[the fresh integration record](results/handoff_moesi_integration.json) for
+source hashes, release checks and branch provenance.

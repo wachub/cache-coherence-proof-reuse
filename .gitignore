@@ -19,3 +19,7 @@ artifacts/minimized_temporal_progress_v1_9/*cores_*lines/
 artifacts/minimized_temporal_progress_v1_9/concrete_trace_witnesses/
 artifacts/minimized_temporal_progress_v1_9/symbolic_arithmetic/
 artifacts/minimized_temporal_progress_v1_9_smoke/
+# Standalone handoff SMT queries, solver models and replayable traces.
+artifacts/handoff_contracts/
+artifacts/handoff_contracts.tar.gz
+artifacts/handoff_contracts_moesi_integration/

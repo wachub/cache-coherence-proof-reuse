@@ -1,0 +1,252 @@
+{
+  "passed": true,
+  "solver_version": "4.8.12.0",
+  "python_version": "3.12.3",
+  "seconds": 192.1059,
+  "source_sha256": {
+    "experiments/09_combined_speculative_reads_writes/cache_smt_verifier.py": "26adc36cc8d01cfd56dfd14a66818e309bc914a52e3b0b56027d82078216ec3c",
+    "experiments/09_combined_speculative_reads_writes/combined_speculative_model.py": "05ee328437b98acfbf677d2c6c3ad741b4416359daee9cde3f4f316fb81bd1cf",
+    "experiments/09_combined_speculative_reads_writes/sc_msi_4core_verifier.py": "e69d4e28c547c8e32fa383a4602ed9eb41b1a5b8374f049ac07c6c454d83491c",
+    "experiments/10_fair_progress/fair_progress_model.py": "96b33d6b11635bcae5873abe5beb30c121ac2e6822f28f81eaad7d17552eceae",
+    "experiments/12_mesi_moesi/extended_protocol.py": "609356a186c8a566dcf65824785c40d8632495def105e18ef5161c61fc4aae07",
+    "experiments/12_mesi_moesi/extended_system.py": "ef44888adf7a5a776a92f34e9e1ed2c3e21adcb83cedb125b947c05578e69cea",
+    "experiments/14_handoff_contracts/handoff_model.py": "55f3943e965cf2ed8fd0bf7552ba292a2d2d785f4043bc9268bc6f02fee2da03",
+    "tools/fast_verify.py": "3c08c7333120f224d658da70fed3f401bde7f168ad7ce50d24b389ec43062801",
+    "tools/handoff_contracts.py": "c4eeb8740cec0ef31b81801efab0d2f0c571c9c7df7027eb092270262e06ea78",
+    "tools/handoff_evidence.py": "14851c28e3918fb1203bfe24541ade3322abd1ce007a186ee78aee82aae4e68d",
+    "tools/liveness_verify.py": "63c29f5d411062c13943eb241a9450941dda04956375ee29a43cf4b4f890d9a0",
+    "tools/progress_v16_verify.py": "321bddd30c77faaf1310b0115fd8467b2a0109b29560df1fcb49bbeaf4eb2757",
+    "tools/temporal_v17_verify.py": "1b655dcd58fa03fab459a2563656d527f7f579c183013bdbff25e5f40499e257",
+    "tools/verify_handoff.py": "d205c2a7fe660c74443ecb86520ede3a836f492746fa20866d16110172b4091b",
+    "tools/z3_output.py": "2312035311d6384947428ece6fb6c5540b9e8f8d574293fcd90f89408002e6cb"
+  },
+  "client_lemmas_initially_solved": 12,
+  "client_lemmas_reused": 84,
+  "branch": "feature/mesi-moesi-composable",
+  "base_commit": "d5563b10928a34b61818b971c0c8393da97e6e03",
+  "handoff_source_commit": "18607124aeb4d8b3ed512167f87409f9373c1101",
+  "parser_source_commit": "adb3aae1c77967d3dfa20d126cf08688260598b6",
+  "parked_hierarchy": {
+    "branch": "experiment/hierarchical-cache-width-v2.1",
+    "commit": "ef9f256a03c2fba307ba539b8f358de3b50e740e"
+  },
+  "main_preserved_at": "6b935dcf2c7131ff30e78ffa18297214550bd7df",
+  "hierarchy_implementation_imported": false,
+  "protocol_or_proof_formula_changed": false,
+  "standalone_queries_verified": 836,
+  "query_hashes_identical_to_original_release": true,
+  "tests": {
+    "passed": true,
+    "count": 55
+  },
+  "fresh_legacy_gates": {
+    "4c2l_fast_and_mutants": true,
+    "4c3l_fast_and_mutants": true,
+    "4c2l_compositional_and_mutants": true,
+    "4c3l_compositional_and_mutants": true
+  },
+  "evidence_directory": "artifacts/handoff_contracts_moesi_integration",
+  "scope": "Selective integration; fixed four-core 2/3-line MESI/MOESI safety and local client-theorem reuse. Full SC, global temporal liveness and arbitrary-core results remain open.",
+  "cases": [
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "baseline",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "batch_ack",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_ack",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_grant",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_release",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "drop_dirty",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "baseline",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "batch_ack",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_ack",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_grant",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_release",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "drop_dirty",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "baseline",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "batch_ack",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_ack",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_grant",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_release",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "drop_dirty",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "baseline",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "batch_ack",
+      "passed": true,
+      "compatible": true
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_ack",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_grant",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_release",
+      "passed": true,
+      "compatible": false
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "drop_dirty",
+      "passed": true,
+      "compatible": false
+    }
+  ],
+  "regression_sha256": {
+    "handoff_moesi_compositional_4c2l.log": "a861495e076c94f9fdd1d08e34769a1a32b4e26b6c34c112d4f1da2ed0851503",
+    "handoff_moesi_compositional_4c3l.log": "99b98dbfc741a3b054a5d545af058111fa56d29d3107f1306fb5e0a4bd6b4016",
+    "handoff_moesi_fast_4c2l.json": "2f553f30394a8266059beb9191f121b5113545642f476421aca3d2b163bea6f9",
+    "handoff_moesi_fast_4c3l.json": "da2169dcbba025d448f32a857bb8bb3f64aee349637b1e288672cfe4dfa4aa81",
+    "handoff_moesi_release.log": "5d26625a019acbf8bda09c65487011c921268e0235bca22fdde26b64c8e34bf6",
+    "handoff_moesi_tests.log": "3c58ef3a83b67006388c27c4c74afafb2a73fe8d49647dee212a1133ca852a4c"
+  }
+}

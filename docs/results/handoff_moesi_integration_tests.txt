@@ -1,0 +1,121 @@
+test_bundle_manifest_tracks_exact_hashes (test_compositional_verify.CompositionalTests.test_bundle_manifest_tracks_exact_hashes) ... ok
+test_full_contract_checks_unsat (test_compositional_verify.CompositionalTests.test_full_contract_checks_unsat) ... ok
+test_partition_all_actions_no_implicit_symmetry (test_compositional_verify.CompositionalTests.test_partition_all_actions_no_implicit_symmetry) ... ok
+test_sliced_proof_context_has_no_unrelated_family (test_compositional_verify.CompositionalTests.test_sliced_proof_context_has_no_unrelated_family) ... ok
+test_typed_contracts_detect_all_mutants (test_compositional_verify.CompositionalTests.test_typed_contracts_detect_all_mutants) ... ok
+test_complete_minimized_inductive_invariant (test_directory_invariant_minimize.DirectoryInvariantMinimizationTests.test_complete_minimized_inductive_invariant) ... 2c 1l C01 directory_sharer_metadata_supported sat 0.019s
+2c 1l C03 no_simultaneous_read_write_requests unsat 0.017s
+2c 1l C04 read_request_implies_pending_invalid sat 0.020s
+2c 1l C05 write_request_implies_pending_invalid_or_shared sat 0.022s
+2c 1l C06 pending_has_queue_or_active_transaction sat 0.018s
+2c 1l C07 active_phase0_requester_is_pending sat 0.023s
+2c 1l C08 active_phase0_requester_not_also_queued sat 0.032s
+2c 1l C09 outstanding_grant_implies_no_queue sat 0.026s
+2c 1l C10 active_phase0_read_requester_invalid sat 0.031s
+2c 1l C11 invalidation_message_matches_phase_and_sharer sat 0.023s
+2c 1l C12 recall_message_matches_phase_and_owner sat 0.023s
+2c 1l C13 ack_message_matches_phase_and_sharer sat 0.015s
+2c 1l C14 writeback_message_matches_phase_and_data sat 0.018s
+2c 1l C15 shared_grant_matches_requester_and_version sat 0.013s
+2c 1l C16 modified_grant_matches_requester_and_version sat 0.014s
+2c 1l C17 grant_ack_matches_transaction_and_latest_data sat 0.015s
+2c 1l C18 phase1_has_some_grant_or_ack sat 0.023s
+2c 1l C19 write_grant_ack_implies_modified_owner sat 0.017s
+2c 1l C20 pending_grant_ack_has_a_queued_request sat 0.013s
+2c 1l C21 read_grant_ack_implies_shared_metadata sat 0.012s
+2c 1l C22 no_simultaneous_inv_and_recall unsat 0.014s
+2c 1l C23 no_simultaneous_inv_and_ack unsat 0.012s
+2c 1l C24 no_simultaneous_inv_and_writeback unsat 0.011s
+2c 1l C25 no_simultaneous_recall_and_ack unsat 0.011s
+2c 1l C26 no_simultaneous_recall_and_writeback unsat 0.010s
+2c 1l C27 no_simultaneous_ack_and_writeback unsat 0.010s
+2c 1l C28 phase0_owner_must_be_waited_for sat 0.011s
+2c 1l C29 phase0_writer_waits_for_other_sharer sat 0.012s
+2c 1l C30 waiter_requires_inflight_message sat 0.015s
+2c 1l C31 inflight_message_requires_waiter unsat 0.021s
+2c 1l G03 owner_excludes_directory_sharers sat 0.012s
+2c 1l G04 active_transaction_has_valid_kind sat 0.013s
+2c 1l G05 owner_during_phase0_retains_dirty_data unsat 0.011s
+2c 1l G06 idle_directory_has_no_inflight_messages sat 0.010s
+2c 1l G07 grant_phase_has_active_transaction_and_no_waiters unsat 0.009s
+2c 1l checking initial
+2c 1l initial unsat 0.010s
+2c 1l checking inductive_step
+2c 1l inductive_step unsat 0.090s
+2c 1l checking safety
+2c 1l safety unsat 0.010s
+ok
+test_group_redundancy_and_independence (test_directory_invariant_minimize.DirectoryInvariantMinimizationTests.test_group_redundancy_and_independence) ... ok
+test_grouping_covers_every_core_and_line (test_directory_invariant_minimize.DirectoryInvariantMinimizationTests.test_grouping_covers_every_core_and_line) ... ok
+test_no_change_is_exactly_original_invariant (test_directory_invariant_minimize.DirectoryInvariantMinimizationTests.test_no_change_is_exactly_original_invariant) ... ok
+test_batch_isolated_agree_and_no_push_leak (test_fast_verify.FastVerifyTests.test_batch_isolated_agree_and_no_push_leak) ... ok
+test_cache_keys_include_semantics_and_options (test_fast_verify.FastVerifyTests.test_cache_keys_include_semantics_and_options) ... ok
+test_failed_interface_localizes_bad_retirement (test_fast_verify.FastVerifyTests.test_failed_interface_localizes_bad_retirement) ... ok
+test_full_four_core_delta_and_mutant_sensitivity (test_fast_verify.FastVerifyTests.test_full_four_core_delta_and_mutant_sensitivity) ... ok
+test_generated_queries_unchanged (test_fast_verify.FastVerifyTests.test_generated_queries_unchanged) ... ok
+test_client_lemmas_and_backend_bridges (test_handoff_contracts.HandoffContractTests.test_client_lemmas_and_backend_bridges) ... ok
+test_contract_changes_require_reference_revalidation (test_handoff_contracts.HandoffContractTests.test_contract_changes_require_reference_revalidation) ... ok
+test_counterexample_reachable_and_replayed (test_handoff_contracts.HandoffContractTests.test_counterexample_reachable_and_replayed) ... ok
+test_missing_or_failed_producer_gate_forbids_reuse (test_handoff_contracts.HandoffContractTests.test_missing_or_failed_producer_gate_forbids_reuse) ... ok
+test_mutants_break_expected_assumptions_without_assuming_post_invariant (test_handoff_contracts.HandoffContractTests.test_mutants_break_expected_assumptions_without_assuming_post_invariant) ... ok
+test_pair_macro_checks_every_line_and_pair (test_handoff_contracts.HandoffContractTests.test_pair_macro_checks_every_line_and_pair) ... ok
+test_reuse_invalidated_by_formula_settings_or_artifact_changes (test_handoff_contracts.HandoffContractTests.test_reuse_invalidated_by_formula_settings_or_artifact_changes) ... ok
+test_single_solver_status_rejects_malformed_output (test_handoff_contracts.HandoffContractTests.test_single_solver_status_rejects_malformed_output) ... ok
+test_strict_model_output_rejects_errors_missing_and_duplicate_values (test_handoff_contracts.HandoffContractTests.test_strict_model_output_rejects_errors_missing_and_duplicate_values) ... ok
+test_unknown_edit_fails_closed (test_handoff_contracts.HandoffContractTests.test_unknown_edit_fails_closed) ... ok
+test_bad_retirement_mutants_fail_coverage (test_infer_ordering_contracts.InferContractsTests.test_bad_retirement_mutants_fail_coverage) ... ok
+test_exact_reuse_and_localized_changed_transition (test_infer_ordering_contracts.InferContractsTests.test_exact_reuse_and_localized_changed_transition) ... ok
+test_export_independently_checkable_smtlib (test_infer_ordering_contracts.InferContractsTests.test_export_independently_checkable_smtlib) ... ok
+test_incompatible_shared_assumptions_fail_closed (test_infer_ordering_contracts.InferContractsTests.test_incompatible_shared_assumptions_fail_closed) ... ok
+test_inferred_all_families_and_oracle_equivalence (test_infer_ordering_contracts.InferContractsTests.test_inferred_all_families_and_oracle_equivalence) ... ok
+test_stuttering_store_issue_rejected_by_previous_contract (test_infer_ordering_contracts.InferContractsTests.test_stuttering_store_issue_rejected_by_previous_contract) ... ok
+test_combined_four_core_starvation_lasso_is_reachable (test_liveness_verify.ProgressProofTests.test_combined_four_core_starvation_lasso_is_reachable) ... ok
+test_conditional_no_terminal_stall_both_configurations (test_liveness_verify.ProgressProofTests.test_conditional_no_terminal_stall_both_configurations) ... ok
+test_four_core_speculative_frontend_progress (test_liveness_verify.ProgressProofTests.test_four_core_speculative_frontend_progress) ... ok
+test_four_core_transaction_progress_rank_and_enabling (test_liveness_verify.ProgressProofTests.test_four_core_transaction_progress_rank_and_enabling) ... ok
+test_negative_controls_are_sat (test_liveness_verify.ProgressProofTests.test_negative_controls_are_sat) ... ok
+test_rank_is_framed_by_other_lines_and_frontends (test_liveness_verify.ProgressProofTests.test_rank_is_framed_by_other_lines_and_frontends) ... ok
+test_symbolic_payload_stall_is_reachable (test_liveness_verify.ProgressProofTests.test_symbolic_payload_stall_is_reachable) ... ok
+test_weak_fair_starvation_lasso_is_reachable (test_liveness_verify.ProgressProofTests.test_weak_fair_starvation_lasso_is_reachable) ... ok
+test_inductive_safety_and_speculation (test_mesi_moesi_v20.MesiMoesiV20Tests.test_inductive_safety_and_speculation) ... MESI 2x1 initial unsat 0.0076
+MESI 2x1 induction unsat 0.1132
+MESI 2x1 badflag unsat 0.0079
+MESI 2x1 speculative_interface unsat 0.0184
+MESI 2x1 line0_coherence_safety unsat 0.0096
+MESI 2x1 line0_service_rank_descends unsat 0.0156
+MESI 2x1 line0_rank_positive unsat 0.0095
+MOESI 2x1 initial unsat 0.0066
+MOESI 2x1 induction unsat 0.1343
+MOESI 2x1 badflag unsat 0.0083
+MOESI 2x1 speculative_interface unsat 0.0195
+MOESI 2x1 line0_coherence_safety unsat 0.0105
+MOESI 2x1 line0_service_rank_descends unsat 0.0192
+MOESI 2x1 line0_rank_positive unsat 0.0088
+ok
+test_live_E_and_O_reachability (test_mesi_moesi_v20.MesiMoesiV20Tests.test_live_E_and_O_reachability) ... mesi_E_to_M sat 9
+mesi_E_to_S_downgrade sat 16
+moesi_dirty_O_supplies_S sat 18
+moesi_O_upgrade_to_M sat 27
+ok
+test_negative_controls (test_mesi_moesi_v20.MesiMoesiV20Tests.test_negative_controls) ... ok
+test_no_terminal_stall_premise (test_mesi_moesi_v20.MesiMoesiV20Tests.test_no_terminal_stall_premise) ... ok
+test_equivalence_and_induction_small (test_minimized_temporal_progress_v19.MinimizedTemporalProgressTests.test_equivalence_and_induction_small) ... ok
+test_fair_lasso_and_negative_controls (test_minimized_temporal_progress_v19.MinimizedTemporalProgressTests.test_fair_lasso_and_negative_controls) ... ok
+test_minimized_model_has_identical_transitions (test_minimized_temporal_progress_v19.MinimizedTemporalProgressTests.test_minimized_model_has_identical_transitions) ... ok
+test_progress_deadlock_and_temporal_premises_small (test_minimized_temporal_progress_v19.MinimizedTemporalProgressTests.test_progress_deadlock_and_temporal_premises_small) ... ok
+test_arbitrary_write_value_really_reachable (test_progress_v16.ProgressV16Tests.test_arbitrary_write_value_really_reachable) ... ok
+test_global_no_terminal_stall_without_payload_assumptions (test_progress_v16.ProgressV16Tests.test_global_no_terminal_stall_without_payload_assumptions) ... ok
+test_old_starvation_trace_excluded_but_unfair_mutant_admits_it (test_progress_v16.ProgressV16Tests.test_old_starvation_trace_excluded_but_unfair_mutant_admits_it) ... ok
+test_revised_four_core_inductive_invariant (test_progress_v16.ProgressV16Tests.test_revised_four_core_inductive_invariant) ... ok
+test_symbolic_n_rr_and_transaction_rank (test_progress_v16.ProgressV16Tests.test_symbolic_n_rr_and_transaction_rank) ... ok
+test_abstract_fair_lasso_proofs_and_negative_controls (test_temporal_v17.TemporalV17Tests.test_abstract_fair_lasso_proofs_and_negative_controls) ... ok
+test_concrete_transition_progress_premises (test_temporal_v17.TemporalV17Tests.test_concrete_transition_progress_premises) ... ok
+test_old_invariant_is_too_weak_for_confirmed_read_persistence (test_temporal_v17.TemporalV17Tests.test_old_invariant_is_too_weak_for_confirmed_read_persistence) ... ok
+test_strengthened_speculative_invariant_is_really_inductive (test_temporal_v17.TemporalV17Tests.test_strengthened_speculative_invariant_is_really_inductive) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 18.235s
+
+OK
+mesi_unsafe_exclusive_grant sat
+moesi_drop_dirty_owner sat

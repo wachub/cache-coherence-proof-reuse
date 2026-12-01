@@ -1,0 +1,625 @@
+{
+  "passed": true,
+  "solver_version": "4.8.12.0",
+  "python_version": "3.12.3",
+  "timeout_ms": 30000,
+  "seed": 0,
+  "seconds": 189.1588,
+  "peak_rss_kib": 289464,
+  "source_sha256": {
+    "experiments/09_combined_speculative_reads_writes/cache_smt_verifier.py": "26adc36cc8d01cfd56dfd14a66818e309bc914a52e3b0b56027d82078216ec3c",
+    "experiments/09_combined_speculative_reads_writes/combined_speculative_model.py": "05ee328437b98acfbf677d2c6c3ad741b4416359daee9cde3f4f316fb81bd1cf",
+    "experiments/09_combined_speculative_reads_writes/sc_msi_4core_verifier.py": "e69d4e28c547c8e32fa383a4602ed9eb41b1a5b8374f049ac07c6c454d83491c",
+    "experiments/10_fair_progress/fair_progress_model.py": "96b33d6b11635bcae5873abe5beb30c121ac2e6822f28f81eaad7d17552eceae",
+    "experiments/12_mesi_moesi/extended_protocol.py": "609356a186c8a566dcf65824785c40d8632495def105e18ef5161c61fc4aae07",
+    "experiments/12_mesi_moesi/extended_system.py": "ef44888adf7a5a776a92f34e9e1ed2c3e21adcb83cedb125b947c05578e69cea",
+    "experiments/14_handoff_contracts/handoff_model.py": "55f3943e965cf2ed8fd0bf7552ba292a2d2d785f4043bc9268bc6f02fee2da03",
+    "tools/fast_verify.py": "3c08c7333120f224d658da70fed3f401bde7f168ad7ce50d24b389ec43062801",
+    "tools/handoff_contracts.py": "c4eeb8740cec0ef31b81801efab0d2f0c571c9c7df7027eb092270262e06ea78",
+    "tools/handoff_evidence.py": "14851c28e3918fb1203bfe24541ade3322abd1ce007a186ee78aee82aae4e68d",
+    "tools/liveness_verify.py": "63c29f5d411062c13943eb241a9450941dda04956375ee29a43cf4b4f890d9a0",
+    "tools/progress_v16_verify.py": "321bddd30c77faaf1310b0115fd8467b2a0109b29560df1fcb49bbeaf4eb2757",
+    "tools/temporal_v17_verify.py": "1b655dcd58fa03fab459a2563656d527f7f579c183013bdbff25e5f40499e257",
+    "tools/verify_handoff.py": "d205c2a7fe660c74443ecb86520ede3a836f492746fa20866d16110172b4091b",
+    "tools/z3_output.py": "2312035311d6384947428ece6fb6c5540b9e8f8d574293fcd90f89408002e6cb"
+  },
+  "client_lemmas_initially_solved": 12,
+  "client_lemmas_reused": 84,
+  "date": "2026-11-13",
+  "configurations": [
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 268,
+      "transition_sha256": "212bd9b856a92e03480475b6ff3c9ed11932acbc6421c9e2d154b8904a830ac9",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 0,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 28,
+      "fresh_gate_seconds": 3.3631
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 280,
+      "transition_sha256": "02a5bb3449d971299cea3deb9804e73b6e32ace73e85c3a656cae4860efe9d19",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 12,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 40,
+      "fresh_gate_seconds": 3.70085,
+      "reachable_success_steps": 26
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 268,
+      "transition_sha256": "2603079ad470bad973d9be62ce4b2f0ffd2540d366d5b69f284f6c19c0d67d91",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 25
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_grant",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 268,
+      "transition_sha256": "44133254ebc8d7c4df6e0d9c5884aefaecb5eeb4fcc3f96d222da4f4a4426475",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission",
+        "exclusive_reservation",
+        "response_transaction",
+        "grant_waits_for_revocation"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 21
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_release",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 268,
+      "transition_sha256": "118c2ee9f494a746943eebae93290e6d318b0dc5cdcbaa9f346b8a4821bc99c3",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "response_transaction",
+        "release_drains_messages"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "drop_dirty",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 268,
+      "transition_sha256": "2661175ea82e4a0d0fc09d7eb8a451636cec8535a872cd8d0cf6d4b20d6e7058",
+      "invariant_sha256": "08f5ba03a966975892017777c82aa549d1b40af089714f7cfa7d9d76cd800763",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "latest_data_preserved"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 292,
+      "transition_sha256": "f9d8d638b6b36bc83aa967937ede41ce978d37546fa0d0a41b5844f2a5893af9",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 28,
+      "fresh_gate_seconds": 3.758768
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 304,
+      "transition_sha256": "d97bfd2694e8ad5f9bc5aa343759f4e866750cc7681ffba97302011220a1b2d6",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 12,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 40,
+      "fresh_gate_seconds": 4.301413,
+      "reachable_success_steps": 26
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 292,
+      "transition_sha256": "a3bba859ad34ba567a16f1cbe8b64931fb886351b0383ca99c821c20d8e8d232",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 25
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_grant",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 292,
+      "transition_sha256": "805f6ed77e7921e2eb97b411af1023c000bcb1cb1a616e49a6a215280720acb9",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission",
+        "exclusive_reservation",
+        "response_transaction",
+        "grant_waits_for_revocation"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 21
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "early_release",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 292,
+      "transition_sha256": "1a20b8da07c632d46728e3261d32b1d36e2bba1e2b7ba32d2f4557f9eecec121",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "response_transaction",
+        "release_drains_messages"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 2,
+      "edit": "drop_dirty",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 292,
+      "transition_sha256": "f0903638710a1a75e9f5ed6f7dce89552dfac019f243bedc0f3713d422070565",
+      "invariant_sha256": "53860c2fb2dd9a96ab7385a8c3cbb96640ccfb4463e6f743cacb8b65ae73a703",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "latest_data_preserved"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 8
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 396,
+      "transition_sha256": "affd741fc5778d43b356d86869f042559a59ccba7bff3f7d0e3fd1d5da730950",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 29,
+      "fresh_gate_seconds": 6.379107
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 414,
+      "transition_sha256": "2346fb69267d1c23401183d66401dd69a05e0c6ee2f46aaf84d445d8a5160ba1",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 18,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 47,
+      "fresh_gate_seconds": 6.82271,
+      "reachable_success_steps": 26
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 396,
+      "transition_sha256": "cd8916cfcbc83a53133ec63a353ca33dccd6e0ad1e6e4d94cda3f44b09e554ca",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 25
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_grant",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 396,
+      "transition_sha256": "4780b964da08878438bf5562445f34c37dfeb6f7dc63e6532cc5dfcb8fab3667",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission",
+        "exclusive_reservation",
+        "response_transaction",
+        "grant_waits_for_revocation"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 21
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_release",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 396,
+      "transition_sha256": "affef56e14477d0f9bdc1554520b877a17e5ef3c22eff3917184cd456b2ee61c",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "response_transaction",
+        "release_drains_messages"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "drop_dirty",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 396,
+      "transition_sha256": "b29f443307ee33aac40fa52f82b0d4a41abef058cf8d0bf8f437adc726ff1a4c",
+      "invariant_sha256": "7f2f7636f3d801fc6f5aa72e5c2faa47f6e0172e238cca1b11829b98ae49672c",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "latest_data_preserved"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "baseline",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 432,
+      "transition_sha256": "ab641699f759ac9db5218ad880dd3ca0721f885c47e542db2462eec7702bd61b",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 29,
+      "fresh_gate_seconds": 7.838513
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "batch_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 450,
+      "transition_sha256": "5c6eebe841f109c387d7122b6135ace896431180c181ee1db92fa9a83b0bf429",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 12,
+      "contract_compatible": true,
+      "lost_consumer_assumptions": [],
+      "transition_diff_counts": {
+        "added": 18,
+        "removed": 0,
+        "changed": 0
+      },
+      "fresh_gate_checks": 47,
+      "fresh_gate_seconds": 8.822232,
+      "reachable_success_steps": 26
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_ack",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 432,
+      "transition_sha256": "ae3606142f9cff857804f1b2ae7764cd8f4e543ef98ef1d0316e9f11449fd602",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 25
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_grant",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 432,
+      "transition_sha256": "8cd44c33ae9976ceafa927ae515cd91d85ba0765190a3f5516b0f62190fdd605",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "ack_revokes_permission",
+        "exclusive_reservation",
+        "response_transaction",
+        "grant_waits_for_revocation"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 20,
+      "reachable_permission_failure_steps": 21
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "early_release",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 432,
+      "transition_sha256": "cbbbb9e95db637cf64f90de9bf81e7f100a9c4a5ab23d888d81d7416539b0c5e",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "response_transaction",
+        "release_drains_messages"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 14
+    },
+    {
+      "variant": "MOESI",
+      "cores": 4,
+      "lines": 3,
+      "edit": "drop_dirty",
+      "store_slots": 2,
+      "speculative_reads": 1,
+      "passed": true,
+      "transition_count": 432,
+      "transition_sha256": "cb38b07567c5c97095cb049d12b4f6ba12f5bb6675c6d0ee7f94c0c6f68970e5",
+      "invariant_sha256": "cf16a26c91a85c182c9dfc0de97240d9035b1e7d9839f8ea2ed19318dbc178bf",
+      "client_lemmas_reused": 0,
+      "contract_compatible": false,
+      "lost_consumer_assumptions": [
+        "latest_data_preserved"
+      ],
+      "transition_diff_counts": {
+        "added": 0,
+        "removed": 0,
+        "changed": 12
+      },
+      "reachable_contract_failure_steps": 14
+    }
+  ],
+  "tests": {
+    "count": 62,
+    "passed": true
+  },
+  "legacy_release_gates": {
+    "4c2l_fast": true,
+    "4c3l_fast": true,
+    "4c2l_compositional": true,
+    "4c3l_compositional": true,
+    "required_mutants_detected": true
+  },
+  "evidence_directory": "artifacts/handoff_contracts",
+  "evidence_report": "artifacts/handoff_contracts/REPORT.md",
+  "scope": "Fixed-configuration local client-theorem reuse after fresh backend/bridge checks; seeded counterexamples; no full SC/global temporal/arbitrary-N theorem or speedup claim",
+  "regression_log_sha256": {
+    "handoff_all_tests.log": "d194aefa15c08071ba8328533104eb8093559aa9df690e097b71368ff2522fe6",
+    "handoff_baseline_4c2l.json": "26be985bc77c7869e28944573457e4f64e096e93f7aaf5d5cb1e1fe5bab08d26",
+    "handoff_baseline_4c3l.json": "dca0be7e0f38fec1363f005a348ed5212ca7ba0265992549a652c79cce06c52e",
+    "handoff_compositional_4c2l.log": "f6855afb8730c773a6c487124088c5715bec4d63e68c964948c6f9f96b8894b9",
+    "handoff_compositional_4c3l.log": "9555fbb9f857688a32c1d2ff0d4416fa891f10c0c2255f593b546c8a6e6de605",
+    "handoff_release.log": "b92e6d370045e41be5ef0dd720e22cbf8695bd05a43653d1d0ffb8d23f14b01d"
+  }
+}

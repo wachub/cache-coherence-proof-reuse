@@ -7,6 +7,13 @@
 > `tools/verify_extended_progress_v20.py`, and
 > `tools/verify_extended_focused_v20.py` to reproduce the scope reported.
 
+> **Handoff verification integration:** Read `docs/HANDOFF_CONTRACTS.md` for
+> the isolated `experiments/14_handoff_contracts` extension and
+> `tools/verify_handoff.py`. Keep the atomic hierarchy parked on
+> `experiment/hierarchical-cache-width-v2.1`; do not import it into this branch
+> without an explicit request. Local client-theorem reuse does not establish
+> full SC refinement, global temporal liveness or general certificate transfer.
+
 # Codex agent instructions — cache concurrency formal verification
 
 Read `CODEX_PROJECT_HANDOFF.md` first, then `docs/PROOF_STATUS.md`, `docs/FAST_SOLVER_PLAYBOOK.md`, `SAT_SMT_HEURISTICS.md`, and `experiments/09_combined_speculative_reads_writes/README.md`.
