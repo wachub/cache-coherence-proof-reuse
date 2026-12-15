@@ -2,14 +2,21 @@
   "format": "cache-proof-compositional-strategies/v1",
   "purpose": "Agent-readable index of implemented proof decomposition and reuse strategies, with evidence and limits. This is an index, not a proof certificate.",
   "repository_scope": {
-    "model": "abstract asynchronous directory cache with two private speculative stores and one speculative read per core",
+    "model": "Historical fixed-configuration snapshots plus current symbolic MESI/MOESI hierarchy, TSO/PSO, mini-ISA, ROB, speculative coherence and direct-mapped private capacity",
     "protocols": [
       "MSI",
       "MESI",
       "MOESI"
     ],
     "current_branch": "feature/mesi-moesi-composable",
-    "historical_experiments_preserved": true
+    "historical_experiments_preserved": true,
+    "active_entrypoint": "tools/parameterized_capacity.py",
+    "latest_regression": {
+      "checks": 2551,
+      "commit": "357323be5c78586e3cfc6a4469623cbecf5f9c33",
+      "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339"
+    },
+    "guide": "docs/VERIFICATION_TECHNIQUES.md"
   },
   "evidence_interpretation": {
     "unsat": "No violating step exists under the query assumptions; Z3 and the SMT encoding are trusted.",
@@ -478,6 +485,414 @@
       "documentation": [
         "docs/SC_REFINEMENT.md"
       ]
+    },
+    {
+      "id": "symbolic_index_projection",
+      "kind": "parameterized_induction",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Nested arrays and arbitrary observed indices; affected index vs frame; explicit shared CPU target projection.",
+      "method": "Nested arrays and arbitrary observed indices; affected index vs frame; explicit shared CPU target projection.",
+      "reuse_conditions": [
+        "Check arbitrary symbolic domains and initialization",
+        "Check all transition projections and shared-state frame"
+      ],
+      "results": [
+        {
+          "claim": "204 symbolic multiline/clock checks, prior 270 layer checks",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/PARAMETERIZED_MULTILINE.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Arbitrary-size proof of original executable source",
+        "Physical timing"
+      ],
+      "implementation": [
+        "tools/parameterized_multiline.py",
+        "tools/parameterized_line.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_multiline.py --output-dir /tmp/parameterized_multiline --timeout-ms 10000",
+        "python3 tools/parameterized_line.py --output-dir /tmp/parameterized_line --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/PARAMETERIZED_MULTILINE.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "actor_labelled_rank_refinement",
+      "kind": "forward_simulation",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Project actual coherence state to pending, phase, RR and actor obligations; prove actor-preserving legal abstract step.",
+      "method": "Project actual coherence state to pending, phase, RR and actor obligations; prove actor-preserving legal abstract step.",
+      "reuse_conditions": [
+        "Check concrete invariant and exact pending/need projection",
+        "Prove legal idle for actual actor, not arbitrary stutter"
+      ],
+      "results": [
+        {
+          "claim": "35 symbolic refinement checks within 270 preceding obligations",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/PARAMETERIZED_PROGRESS.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Complete source-code correspondence",
+        "Independent kernel proof of SMT validity"
+      ],
+      "implementation": [
+        "tools/parameterized_refinement.py",
+        "tools/parameterized_bridge.py",
+        "tools/parameterized_line.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_refinement.py --output-dir /tmp/parameterized_refinement --timeout-ms 10000",
+        "python3 tools/parameterized_bridge.py --output-dir /tmp/parameterized_bridge --timeout-ms 10000",
+        "python3 tools/parameterized_line.py --output-dir /tmp/parameterized_line --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/PARAMETERIZED_PROGRESS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "rank_need_round_descent",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Bound rank and nonempty need; at equal rank no new needs and selected actor discharges; visit all actors once per round.",
+      "method": "Bound rank and nonempty need; at equal rank no new needs and selected actor discharges; visit all actors once per round.",
+      "reuse_conditions": [
+        "Persistent identity and actual completion event",
+        "Prove rank, obligation discharge, constructive enabledness and actor clock",
+        "Account for partial rounds and admission delays"
+      ],
+      "results": [
+        {
+          "claim": "196 abstract progress checks; 126 eviction-service checks include active-stage descent",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/PARAMETERIZED_PROGRESS.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Physical cycle bound",
+        "Full independently mechanized temporal theorem"
+      ],
+      "implementation": [
+        "tools/parameterized_progress.py",
+        "tools/parameterized_multiline.py",
+        "tools/parameterized_eviction_service.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_progress.py --output-dir /tmp/parameterized_progress --timeout-ms 10000",
+        "python3 tools/parameterized_multiline.py --output-dir /tmp/parameterized_multiline --timeout-ms 10000",
+        "python3 tools/parameterized_eviction_service.py --output-dir /tmp/parameterized_eviction_service --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/PARAMETERIZED_PROGRESS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "phase_and_amortized_rank",
+      "kind": "rank_construction",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Use cyclic distance and bounded phase height; count created sharer/ack tokens amortized rather than charging worst-case cost per transaction.",
+      "method": "Use cyclic distance and bounded phase height; count created sharer/ack tokens amortized rather than charging worst-case cost per transaction.",
+      "reuse_conditions": [
+        "Check all steps for nonincrease and relevant service descent",
+        "Validate bulk acknowledgement macro and resource assumptions"
+      ],
+      "results": [
+        {
+          "claim": "Eight fixed configurations and symbolic progress layer; 8N+13 modeled backend rounds",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/LINEAR_BOUNDED_ARBITRATION.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Optimal bound",
+        "Linear serialized ticks"
+      ],
+      "implementation": [
+        "tools/parameterized_progress.py",
+        "tools/linear_bounded_arbitration.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_progress.py --output-dir /tmp/parameterized_progress --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/LINEAR_BOUNDED_ARBITRATION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "persistent_admission_and_budget",
+      "kind": "bounded_interference",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Stable offer/tickets, mandatory ready admission, forced buffer drain and PSO bypass budget; speculative credit per head.",
+      "method": "Stable offer/tickets, mandatory ready admission, forced buffer drain and PSO bypass budget; speculative credit per head.",
+      "reuse_conditions": [
+        "Check offer persistence and actual ready guard",
+        "Check exact tracked-store identity and rank",
+        "Do not allow new optional work to bypass indefinitely"
+      ],
+      "results": [
+        {
+          "claim": "358 instruction checks plus 271 weak-memory checks; later speculative gates",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/INSTRUCTION_STARVATION.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Lock acquisition success",
+        "Fairness for unpresented external instructions"
+      ],
+      "implementation": [
+        "tools/parameterized_instruction.py",
+        "tools/parameterized_weak_memory.py",
+        "tools/parameterized_speculative_backend.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_instruction.py --output-dir /tmp/parameterized_instruction --timeout-ms 10000",
+        "python3 tools/parameterized_weak_memory.py --output-dir /tmp/parameterized_weak_memory --timeout-ms 10000",
+        "python3 tools/parameterized_speculative_backend.py --output-dir /tmp/parameterized_speculative_backend --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/INSTRUCTION_STARVATION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "projection_preserving_prelude",
+      "kind": "progress_preserving_extension",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "At idle directory boundary execute writeback/eviction before the old action, preserving control projection and actor tick.",
+      "method": "At idle directory boundary execute writeback/eviction before the old action, preserving control projection and actor tick.",
+      "reuse_conditions": [
+        "Prove intermediate invariant and exact progress projection",
+        "Check actual post-prelude choice totality and actor mapping",
+        "Account for physical synchronization separately"
+      ],
+      "results": [
+        {
+          "claim": "126 eviction-service and 175 capacity obligations",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/MINIISA_SPECULATION_EVICTION.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Physical zero-cost macro",
+        "Automatic transfer to another cache topology"
+      ],
+      "implementation": [
+        "tools/parameterized_eviction_service.py",
+        "tools/parameterized_capacity.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_eviction_service.py --output-dir /tmp/parameterized_eviction_service --timeout-ms 10000",
+        "python3 tools/parameterized_capacity.py --output-dir /tmp/parameterized_capacity --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/MINIISA_SPECULATION_EVICTION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "private_candidate_refinement",
+      "kind": "architectural_refinement",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Keep speculative results private, use real coherence reads, validate head against authoritative result and squash on mismatch.",
+      "method": "Keep speculative results private, use real coherence reads, validate head against authoritative result and squash on mismatch.",
+      "reuse_conditions": [
+        "Check actual backend transition, projected architecture and stable ROB ID",
+        "Check wrong-path effects and bounded interference"
+      ],
+      "results": [
+        {
+          "claim": "442 mini-ISA, 161 ROB and 301 speculative-backend obligations",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/ROB_SPECULATION_CAPACITY.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Commercial ISA compliance",
+        "Side-channel security",
+        "General multi-MSHR cancellation"
+      ],
+      "implementation": [
+        "tools/parameterized_miniisa.py",
+        "tools/parameterized_rob.py",
+        "tools/parameterized_speculative_backend.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_miniisa.py --output-dir /tmp/parameterized_miniisa --timeout-ms 10000",
+        "python3 tools/parameterized_rob.py --output-dir /tmp/parameterized_rob --timeout-ms 10000",
+        "python3 tools/parameterized_speculative_backend.py --output-dir /tmp/parameterized_speculative_backend --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/ROB_SPECULATION_CAPACITY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "capacity_reservation_plan",
+      "kind": "resource_admission",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Latch exact conflicting issue, force writeback, maintain victim invalidity while waiting, then reserve slot and issue.",
+      "method": "Latch exact conflicting issue, force writeback, maintain victim invalidity while waiting, then reserve slot and issue.",
+      "reuse_conditions": [
+        "Prove slot/tag uniqueness and reservation",
+        "Check actual plan preservation, victim invalidity and issue availability",
+        "Audit every architectural variant or prove factorization"
+      ],
+      "results": [
+        {
+          "claim": "175 capacity obligations",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/ROB_SPECULATION_CAPACITY.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Finite shared caches",
+        "Associative replacement",
+        "Fresh mechanized timed trace theorem"
+      ],
+      "implementation": [
+        "tools/parameterized_capacity.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_capacity.py --output-dir /tmp/parameterized_capacity --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/ROB_SPECULATION_CAPACITY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "version_payload_refinement",
+      "kind": "data_refinement",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Separate version-token coherence from payload map/reference values; CAS compares data, not version.",
+      "method": "Separate version-token coherence from payload map/reference values; CAS compares data, not version.",
+      "reuse_conditions": [
+        "Verify publication/version update and coherent read token",
+        "Verify payload/reference and forwarding relation"
+      ],
+      "results": [
+        {
+          "claim": "224 hierarchy and 271 weak-memory obligations",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/HIERARCHY_WEAK_MEMORY.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Full ISA axiomatic equivalence",
+        "Original concrete source refinement"
+      ],
+      "implementation": [
+        "tools/parameterized_line.py",
+        "tools/parameterized_weak_memory.py",
+        "tools/parameterized_hierarchy.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_line.py --output-dir /tmp/parameterized_line --timeout-ms 10000",
+        "python3 tools/parameterized_weak_memory.py --output-dir /tmp/parameterized_weak_memory --timeout-ms 10000",
+        "python3 tools/parameterized_hierarchy.py --output-dir /tmp/parameterized_hierarchy --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/HIERARCHY_WEAK_MEMORY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "solver_query_decomposition",
+      "kind": "solver_workflow",
+      "introduced": "2026-12 symbolic extensions",
+      "applies_to": "Active symbolic model; see individual evidence scope",
+      "reusable_unit": "Derive actual local contracts, slice scalar arithmetic from quantified arrays, isolate SAT witnesses and check emitted substitution syntax.",
+      "method": "Derive actual local contracts, slice scalar arithmetic from quantified arrays, isolate SAT witnesses and check emitted substitution syntax.",
+      "reuse_conditions": [
+        "Check every reduced premise against actual source transition",
+        "Never count UNKNOWN as pass",
+        "Exact cache identity includes solver settings; use fresh regression"
+      ],
+      "results": [
+        {
+          "claim": "Documented resolution of UNKNOWN witnesses and arithmetic queries; no timing benchmark claimed",
+          "status": "documented_ci_pass_or_derived",
+          "evidence": [
+            "docs/ROB_SPECULATION_CAPACITY.md"
+          ],
+          "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339",
+          "note": "Full regression reran underlying proof layers; technique reuse requires fresh applicability gates."
+        }
+      ],
+      "does_not_establish": [
+        "Measured speedup on symbolic suite",
+        "Reachability from local SAT witness"
+      ],
+      "implementation": [
+        "tools/parameterized_weak_memory.py",
+        "tools/parameterized_rob.py",
+        "tools/parameterized_capacity.py",
+        "tools/fast_verify.py",
+        "tools/invariant_core_hints.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_weak_memory.py --output-dir /tmp/parameterized_weak_memory --timeout-ms 10000",
+        "python3 tools/parameterized_rob.py --output-dir /tmp/parameterized_rob --timeout-ms 10000",
+        "python3 tools/parameterized_capacity.py --output-dir /tmp/parameterized_capacity --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/ROB_SPECULATION_CAPACITY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
@@ -489,17 +904,22 @@
     {
       "id": "all_size_concrete_backend",
       "status": "unproved",
-      "description": "Concrete MESI/MOESI induction and interface correspondence for arbitrary positive core and line counts."
+      "description": "Symbolic N,L version-token induction and actor-labelled composition are checked; full source-generator correspondence to original concrete payload/speculation implementation is not mechanized."
     },
     {
       "id": "speculative_preissue_progress",
       "status": "unproved",
-      "description": "Fairness and stability premises sufficient to force unconfirmed speculative work to issue or retire."
+      "description": "Persistent offered architectural instructions have derived bounds under the documented scheduler; latest integrated ROB/capacity temporal lifting is not independently mechanized. Fairness of optional or wrong-path speculation is not claimed."
     },
     {
       "id": "independently_checked_smt_certificates",
       "status": "unproved",
       "description": "Replay concrete Z3 UNSAT proof objects in an independent checker or Lean."
+    },
+    {
+      "id": "symbolic_proof_automation_and_benchmarks",
+      "status": "unproved",
+      "description": "Automatic dependency slicing, exact context caching and measured speedup of the current symbolic proof stack."
     }
   ]
 }
