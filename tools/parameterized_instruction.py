@@ -77,6 +77,16 @@ def flush(scheduled=False):
     return A(W.hierarchy_tick(scheduled),*(eq(k+'_n',k) for k in IF))
 def transition():
     return O(*(rule(n,True) for n in W.CASES),flush(True))
+# Event labels for a trace observer. The store completion event means
+# publication to coherent memory, not merely retirement into the buffer.
+def accepted_ticket(name):
+    return v('ticket') if name in ACCEPT else None
+def finished_ticket(name):
+    if name in ('forward_load','fence'): return v('ticket')
+    if name in ASYNC_DONE: return v('active')
+    if name=='store_publish': return tag(W.f('slot'))
+    return None
+
 def declarations(scheduled=False):
     return W.declarations(scheduled)+'\n'+'\n'.join(
       ['(declare-const ext_valid Bool)']+
@@ -124,6 +134,17 @@ def goals():
         out[name+'/capture_preserves_identity']=(A(tc,cap,neg(A(pending(n=True),
           eq(v('ticket',n=True),v('next')),eq(v('next',n=True),f'(+ {v("next")} 1)'),
           *(eq(v(k,n=True),'ext_'+k) for k in ('kind','addr','data','expected'))))),'unsat')
+        out[name+'/ticket_counter_never_decreases']=(A(tc,f'(< {v("next","c",True)} {v("next","c")})'),'unsat')
+        if name in CPU_NAMES:
+            # If valid is asserted while the latch is empty, every actual
+            # CPU tick captures that offer. Acceptance cannot occur yet.
+            out[name+'/empty_latch_valid_must_capture']=(A(tc,neg(pending()),'ext_valid',offer_valid('ext_kind','ext_addr'),
+                neg(A(pending(n=True),eq(v('ticket',n=True),v('next'))))),'unsat')
+        if name in ASYNC_DONE:
+            out[name+'/finish_clears_async_busy']=(A(tc,W.b(n=True)),'unsat')
+        if name=='store_publish':
+            out[name+'/finished_ticket_absent_from_remaining_buffer']=(A(tc,W.live('probe',n=True),
+                eq(tag('probe',n=True),finished_ticket(name))),'unsat')
         if name in CPU_NAMES:
             out[name+'/ready_cpu_cannot_skip']=(A(tc,ready(), 'false' if name in ACCEPT else 'true'),'unsat')
             # A blocked idle offer cannot be bypassed by any input or idle
@@ -186,6 +207,18 @@ def goals():
     out['youngest_prefix_new_match']=(A(pre,f'(<= 0 {k})',eq(W.at('addr',k),addr),neg(last(k,kp))),'unsat')
     out['youngest_prefix_preserve_old_match']=(A(pre,f'(<= 0 {k})',last('idx',k),neg(eq(W.at('addr',k),addr)),neg(last('idx',kp))),'unsat')
     out['youngest_prefix_preserve_no_match']=(A(pre,f'(<= 0 {k})',none(k),neg(eq(W.at('addr',k),addr)),neg(none(kp))),'unsat')
+    # Arithmetic certificate for the macro-level temporal lifting.
+    # C = a previously established backend completion bound. Every
+    # blocked idle episode issues a drain in <=2 round lengths, and
+    # that drain completes in <=C, reducing the buffer by exactly one.
+    C='(+ (* 8 N) 13)'; E=f'(+ {C} 2)'
+    budget=lambda length:f'(* (+ {length} 1) {E})'
+    out['budget_initial_command_and_accept_fit']=(A('(>= N 1)','(>= Q 1)',
+       f'(> (+ {C} (* Q {E}) 2) {budget("Q")})'),'unsat')
+    out['budget_drain_episode_consumes_one_slot_credit']=(A('(>= N 1)','(>= Q 1)',
+       '(<= 1 probe)','(<= probe Q)',f'(> (+ {E} {budget("(- probe 1)")}) {budget("probe")})'),'unsat')
+    out['budget_ready_accept_fits']=(A('(>= N 1)','(>= Q 1)','(<= 0 probe)',
+       f'(> 2 {budget("probe")})'),'unsat')
     # Mutation sanity checks at invariant level: removing persistence or
     # priority permits starvation, whereas the actual policy rules it out.
     out['control_ready_offer_can_exist']=(A(ctx,ready()),'sat')
