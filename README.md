@@ -1,3 +1,5 @@
+> **Bounded scheduler (new verification target):** See [docs/BOUNDED_SCHEDULER.md](docs/BOUNDED_SCHEDULER.md) for a cyclic scheduler with immediate post-grant completion, an explicit global-tick bound, and fresh SMT gates. New concrete runs are pending; this is not a recorded passing certificate.
+
 > **Bounded waiting (conditional):** See [docs/BOUNDED_WAITING.md](docs/BOUNDED_WAITING.md) for the rank-based service-event bound, quantitative scheduler contracts, and a fresh SMT premise checker. No new concrete execution results or unconditional elapsed-time guarantee are claimed.
 
 > **v2.0 MESI/MOESI extension:** See [MESI_MOESI_EXTENSION_v2_0.md](MESI_MOESI_EXTENSION_v2_0.md) for new abstract coherence variants, verified 4-core safety, progress premises and reproducible scripts. The full global temporal theorem is still open.
