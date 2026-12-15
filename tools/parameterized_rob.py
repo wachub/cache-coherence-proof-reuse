@@ -130,8 +130,11 @@ def goals():
     out['execute/youngest_producer']=(A(ctx,execute_guard(),neg(eq('prod_a','(- 1)')),
         producer('pos','exec_j',source('exec_j','ra')),'(> pos prod_a)'),'unsat')
     out['execute/unready_dependency_rejected']=(A(ctx,execute_guard(),neg(eq('prod_a','(- 1)')),neg(at('done','prod_a'))),'unsat')
-    out['execute/independent_younger_alu_possible']=(A(ctx,'(>= R 2)',eq('exec_j','1'),live('1'),neg(at('done','0')),
-        eq(op('0'),'2'),eq(op('1'),'5'),eq('prod_a','(- 1)'),eq('prod_b','(- 1)'),execute_guard()),'sat')
+    # Concrete two-entry witness, separate from arbitrary-size induction.
+    out['execute/independent_younger_alu_possible']=(A('(= N 1)','(= u 0)','(= G 2)','(= P 2)','(= R 2)',
+        eq(r('len'),'2'),eq(at('pc','0'),'0'),eq(at('pc','1'),'1'),eq('exec_j','1'),
+        neg(at('done','0')),neg(at('done','1')),eq(op('0'),'2'),eq(op('1'),'5'),
+        eq('prod_a','(- 1)'),eq('prod_b','(- 1)'),execute_guard()),'sat')
     out['execute/does_not_retire']=(A(ctx,frame,work('execute'),neg(eq(S.s('retired'),S.s('retired',n=True)))),'unsat')
     out['miss/no_older_memory_barrier']=(A(ctx,spec_miss_guard(),live('pos'),'(< pos exec_j)',B.is_(op('pos'),2,3,4)),'unsat')
     # The ROB wrapper does not restrict the original scheduled transition:
