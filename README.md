@@ -1,3 +1,5 @@
+> **Linear bounded waiting (new verification target):** See [docs/LINEAR_BOUNDED_ARBITRATION.md](docs/LINEAR_BOUNDED_ARBITRATION.md) for amortized linear useful coherence work, bulk acknowledgement reduction, and a candidate `8N+13` completion bound in modeled parallel round lengths. Concrete SMT checks have not yet been run; serialized actor ticks are not claimed linear.
+
 > **Local bounded arbitration (new verification target):** See [docs/LOCAL_BOUNDED_ARBITRATION.md](docs/LOCAL_BOUNDED_ARBITRATION.md) for independent directory, network-lane and CPU actors, receiver-held grant acknowledgements, and a bounded-round completion proof with fresh SMT gates. No new concrete solver results have been recorded yet.
 
 > **Bounded scheduler (new verification target):** See [docs/BOUNDED_SCHEDULER.md](docs/BOUNDED_SCHEDULER.md) for a cyclic scheduler with immediate post-grant completion, an explicit global-tick bound, and fresh SMT gates. New concrete runs are pending; this is not a recorded passing certificate.
