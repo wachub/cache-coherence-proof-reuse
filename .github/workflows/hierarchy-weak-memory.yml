@@ -14,6 +14,7 @@ on:
       - 'tools/parameterized_speculative_backend.py'
       - 'tools/parameterized_capacity.py'
       - 'tools/parameterized_tbe.py'
+      - 'tools/parameterized_tbe_clock.py'
       - '.github/workflows/hierarchy-weak-memory.yml'
 permissions:
   contents: read
@@ -45,7 +46,10 @@ jobs:
           python3 tools/parameterized_speculative_backend.py --output-dir proof-output/speculative-backend --timeout-ms 10000
           python3 tools/parameterized_capacity.py --output-dir proof-output/capacity --timeout-ms 10000
       - name: Verify CHI-inspired multi-transaction backend (separate target)
-        run: python3 tools/parameterized_tbe.py --output-dir proof-output/tbe --timeout-ms 30000
+        run: |
+          set -e
+          python3 tools/parameterized_tbe.py --output-dir proof-output/tbe --timeout-ms 30000
+          python3 tools/parameterized_tbe_clock.py --output-dir proof-output/tbe-clock --timeout-ms 30000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
