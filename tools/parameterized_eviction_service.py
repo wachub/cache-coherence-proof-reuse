@@ -46,6 +46,8 @@ def einv(l='x',n=False):
        imp(neg(p),eq(done,f'(- {nxt} 1)')))
 def initial():
     return A(S.initial(),*(eq(k,M.const(t,'false' if k=='e_pending' else NONE if k=='e_done' else '0')) for k,t in EF.items()))
+def full_initial():
+    return A(initial(),*(eq(k,W.zero(k)) for k in W.CT))
 def effects(directory):
     patch={}
     if directory:
