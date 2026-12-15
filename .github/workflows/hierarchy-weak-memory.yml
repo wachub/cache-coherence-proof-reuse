@@ -9,6 +9,7 @@ on:
       - 'tools/parameterized_instruction.py'
       - 'tools/parameterized_eviction.py'
       - 'tools/parameterized_miniisa.py'
+      - 'tools/parameterized_eviction_service.py'
       - '.github/workflows/hierarchy-weak-memory.yml'
 permissions:
   contents: read
@@ -35,6 +36,7 @@ jobs:
           python3 tools/parameterized_instruction.py --output-dir proof-output/instructions --timeout-ms 10000
           python3 tools/parameterized_eviction.py --output-dir proof-output/eviction --timeout-ms 10000
           python3 tools/parameterized_miniisa.py --output-dir proof-output/miniisa --timeout-ms 10000
+          python3 tools/parameterized_eviction_service.py --output-dir proof-output/eviction-service --timeout-ms 10000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
