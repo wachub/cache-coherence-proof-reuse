@@ -23,7 +23,11 @@ def reach(start,end):
 def push(r,start,value):
     return M.lam('zz',ite(A(level('zz'),reach(start,'zz')),value,sel(r,'zz')))
 def invrow(r,mem):
-    return A(eq(sel(r,'0'),mem),M.forall('hh',link('hh'),A(f'(<= 0 {sel(r,"(+ hh 1)")})',f'(<= {sel(r,"(+ hh 1)")} {sel(r,"hh")})',imp(sel('wt','hh'),eq(sel(r,'hh'),sel(r,'(+ hh 1)'))))))
+    # Pairwise form avoids relying on SMT to invent induction over a symbolic
+    # length of adjacent links. A WT-connected interval has equal versions.
+    return A(eq(sel(r,'0'),mem),M.forall('aa',level('aa'),f'(<= 0 {sel(r,"aa")})'),
+             M.forall('aa',level('aa'),M.forall('bb',A(level('bb'),'(<= aa bb)'),
+                 A(f'(<= {sel(r,"bb")} {sel(r,"aa")})',imp(reach('aa','bb'),eq(sel(r,'aa'),sel(r,'bb')))))))
 def hierarchy_inv(n=False):
     return M.forall('ln',M.line('ln'),invrow(row('ln',n),sel(M.g('mem',n),'ln')))
 def initial():
