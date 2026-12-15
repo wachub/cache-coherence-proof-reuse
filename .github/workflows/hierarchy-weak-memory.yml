@@ -10,6 +10,9 @@ on:
       - 'tools/parameterized_eviction.py'
       - 'tools/parameterized_miniisa.py'
       - 'tools/parameterized_eviction_service.py'
+      - 'tools/parameterized_rob.py'
+      - 'tools/parameterized_speculative_backend.py'
+      - 'tools/parameterized_capacity.py'
       - '.github/workflows/hierarchy-weak-memory.yml'
 permissions:
   contents: read
@@ -37,6 +40,8 @@ jobs:
           python3 tools/parameterized_eviction.py --output-dir proof-output/eviction --timeout-ms 10000
           python3 tools/parameterized_miniisa.py --output-dir proof-output/miniisa --timeout-ms 10000
           python3 tools/parameterized_eviction_service.py --output-dir proof-output/eviction-service --timeout-ms 10000
+          python3 tools/parameterized_rob.py --output-dir proof-output/rob --timeout-ms 10000
+          python3 tools/parameterized_speculative_backend.py --output-dir proof-output/speculative-backend --timeout-ms 10000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
