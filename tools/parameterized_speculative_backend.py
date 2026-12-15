@@ -56,7 +56,12 @@ def spec_step(name,scheduled=False):
         j=sp('entry'); p={'done':store(R.r('done'),j,'true'),'value':store(R.r('value'),j,W.readvalue()),
                            'address':store(R.r('address'),j,sp('addr'))}
     else: p={}
-    return A(sp('active'),extra,base(name,scheduled),R.patchrel(p),
+    # Independent younger ALU/address operations can execute while the
+    # speculative miss is outstanding. The outstanding entry cannot be
+    # overwritten, retired, or issued a second request.
+    rob=R.patchrel(p) if name=='complete_read' else O(R.work('idle'),R.work('fetch'),
+        A(neg(eq('exec_j',sp('entry'))),R.work('execute')))
+    return A(sp('active'),extra,base(name,scheduled),rob,
              patchrel({'active':'false'} if name=='complete_read' else {}))
 def flush(scheduled=False): return A(R.flush(scheduled),patchrel({}))
 def transition():
@@ -78,6 +83,7 @@ def goals():
     for name in ('ask_rqR','complete_read','cpu_idle'):
         t=A(ctx,spec_step(name))
         out[name+'/induction']=(A(t,neg(inv(n=True))),'unsat')
+        out[name+'/rob_induction']=(A(t,neg(R.inv(n=True))),'unsat')
         out[name+'/buffer_induction']=(A(t,neg(W.cpuinv(n=True))),'unsat')
         out[name+'/private_only']=(A(t,neg(frames({**W.WF,**I.IF,**S.SF}))),'unsat')
         out[name+'/credit_not_replenished']=(A(t,neg(eq(sp('used'),sp('used',n=True)))),'unsat')
@@ -85,6 +91,7 @@ def goals():
     out['complete/uses_coherent_result']=(A(ctx,M.at(B.invariant(),'x'),spec_step('complete_read'),
         neg(eq(R.at('value',sp('entry'),n=True),sel(W.w('ref'),'x'))),W.meminv('x')),'unsat')
     out['complete/retires_no_instruction']=(A(ctx,spec_step('complete_read'),neg(eq(S.s('retired'),S.s('retired',n=True)))),'unsat')
+    out['active/empty_store_buffer']=(A(ctx,sp('active'),neg(eq(W.f('len'),'0'))),'unsat')
     out['active/no_new_speculation']=(A(ctx,sp('active'),eligible()),'unsat')
     # The normal transition for an architectural CPU has active=false.
     # For other cores, all projected occupancy and frontend state frame.
