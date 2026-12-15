@@ -1,0 +1,35 @@
+name: Linear bounded waiting verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - '.github/workflows/linear-bounded-waiting.yml'
+      - 'tools/linear_bounded_arbitration.py'
+      - 'tools/local_bounded_arbitration.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cores: [2, 4]
+        variant: [MESI, MOESI]
+        candidate: [baseline, batch_ack]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y libz3-4
+      - name: Verify all linear waiting obligations
+        run: |
+          python3 tools/linear_bounded_arbitration.py --cores ${{ matrix.cores }} --lines 2 --variant ${{ matrix.variant }} --candidate ${{ matrix.candidate }} --timeout-ms 30000 --output-dir proof-output
+      - name: Preserve proof evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linear-${{ matrix.cores }}-${{ matrix.variant }}-${{ matrix.candidate }}
+          path: proof-output/
+          if-no-files-found: warn
