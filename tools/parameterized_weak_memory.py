@@ -252,7 +252,7 @@ def goals():
     for name,(base,guard,patch) in CASES.items():
         if name=='store_publish': continue
         t=A(ctx,cpu_contract(base),local_cpu_guard(base),guard,patchrel(patch))
-        out[name+'/no_publication_preserves_store_rank']=(A(t,live('pos'),neg(A(eq(f('skip'),f('skip',n=True)),live('pos',n=True),eq(at('addr','pos'),at('addr','pos',n=True)),eq(at('data','pos'),at('data','pos',n=True)))),'unsat')
+        out[name+'/no_publication_preserves_store_rank']=(A(t,live('pos'),neg(A(eq(f('skip'),f('skip',n=True)),live('pos',n=True),eq(at('addr','pos'),at('addr','pos',n=True)),eq(at('data','pos'),at('data','pos',n=True))))),'unsat')
     # Exact connection to the original managed CPU guards. CAS comparison
     # only splits the same enabled write permission into success/failure.
     cw=M.global_rule('complete_write')[0]; cf=M.global_rule('complete_cas_fail')[0]
