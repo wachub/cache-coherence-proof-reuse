@@ -2,6 +2,7 @@
 
 **Read [docs/VERIFICATION_TECHNIQUES.md](docs/VERIFICATION_TECHNIQUES.md) first.** It routes tasks to the relevant proof pattern, source and evidence. Do not scan the historical experiments or load the full repository into context by default.
 
+- For deeper design reasoning or nontrivial extensions, read the relevant sections of `docs/ARCHITECTURE_PROOF_NOTEBOOK.md`, `docs/VERIFICATION_ENGINEERING.md`, and `docs/RESEARCH_EXTENSION_ROADMAP.md`. Use the engineering guide's integrated-audit checklist before extending progress claims. Do not ingest all files by default.
 - Active integrated symbolic model: `tools/parameterized_capacity.py` (`transition()`, `full_initial()`); follow its imported layers only as needed.
 - Latest recorded full regression: 2,551 checks, Z3 4.13.3.0, tested commit `357323be5c78586e3cfc6a4469623cbecf5f9c33`, [CI run](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339). These are recorded solver checks, not a new result from reading this file.
 - Use `docs/compositional_strategies.json` and `python3 tools/composition_inventory.py --strategy ID` to select a reuse pattern and required fresh gates. Read its exact source before editing. Source compatibility is not proof transfer.
