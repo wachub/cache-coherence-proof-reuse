@@ -1,0 +1,74 @@
+# Verification technique library — current symbolic model
+
+Start here for new architecture features. This is a navigation and reuse guide, not a certificate. The historical experiments and older tooling remain valuable, but are not the active integrated model. The latest recorded full regression is [2,551 checks at 357323be](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339). Consult the exact source and proof evidence before applying a technique.
+
+## Read only what the task needs
+
+Active entrypoint: `tools/parameterized_capacity.py` (transition(), full_initial()). Follow its imports only as needed. For new work, use the following map; do not read every historical snapshot.
+
+| Task | Read first | Implementation |
+|---|---|---|
+| Permission/data changes | PARAMETERIZED_PROGRESS.md | parameterized_line.py, parameterized_bridge.py |
+| Shared resource or many lines | PARAMETERIZED_MULTILINE.md | parameterized_multiline.py |
+| Fair arbitration or latency | LINEAR_BOUNDED_ARBITRATION.md, PARAMETERIZED_PROGRESS.md | parameterized_progress.py, parameterized_refinement.py |
+| Memory order, write policies | HIERARCHY_WEAK_MEMORY.md | parameterized_hierarchy.py, parameterized_weak_memory.py |
+| Request identity and admission | INSTRUCTION_STARVATION.md | parameterized_instruction.py |
+| Architectural state, traps, eviction | MINIISA_SPECULATION_EVICTION.md | parameterized_miniisa.py, parameterized_eviction_service.py |
+| ROB, speculative traffic, capacity | ROB_SPECULATION_CAPACITY.md | parameterized_rob.py, parameterized_speculative_backend.py, parameterized_capacity.py |
+| Solver mechanics and exact cache reuse | FAST_SOLVER_PLAYBOOK.md | fast_verify.py, benchmark_solver.py, invariant_core_hints.py |
+| Handoff contracts | CACHE_COMPOSITION_RULE.md | cache_composition.py, verify_handoff.py |
+
+All documentation paths in the table are under docs/ and implementations under tools/. The structured catalog is compositional_strategies.json; use composition_inventory.py with --strategy ID to inspect relevant evidence. Historical exact-query caching is not wired into the latest symbolic runners.
+
+## Reusable patterns from the current model
+
+### 1. Arbitrary-size pointwise induction (symbolic_index_projection)
+Represent families of components by SMT arrays indexed by symbolic bounded integers, not by generating separate state variables for each N or L. Prove Init => I and I & T => I' at arbitrary observed indices; split affected index = observed index vs distinct. Nested line/core arrays allow one line invariant to be reused for all lines. Explicitly prove shared-state projection (busy and target) and cross-line frames. Example: parameterized_multiline.py project(), at(), same(), global_rule(), goals(). Do not infer arbitrary-size results from fixed-size checks.
+
+### 2. Actor-labelled forward simulation (actor_labelled_rank_refinement)
+Project implementation state to the smallest useful control abstraction: pending flags, transaction phase, RR pointer, outstanding obligations, busy state. Preserve the actual actor label (directory, network lane, CPU), request identity, rank and need predicates. Verify that every concrete step projects to a legal abstract step or legal actor-labelled idle; an arbitrary stutter on a required actor is not legitimate. Example: parameterized_refinement.py project() and parameterized_multiline.py joint_goals(). Payload/metadata may be erased only if the bridge is checked. Reuse the abstract theorem rather than rebuilding a global rank for every data-path change.
+
+### 3. Rank + actor obligation progress theorem (rank_need_round_descent)
+For a persistent pending operation define integer rank rho in [0,B] and Need(a). Check nonincrease on every still-pending step; nonempty Need; no new Need at equal rank; a selected needed actor loses Need at equal rank. With every relevant actor visited once per complete round, an equal-rank round is impossible: Seen(a) implies not Need(a), hence no Need remains at round end. At most B full pending rounds, plus boundary allowances. Also check departure is real completion, protected grant, stable identity, total enabledness and actual actor masks. Examples: parameterized_progress.py rank(), need(), goals(); proofs/linear_round_lemma.smt2; parameterized_eviction_service.py active_goals(). This is a reusable theorem schema, not yet a fully kernel-mechanized end-to-end theorem. Fairness is explicit, not physical clock time.
+
+### 4. Compress phases and amortize work (phase_and_amortized_rank)
+RR distance pays for transactions ahead of a request; a bounded phase rank pays for active transaction work. Bulk ready-ack reduction enables a constant-height phase rank. Alternative amortized potential counts shared copies, ack tokens and owner responses, preventing double charging invalidation work. See LINEAR_BOUNDED_ARBITRATION.md. For new resources (MSHRs, buffers, ports), identify what creates each obligation, what consumes it and whether it can be recreated while the tracked request waits. Bulk macros require legal refinement and resource/timing assumptions; do not equate one abstract tick with one hardware cycle.
+
+### 5. Stable request + bounded interference (persistent_admission_and_budget)
+Track individual offers with persistent latch/ghost tickets, immutable operands, mandatory ready admission, and no younger bypass unless bounded. If blocked, force a concrete drain/service step with an explicit decreasing resource rank. For PSO a tracked store at position p with bypass counter s has rank (K+1)p+K-s; every other publication decreases it. Derive a separate admission bound, service bound and publication bound. For speculative reads, one-per-head credit and empty committed buffer avoid unbounded interference. See parameterized_instruction.py, parameterized_weak_memory.py, parameterized_speculative_backend.py. Do not confuse CAS termination with lock success or an external unpresented instruction with a captured request.
+
+### 6. Atomic prelude preserving old progress (projection_preserving_prelude)
+At an idle transaction boundary perform a writeback/eviction prelude and then execute the original directory step on the intermediate state. Verify prelude invariant preservation, exact old control projection, same actor label, unchanged unrelated state, coherent data/version preservation, and constructive enabledness of the post-prelude ordinary step. This can preserve an issued-request bound without recomputing the whole old rank. See parameterized_eviction_service.py prelude(), rule(), active_goals() and parameterized_capacity.py prelude(), normal(). Macro may require real synchronization or additional ticks in a physical implementation; do not assume it is free.
+
+### 7. Speculative state with authoritative validation (private_candidate_refinement)
+Keep speculative candidate, ticket and result separate from committed state. Real speculative coherence reads use the old backend; project them out of architectural occupancy only, not out of coherence occupancy. A candidate never publishes a store or traps architecturally. At retirement validate against authoritative reference result; on mismatch take that result and invalidate affected younger candidates. This avoids unbounded replay by construction but does not prove an optimized pipeline or side-channel security. See parameterized_miniisa.py, parameterized_rob.py, parameterized_speculative_backend.py. Prove identity, all architectural frames, correct branch suffix handling, and actual backend choice coverage.
+
+### 8. Persistent reservation plans (capacity_reservation_plan)
+Separate physical slot reservation from the abstract line identity. Before issue, latch exact target and operand witnesses if the slot conflicts. Force eviction at a safe boundary, check dirty writeback, prove victim invalidity remains stable while stalled, and show planned actual issue guard becomes enabled. No other allocation may bypass the plan. See parameterized_capacity.py inv(), plan_inv(), start_wait(), reserve(). For associativity or multiple MSHRs add resource ownership/injectivity and demonstrate absence of circular waits. Direct-mapped private L1 proof does not transfer automatically to shared caches or set-associative replacement.
+
+### 9. Data abstraction with authoritative payload (version_payload_refinement)
+Use monotonically advancing version tokens for coherence freshness; separately map version to actual payload and reference memory. Equal values at different versions are legal; CAS compares values, not tokens. Check that each successful publication updates the payload map and latest token consistently, and that returned values use the current coherent token or youngest forwarded store. See parameterized_line.py and parameterized_weak_memory.py. Do not strengthen memory ordering merely by making all physical backing versions current.
+
+### 10. Solve the smallest actual obligation (solver_query_decomposition)
+Use one named query per transition/contract instead of a giant disjunction when debugging. Derive scalar contracts from actual guarded assignments, then prove reduced induction with those contracts; never assume unproved postconditions. Separate nonlinear rank arithmetic from quantified array hypotheses. Use small concrete SAT witnesses for local feasibility, and separate initialized/replayed traces for reachability. Watch substitution capture in generated SMT lambda/forall terms: substitute free parameters only, rename binders, test emitted syntax. Historical fast_verify.py implements shared context and exact formula caching; invariant_core_hints.py provides diagnostic UNSAT cores. A reduced formula must be independently rechecked and justified. UNKNOWN, parser errors, and missing obligations fail.
+
+## Feature-addition workflow
+
+1. Specify architectural observables, changed resources, actors, assumptions and the property being extended.
+2. Select techniques from this guide/catalog, read their actual source and prior obligations, and state what will be reused versus re-proved.
+3. Generate one-step guarded assignments with complete frames. Make unknown transition classification a hard error. Keep historical models intact.
+4. Check initialization (including SAT nonvacuity), old-step/new-state induction, new-step/old-state induction, reference/actor simulation and all actual variant coverage. If using representative variants, prove the common backend/patch factorization or check every variant.
+5. For progress, check constructive enabledness and scheduler coverage, then persistent identity, ranks/need, finite interference and bound arithmetic. Do not infer temporal progress from safety or from a restricted relation that could deadlock.
+6. Run the affected local gates first; run the complete active CI regression before claiming a new integrated result. Record actual solver statuses, commit, configuration, query hashes/artifact, assumptions, and whether each conclusion is solver-checked or mathematically derived.
+7. Add initialized positive and mutant counterexample traces where feasible; invariant-level SAT witnesses are not reachable traces. Investigate failed and UNKNOWN queries, never silently discard them.
+8. Update this guide and compositional_strategies.json with any new reusable pattern, implementation paths, evidence and limitations. Keep AGENTS.md short at its top and direct future agents here.
+
+## Research opportunities, not implemented claims
+
+- Automated dependency slicing and proof-impact analysis for the symbolic stack.
+- Shared solver sessions and exact-context cache for the symbolic runners; measure cold/warm time, number of fresh checks, and effect of each technique independently.
+- Automatic rank/need contract generation and proof-carrying component composition.
+- Full mechanization of temporal lifting, source correspondence, and exact integrated transition coverage.
+- Mutation and reachable-trace coverage for recent layers, including resource-contention cases.
+
+No solver speedup or agent-token savings is claimed without measurement. The integrated model still assumes dedicated actor lanes, atomic macros, one outstanding backend command/core, resident shared backing levels, and the defined mini-ISA; check the latest feature-specific scope before extending any guarantee.
