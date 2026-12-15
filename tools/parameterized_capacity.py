@@ -116,7 +116,7 @@ def goals():
           eq(slot('x'),slot('alt_line')),neg(eq('x','alt_line'))),'unsat'),
       'capacity/reservation_unique':(A(ctx,W.b('c'),resident('x','c'),eq(slot('x'),slot(W.target('c'))),
           neg(eq('x',W.target('c')))),'unsat'),
-      'prelude/invariant':(A(ctx,prelude(),neg(atmid(M.at(B.invariant(),'x'))))),'unsat'),
+      'prelude/invariant':(A(ctx,prelude(),neg(atmid(M.at(B.invariant(),'x')))),'unsat'),
       'prelude/other_line_frame':(A(ctx,prelude(),neg(eq('x','ell')),neg(A(*(eq(v,atmid(v)) for v in M.project('ell').values())))),'unsat'),
       'prelude/progress_projection':(A(ctx,prelude(),neg(A(*(eq(M.at(v,'x'),atmid(M.at(v,'x'))) for v in F.project().values())))),'unsat'),
       'prelude/dirty_owner_writeback':(A(ctx,prelude(),eq(sel('g_tx','x'),NONE),valid(sel('g_owner','x')),chosen(sel('g_owner','x')),
