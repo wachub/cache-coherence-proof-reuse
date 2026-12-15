@@ -39,11 +39,62 @@ def linear_bounds(cores, lines):
         "busy_to_completion_round_lengths": completion,
         "pending_to_grant_serial_ticks": actors * grant,
         "busy_to_completion_serial_ticks": actors * completion,
+        "amortized_useful_line_services_to_grant": amortized_service_bound(cores),
+        "single_ack_local_completion_round_bound_if_local_gates_pass": 2*amortized_service_bound(cores)+5,
     }
 
 
 def ite(cond,yes,no):
     return f"(ite {cond} {yes} {no})"
+
+
+def count_flags(flags):
+    return "(+ 0 " + " ".join(ite(flag,"1","0") for flag in flags) + ")"
+
+
+def amortized_rank(m,l,c,nxt=False):
+    """Potential paying for creation/removal of each shared copy only once.
+
+    Phase credit pays for a single owner recall, response, grant and release;
+    per-copy credit pays for both invalidation and acknowledgement.
+    """
+    mode_s = count_flags(eq(m.pl(l,"mode",i,nxt),"1") for i in range(m.n))
+    acks = count_flags(m.pl(l,"ack",i,nxt) for i in range(m.n))
+    recalls = count_flags(m.pl(l,"recall",i,nxt) for i in range(m.n))
+    responses = count_flags(m.pl(l,"wb",i,nxt) for i in range(m.n))
+    grants = disj(m.pl(l,field,i,nxt) for i in range(m.n) for field in ("grS","grM"))
+    active = ite(eq(m.pl(l,"phase",nxt=nxt),"0"),
+                 f"(+ 12 (* 4 {recalls}) {responses})",ite(grants,"8","4"))
+    phase = ite(eq(m.pl(l,"tx",nxt=nxt),NONE),"0",active)
+    queued = o(m.pl(l,"rqR",c,nxt),m.pl(l,"rqW",c,nxt))
+    d = rr_distance(m.v(f"l{l}__rr_turn",nxt),str(c),str(m.n))
+    return f"(+ {phase} (* 2 {mode_s}) {acks} {ite(queued,f'(* 20 (+ {d} 1))','0')})"
+
+
+def amortized_service_bound(cores):
+    # At most N queued distance credits (20 each), 17 active-phase
+    # credits (single owner), and at most 3N shared/ack credits.
+    return 23*cores+18
+
+
+def amortized_backend_goals(m):
+    """Independent obligations for the original, even single-ack, backend."""
+    inv,T=m.inv(),m.T()
+    steps=dict(m.steps())
+    limit=amortized_service_bound(m.n)-1
+    goals={}
+    for l in range(m.k):
+        prefix=f"l{l}::"
+        internal=disj(f for name,f in steps.items() if name.startswith(prefix)
+            and (name[len(prefix):].startswith(("net:deliver_","dir:accept_","dir:grant_","dir:start_"))))
+        for c in range(m.n):
+            p,pn=m.pl(l,"pending",c),m.pl(l,"pending",c,nxt=True)
+            rank,rn=amortized_rank(m,l,c),amortized_rank(m,l,c,True)
+            key=f"line{l}_core{c}_"
+            goals[key+"amortized_rank_range"]=a(inv,p,neg(a(f"(<= 0 {rank})",f"(<= {rank} {limit})")))
+            goals[key+"amortized_nonincrease"]=a(inv,T,p,pn,f"(> {rn} {rank})")
+            goals[key+"amortized_strict_line_service"]=a(inv,internal,p,pn,f"(>= {rn} {rank})")
+    return goals
 
 
 class LinearArbitration(LocalArbitration):
@@ -201,6 +252,11 @@ class LinearArbitration(LocalArbitration):
                 grant = disj(self.steps[name] for name,target in self.grants.items() if target==(l,c))
                 complete = disj(self.steps[name] for name,target in self.completions.items() if target==(l,c))
                 prefix = f"line{l}_core{c}_"
+                ar,arn=amortized_rank(m,l,c),amortized_rank(m,l,c,True)
+                local[prefix+"amortized_nonincrease_with_bulk"] = a(inv,T,p,pn,f"(> {arn} {ar})")
+                # Bulk actions on this line must also pay at least one credit.
+                bulk=self.named_relation(self.directories[l],f"bulk_ack_{l}")
+                local[prefix+"amortized_bulk_strict"] = a(inv,bulk,p,pn,f"(>= {arn} {ar})")
                 local[prefix+"rank_range"] = a(inv,p,neg(a(f"(<= 0 {rank})",f"(<= {rank} {limit})")))
                 local[prefix+"rank_nonincrease"] = a(inv,T,p,pn,f"(> {rn} {rank})")
                 local[prefix+"needs_some_actor"] = a(inv,p,neg(disj(needed.values())))
@@ -251,7 +307,7 @@ def run(output,cores,lines,variant,candidate,timeout_ms=30000):
         e = Evidence(output,timeout_ms)
         checks = []
         for prefix,d,g in (
-            ("backend",m.declarations(),full_goals(m)|premises(m)),
+            ("backend",m.declarations(),full_goals(m)|premises(m)|amortized_backend_goals(m)),
             ("linear",s.declarations(),s.goals()),
             ("clock",s.clock_declarations(),s.clock_goals())):
             for name,goal in g.items():
