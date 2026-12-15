@@ -2,6 +2,14 @@
 
 Start here for new architecture features. This is a navigation and reuse guide, not a certificate. The historical experiments and older tooling remain valuable, but are not the active integrated model. The latest recorded full regression is [2,551 checks at 357323be](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339). Consult the exact source and proof evidence before applying a technique.
 
+## Deeper research notes (December 2026)
+
+- [Architecture and proof notebook](ARCHITECTURE_PROOF_NOTEBOOK.md): complete layer map, failed approaches, rank derivations, architectural intuitions and transferable patterns.
+- [Verification engineering](VERIFICATION_ENGINEERING.md): source-level recipe, solver heuristics, proof reuse distinctions, feature worksheet and integrated-model audit backlog.
+- [Research extension roadmap](RESEARCH_EXTENSION_ROADMAP.md): planned features, concrete proof obligations, mutants, benchmark designs and possible methodology research.
+
+The catalog now indexes 24 patterns. The notebook and engineering guide distinguish existing evidence from proposed extensions; no new proof results are implied.
+
 ## Read only what the task needs
 
 Active entrypoint: `tools/parameterized_capacity.py` (transition(), full_initial()). Follow its imports only as needed. For new work, use the following map; do not read every historical snapshot.
