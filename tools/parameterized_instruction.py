@@ -153,10 +153,18 @@ def goals():
     out['hierarchy_frames_offers']=(A(pre,flush(),neg(A(*(eq(k+'_n',k) for k in IF)))),'unsat')
     # Constructive availability at an idle CPU, including a matching store
     # witness for forwarding. No timing/fairness assumption about the input.
+    # A held grant belongs to a globally busy CPU. The old multiline
+    # invariant establishes this at the valid target line, even when the
+    # frontend happens to be idle.
+    idle_target=B.repl(M.global_rule('cpu_idle')[0],{'x':W.target()})
+    target_inv=M.at(B.invariant(),W.target())
+    no_hold=neg(eq(sel('g_hold',W.target()),'u'))
+    out['idle_target_cannot_hold_grant']=(A(pre,M.cpu_inv(),target_inv,neg(W.b()),neg(no_hold)),'unsat')
+    out['idle_backend_guard_from_no_hold']=(A(pre,M.cpu_inv(),neg(W.b()),no_hold,neg(idle_target)),'unsat')
     guards=bound_guards()
     for name,k in ACCEPT.items():
         match=W.no_match(v('addr')) if name=='load_issue' else W.youngest('idx',v('addr')) if name=='forward_load' else 'true'
-        out[name+'/ready_actual_guard_available']=(A(ctx,ready(),eq(v('kind'),str(k)),match,neg(guards[name])),'unsat')
+        out[name+'/ready_actual_guard_available']=(A(ctx,ready(),eq(v('kind'),str(k)),match,idle_target,neg(guards[name])),'unsat')
     head={'x':W.at('addr','0'),'newop':'2'}
     headguard=A(B.repl(M.global_rule('issue')[0],head),
         B.repl(A(W.CASES['drain_issue'][1],policy('drain_issue')),{**head,'idx':'0'}))
@@ -164,7 +172,7 @@ def goals():
     out['no_offer_nonempty_actual_head_dispatch_available']=(A(ctx,neg(pending()),neg(W.b()),f'(> {W.f("len")} 0)',neg(headguard)),'unsat')
     idle_guard=A(B.repl(M.global_rule('cpu_idle')[0],{'x':W.target()}),
         W.CASES['frontend_idle'][1],policy('frontend_idle'))
-    out['idle_no_offer_empty_actual_idle_available']=(A(ctx,neg(pending()),neg(W.b()),eq(W.f('len'),'0'),neg(idle_guard)),'unsat')
+    out['idle_no_offer_empty_actual_idle_available']=(A(ctx,neg(pending()),neg(W.b()),eq(W.f('len'),'0'),idle_target,neg(idle_guard)),'unsat')
     # Maximum matching index existence: a finite-prefix induction schema.
     # If a prefix has a youngest match (or none), extending it by one entry
     # preserves that property. This is not an assumption of a fixed Q.
