@@ -49,8 +49,7 @@ def latest(l,n=False): return sel(M.g('latest',n),l)
 def mem(l,n=False): return value(l,latest(l,n),n)
 def meminv(l,n=False): return eq(sel(w('ref',n),l),mem(l,n))
 def initial():
-    return A(H.initial(),*(eq(w(k),M.const(t,ZERO if False else
-        (M.const(AI,'0') if t==AA else 'true' if k=='allow' else 'false' if t==AB else '0'))) for k,t in CF.items()),
+    return A(H.initial(),*(eq(w(k),M.const(t,M.const(AI,'0') if t==AA else 'true' if k=='allow' else 'false' if t==AB else '0')) for k,t in CF.items()),
         eq(w('payload'),M.const(AA,M.const(AI,'0'))),eq(w('ref'),M.const(AI,'0')))
 def setc(k,v,c='u'): return store(w(k),c,v)
 def put(k,j,v): return setc(k,store(f(k),j,v))
@@ -244,12 +243,34 @@ def goals():
     # spends a bypass credit. This check has symbolic Q and K.
     r=lambda p,s:f'(+ (* (+ K 1) {p}) (- K {s}))'
     rn=r(ite(f'(< {j} pos)','(- pos 1)','pos'),f('skip',n=True))
-    out['store_rank_range']=(A(ctx,live('pos'),neg(A(f'(<= 0 {r("pos",f("skip"))})',f'(< {r("pos",f("skip"))} (* Q (+ K 1)))'))),'unsat')
+    # Isolate nonlinear arithmetic from the unrelated quantified array
+    # hypotheses: these scalar bounds are explicit conjuncts of cpuinv/live.
+    scalar=A('(>= Q 1)','(>= K 0)',f'(<= 0 {f("len")})',f'(<= {f("len")} Q)',
+             f'(<= 0 {f("skip")})',f'(<= {f("skip")} K)',live('pos'))
+    out['store_rank_range']=(A(scalar,neg(A(f'(<= 0 {r("pos",f("skip"))})',f'(< {r("pos",f("skip"))} (* Q (+ K 1)))'))),'unsat')
     out['other_publication_strictly_decreases_store_rank']=(A(commit,live('pos'),neg(eq('pos',j)),f'(>= {rn} {r("pos",f("skip"))})'),'unsat')
     for name,(base,guard,patch) in CASES.items():
         if name=='store_publish': continue
         t=A(ctx,cpu_contract(base),local_cpu_guard(base),guard,patchrel(patch))
-        out[name+'/no_publication_preserves_store_rank']=(A(t,live('pos'),neg(eq(f('skip'),f('skip',n=True)))),'unsat')
+        out[name+'/no_publication_preserves_store_rank']=(A(t,live('pos'),neg(A(eq(f('skip'),f('skip',n=True)),live('pos',n=True),eq(at('addr','pos'),at('addr','pos',n=True)),eq(at('data','pos'),at('data','pos',n=True)))),'unsat')
+    # Exact connection to the original managed CPU guards. CAS comparison
+    # only splits the same enabled write permission into success/failure.
+    cw=M.global_rule('complete_write')[0]; cf=M.global_rule('complete_cas_fail')[0]
+    out['cas_write_guard_covers_failure_branch']=(A(pre,cw,eq(op(),'3'),neg(comparison()),neg(cf)),'unsat')
+    out['cas_failure_guard_covers_success_branch']=(A(pre,cf,comparison(),neg(cw)),'unsat')
+    # If a buffer is nonempty the head is a constructive eligible backend
+    # issue regardless of the memory model or bypass budget.
+    head={'x':at('addr','0'),'idx':'0','newop':'2'}
+    headguard=B.repl(A(M.global_rule('issue')[0],CASES['drain_issue'][1]),head)
+    out['forced_drain_actual_issue_available']=(A(ctx,neg(b()),f'(> {f("len")} 0)',neg(headguard)),'unsat')
+    for name in ('enqueue','forward_load','load_issue','cas_issue','fence'):
+        base,guard,patch=CASES[name]
+        out[name+'/no_overtaking_issued_read_or_cas']=(A(ctx,local_cpu_guard(base),guard,b(),B.is_(op(),1,3)),'unsat')
+    out['load_complete_has_no_buffered_match']=(A(ctx,b(),eq(op(),'1'),neg(no_match(target()))),'unsat')
+    # Every full actual rule includes the same raw backend step and retains
+    # its CPU/version effects, even for a WT L1 write.
+    for name,(base,_,_) in CASES.items():
+        out[name+'/actual_combined_contract']=(A(pre,rule(name),neg(A(cpu_contract(base),latest_contract(base),local_cpu_guard(base)))),'unsat')
     # Nonvacuity / distinguish the allowed reorderings. A PSO selection of
     # second store to a different address is possible; same-address is not.
     demo=A(pre,cpuinv(),neg(b()),eq(f('len'),'2'),eq('Q','2'),eq('K','1'),eq(f('skip'),'0'),eq('L','2'),
