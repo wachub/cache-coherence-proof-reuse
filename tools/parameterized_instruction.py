@@ -30,7 +30,7 @@ def ready(c='u'):
         A(eq(k,'2'),optional,f'(< {size} Q)'),
         A(B.is_(k,3,4),eq(size,'0'))))
 def initial():
-    return A(W.full_initial(),*(eq(k,M.const(t,
+    return A(W.initial(),*(eq(k,M.const(t,
         M.const(W.AI,'0') if t==W.AA else 'false' if t==W.AB else '0'))
         for k,t in IF.items()))
 def inv(c='u',n=False):
@@ -87,7 +87,8 @@ def premise():
     return A(W.preconditions(),M.cpu_inv(),W.cpuinv(),W.cpuinv('c'),inv(),inv('c'))
 def simple(name):
     base,guard,patch=W.CASES[name]
-    return A(W.cpu_contract(base),W.local_cpu_guard(base),guard,W.patchrel(patch),policy(name),effects(name))
+    extra=A(W.b(),eq(W.target(),'x')) if base.startswith('ask_') else 'true'
+    return A(W.cpu_contract(base),W.local_cpu_guard(base),extra,guard,W.patchrel(patch),policy(name),effects(name))
 def accept_guard(name):
     base,guard,_=W.CASES[name]
     return A(M.global_rule(base)[0],guard,policy(name))
