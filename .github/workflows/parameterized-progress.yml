@@ -9,20 +9,21 @@ on:
 permissions:
   contents: read
 jobs:
-  symbolic-n:
+  symbolic-n-and-l:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Install Z3
         run: sudo apt-get update && sudo apt-get install -y libz3-4
-      - name: Check symbolic positive N and both protocol variants
+      - name: Check symbolic positive N,L and both protocol variants
         run: |
           set -e
           python3 tools/parameterized_progress.py --output-dir proof-output/progress --timeout-ms 30000
           python3 tools/parameterized_bridge.py --output-dir proof-output/bridge --timeout-ms 30000
           python3 tools/parameterized_line.py --output-dir proof-output/line --timeout-ms 30000
           python3 tools/parameterized_refinement.py --output-dir proof-output/refinement --timeout-ms 30000
+          python3 tools/parameterized_multiline.py --output-dir proof-output/multiline --timeout-ms 30000
       - name: Preserve all symbolic proof evidence
         if: always()
         uses: actions/upload-artifact@v4
