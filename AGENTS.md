@@ -1,3 +1,18 @@
+# Current agent entrypoint (2026-12-16)
+
+**Read [docs/VERIFICATION_TECHNIQUES.md](docs/VERIFICATION_TECHNIQUES.md) first.** It routes tasks to the relevant proof pattern, source and evidence. Do not scan the historical experiments or load the full repository into context by default.
+
+- Active integrated symbolic model: `tools/parameterized_capacity.py` (`transition()`, `full_initial()`); follow its imported layers only as needed.
+- Latest recorded full regression: 2,551 checks, Z3 4.13.3.0, tested commit `357323be5c78586e3cfc6a4469623cbecf5f9c33`, [CI run](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339). These are recorded solver checks, not a new result from reading this file.
+- Use `docs/compositional_strategies.json` and `python3 tools/composition_inventory.py --strategy ID` to select a reuse pattern and required fresh gates. Read its exact source before editing. Source compatibility is not proof transfer.
+- Reuse established symbolic invariants and actor-labelled rank contracts only after fresh applicability checks. Run the affected module first, then the full `.github/workflows/hierarchy-weak-memory.yml` regression for release. Record actual statuses and distinguish verified one-step premises from derived temporal bounds.
+- Preserve old experiment snapshots. For each new feature, update the technique library and structured catalog with new reusable findings, source paths, evidence and limitations. Never treat UNKNOWN or an incomplete run as success.
+- The current model is a defined mini-ISA with MESI/MOESI, TSO/PSO, WB/WT backing hierarchy, bounded ROB, actual speculative reads and finite direct-mapped private L1. It retains one outstanding backend command/core, atomic directory macros, resident shared backing caches and a bounded-round scheduler. Full source/ISA/RTL refinement and independent mechanization of all temporal liftings remain open.
+
+The remainder of this file is historical guidance for earlier snapshots and tools. Where it refers to an old "current" model or priority, use the current entrypoint above instead. Historical safety and proof-evidence discipline still applies.
+
+---
+
 > **Active feature branch: `feature/mesi-moesi-composable` (v2.0).** Read
 > `MESI_MOESI_EXTENSION_v2_0.md` before changes. Abstract MESI and MOESI
 > implementations are in `experiments/12_mesi_moesi/`. Their new-model SMT
