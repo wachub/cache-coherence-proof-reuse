@@ -50,18 +50,21 @@ def managed(l='x'): return O(*(local_guard(n,l) for n in M.MANAGED))
 def credited(l='x'):
     r=rev(l)
     return A(slot(r),eq(tb('state',r),'1'))
+def credit_patch():
+    return {'tb_state':update('state','s','1'),'tb_line':update('line','s','x'),
+            'tb_op':update('op','s','newop'),'tb_reverse':update('reverse','x','s'),
+            'tb_epoch':update('epoch','s',f'(+ {tb("epoch","s")} 1)')}
 def credit():
     # One accepted credit is a reserved TBE, not a promise to allocate later.
     return A(eq(rev('x'),NONE),neg(busy('x')),eq(tb('state','s'),'0'),B.is_('newop',1,2,3),
-      relation({'tb_state':update('state','s','1'),'tb_line':update('line','s','x'),
-                'tb_op':update('op','s','newop'),'tb_reverse':update('reverse','x','s'),
-                'tb_epoch':update('epoch','s',f'(+ {tb("epoch","s")} 1)')}))
-def rule(n):
-    if n=='credit': return credit()
+      relation(credit_patch()))
+def parts(n):
+    if n=='credit':
+        return A(eq(rev('x'),NONE),neg(busy('x')),eq(tb('state','s'),'0'),B.is_('newop',1,2,3)),credit_patch()
     if n=='dir_idle':
-        return A(neg(M.exists('du',valid('du'),B.repl(O(*(local_guard(k) for k in M.DIR)),{'u':'du'}))),relation({}))
-    if n=='net_idle': return A(neg(O(*(local_guard(k) for k in M.NET))),relation({}))
-    if n=='cpu_idle': return A(neg(managed()),neg(credited()),neg(eq(project('x')['hold'],'u')),relation({}))
+        return neg(M.exists('du',valid('du'),B.repl(O(*(local_guard(k) for k in M.DIR)),{'u':'du'}))),{}
+    if n=='net_idle': return neg(O(*(local_guard(k) for k in M.NET))),{}
+    if n=='cpu_idle': return A(neg(managed()),neg(credited()),neg(eq(project('x')['hold'],'u'))),{}
     guard=local_guard(n); p={ 't_'+k:store('t_'+k,'x',at(v,'x')) for k,v in M.RULES[n][1].items()}
     if n=='issue':
         guard=A(guard,credited(),eq('s',rev('x')),eq('newop',tb('op','s')))
@@ -69,7 +72,13 @@ def rule(n):
     if n.startswith('complete_'):
         guard=A(guard,eq('s',rev('x')),slot('s'),eq(tb('state','s'),'2'))
         p.update(tb_state=update('state','s','0'),tb_reverse=update('reverse','x',NONE))
-    return A(guard,relation(p))
+    return guard,p
+def rule(n):
+    g,p=parts(n)
+    return A(g,relation(p))
+def successor(n):
+    g,p=parts(n)
+    return B.repl(rule(n),{f(k,True):p.get(k,k) for k in F})
 NAMES=['credit']+M.NAMES
 def actor(n): return 0 if n in M.DIR+['dir_idle'] else 1 if n in M.NET+['net_idle'] else 2
 def transition(): return O(*(rule(n) for n in NAMES))
@@ -104,9 +113,18 @@ def goals():
               eq(tb('line','j','c'),tb('line','j','c',True)),eq(tb('op','j','c'),tb('op','j','c',True))))),'unsat')
         if n.startswith('complete_'):
             out[n+'/releases_exact_slot']=(A(c,neg(A(eq(tb('state','s',n=True),'0'),eq(rev('x',n=True),NONE)))),'unsat')
+        # Construct full successor from the actual guarded assignments.
+        guard,_=parts(n)
+        out[n+'/constructive_successor']=(A(p,guard,neg(successor(n))),'unsat')
         if actor(n)==1:
-            out[n+'/snoop_independent_of_request_pool']=(A(p,local_guard(n) if n in M.NET else neg(O(*(local_guard(k) for k in M.NET))),
-                neg(B.repl(t,{f(k,True):v for k,v in {**{k:k for k in PF},**{ 't_'+k:store('t_'+k,'x',at(v,'x')) for k,v in M.RULES.get(n,('',{}))[1].items()},**{'t_'+k:'t_'+k for k in B.F if k not in M.RULES.get(n,('',{}))[1]}}.items()}))),'unsat')
+            out[n+'/snoop_independent_of_request_pool']=(A(p,guard,neg(A(*(eq(k+'_n',k) for k in PF))),rule(n)),'unsat')
+        # Old line induction is applicable at x; independently recheck.
+        out[n+'/line_induction']=(A(c,neg(at(B.invariant(),'ell',True))),'unsat')
+    # Coverage for a line/core CPU tick: a credit must be issued, a
+    # managed operation must run, otherwise a legal idle exists.
+    gs=[B.repl(parts(n)[0],{'s':rev('x'),'newop':tb('op',rev('x'))}) for n in M.MANAGED+['issue','cpu_idle']]
+    out['cpu_choice_total']=(A(ctx,neg(O(*gs))),'unsat')
+    out['net_choice_total']=(A(p,neg(O(*(parts(n)[0] for n in M.NET+['net_idle'])))),'unsat')
     # Construct an initialized sequence through the real credit and issue
     # relations: one core, two addresses, two active request slots.
     return out
