@@ -227,7 +227,19 @@ class LinearArbitration(LocalArbitration):
               self.named_relation(self.directories[l],f"bulk_ack_{l}"),
               neg(self.nextify(self.ready_ack(l,0))),
               neg(self.nextify(self.ready_ack(l,1))))
-        return evidence.check("controls/two_ready_acks_one_tick",self.declarations(),q,expected="sat")
+        positive = evidence.check("controls/two_ready_acks_one_tick",self.declarations(),q,expected="sat")
+        single = self.steps["l0::dir:accept_ack_c0"]
+        # Under the old single-ack rule, another ready ack can remain, so the
+        # directory's obligation at the same phase level is NOT discharged.
+        # This is an invariant-level countermodel, not a reachable bug.
+        old = a(self.invariant(),eq(self.stage(l),"5"),
+                self.ready_ack(l,0),self.ready_ack(l,1),single,
+                self.update_holds("old_single_ack"),
+                eq(self.nextify(self.stage(l)),"5"),
+                self.nextify(self.ready_ack(l,1)))
+        negative = evidence.check("controls/single_ack_fails_phase_discharge",
+                                  self.declarations(),old,expected="sat")
+        return [positive,negative]
 
 
 def run(output,cores,lines,variant,candidate,timeout_ms=30000):
@@ -247,7 +259,7 @@ def run(output,cores,lines,variant,candidate,timeout_ms=30000):
         checks.append(e.check("linear/initial_nonvacuity",s.declarations(),s.init(),expected="sat"))
         w=s.bulk_witness(e)
         if w is not None:
-            checks.append(w)
+            checks.extend(w)
         w=s.concurrency_witness(e)
         if w is not None:
             checks.append(w)
