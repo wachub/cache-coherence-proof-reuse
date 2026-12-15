@@ -257,6 +257,56 @@ class LocalArbitration:
             "clock_has_unseen_actor": a(valid,neg(disj(neg(self.seen(x)) for x in self.actors))),
         }
 
+    def concurrency_witness(self, evidence):
+        """An initialized four-round path with simultaneous protected grants.
+
+        Each round explicitly ticks every local actor exactly once. A fixed
+        actor ordering is a witness only, never a constraint on other traces.
+        """
+        m = self.m
+        if m.n < 2 or m.k < 2:
+            return None
+        schedules = []
+        net = [x for row in self.channels for x in row]
+        def round_of(order, active):
+            assert len(order) == len(self.actors) and set(order) == set(self.actors)
+            schedules.extend((actor,active.get(actor,"idle_"+actor)) for actor in order)
+        round_of(self.directories+net+self.cpus,
+                 {self.cpus[c]:f"core{c}:issue_2_line{c}" for c in (0,1)})
+        round_of(self.cpus+self.directories+net,
+                 {**{self.cpus[c]:f"core{c}:ask_write_line{c}" for c in (0,1)},
+                  **{self.directories[c]:f"l{c}::dir:start_rqW_c{c}" for c in (0,1)}})
+        round_of(self.cpus+self.directories+net,
+                 {**{self.directories[c]:f"l{c}::dir:grant_M_c{c}" for c in (0,1)},
+                  **{self.channels[c][c]:f"l{c}::net:deliver_grM_c{c}" for c in (0,1)}})
+        round_of(self.directories+net+self.cpus,
+                 {self.cpus[c]:f"core{c}:complete_store_line{c}" for c in (0,1)})
+        round_of(self.directories+net+self.cpus,
+                 {self.directories[c]:f"l{c}::dir:accept_gack_c{c}" for c in (0,1)})
+        types = dict(m.types,**{self.hold(l):"Int" for l in range(m.k)})
+        def lift(formula,t):
+            mapping = {key:f"{key}_t{t}" for key in types}
+            mapping.update({key+"_next":f"{key}_t{t+1}" for key in types})
+            return substitute(formula,mapping)
+        decl = "\n".join(f"(declare-const {key}_t{t} {typ})"
+                         for t in range(len(schedules)+1) for key,typ in types.items())
+        formulas = [lift(self.init(),0)]
+        for t,(actor,name) in enumerate(schedules):
+            matches = [a(guard,step,self.update_holds(label))
+                       for label,guard,step in self.choices(actor) if label==name]
+            if len(matches)!=1:
+                raise ValueError("Witness choice missing or ambiguous: "+name)
+            formulas.append(lift(matches[0],t))
+        boundary = 3*len(self.actors)
+        formulas += [lift(a(*(eq(self.hold(c),str(c)) for c in (0,1))),boundary),
+                     lift(a(*(eq(self.hold(c),NONE) for c in (0,1)),
+                            *(neg(m.cpu(c,"busy")) for c in (0,1)),
+                            *(eq(m.pl(c,"tx",nxt=False),NONE) for c in (0,1))),
+                          len(schedules))]
+        result = evidence.check("local/concurrent_protected_grants",decl,a(*formulas),expected="sat")
+        return dict(result,path=[{"actor":actor,"label":name} for actor,name in schedules],
+                    simultaneous_holds_at_tick=boundary)
+
     def goals(self):
         m = self.m
         inv = self.invariant()
@@ -333,6 +383,9 @@ def run(output,cores,lines,variant,candidate,timeout_ms=30000):
             for name,goal in g.items():
                 checks.append(e.check(prefix+"/"+name,d,goal))
         checks.append(e.check("local/initial_nonvacuity",s.declarations(),s.init(),expected="sat"))
+        witness = s.concurrency_witness(e)
+        if witness is not None:
+            checks.append(witness)
         if any(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest
                for name,digest in manifest.items()):
             raise RuntimeError("Proof sources changed during run")
