@@ -89,6 +89,30 @@ def intended(kind):
     mapping={'x':a,'newop':opcode}
     return A(neg(X.sp('active')),B.repl(M.global_rule(base)[0],mapping),
              B.repl(A(guard,I.policy(kind)),mapping))
+def plan_guard(kind,observed='u',n=False):
+    # All operands used by the planned issue are local immutable state
+    # during a stall. The only cache predicate is the speculative miss.
+    a=c('want',observed,n); j=c('idx',observed,n)
+    if kind=='spec_issue':
+        expr=A(X.eligible(),eq('want_line',R.address('exec_j')))
+        mapping={'want_line':a,'exec_j':j,'prod_a':c('pa',observed,n),'prod_b':c('pb',observed,n)}
+    else:
+        _,guard,_=W.CASES[kind]
+        opcode='2' if kind=='drain_issue' else '1' if kind=='load_issue' else '3'
+        expr=A(neg(X.sp('active')),neg(W.b()),guard,I.policy(kind))
+        mapping={'x':a,'newop':opcode,'idx':j,
+                 'input_addr':I.v('addr',observed,n),'input_data':I.v('data',observed,n),
+                 'input_expected':I.v('expected',observed,n)}
+    # Replace original symbols simultaneously, never replacing inside a
+    # generated expression. In particular, idx here is only a free slot
+    # parameter: the backend issue guard is proved separately.
+    mapping['u']=observed
+    if n:
+        mapping.update({k:k+'_n' for k in {**M.F,**W.WF,**I.IF,**S.SF,**R.RF,**X.XF,**CF}})
+    return B.repl(expr,mapping)
+def plan_inv(observed='u',n=False):
+    return imp(c('wait',observed,n),O(*(A(eq(c('kind',observed,n),str(code)),plan_guard(k,observed,n))
+                                       for k,code in KINDS.items())))
 def start_wait(kind,scheduled=False):
     return A(neg(c('wait')),M.line('want_line'),intended(kind),conflict('want_line'),
       X.base('cpu_idle',scheduled),R.patchrel({}),X.patchrel({}),
@@ -154,10 +178,48 @@ def goals():
     for name in ('ask_rqR','complete_read','cpu_idle'):
         out['spec_'+name+'/actual_capacity_induction']=(A(ctx,M.at(B.invariant(),'ell'),spec_step(name),neg(inv('c',True))),'unsat')
     out['flush/induction']=(A(ctx,flush(),neg(inv('c',True))),'unsat')
+    # Progress premises: a blocked issuer retains exactly the operation
+    # that was enabled when it requested replacement. Check the plan on
+    # the actual integrated transition, not a surrogate queue.
+    pcx=A(ctx,plan_inv(),plan_inv('c'),M.at(B.invariant(),'ell'),
+          M.at(B.invariant(),c('want','c')),M.at(B.invariant(),c('want')))
+    out['plan/initial']=(A(p,initial(),neg(plan_inv('c'))),'unsat')
+    for k in KINDS:
+        out[k+'/plan_established']=(A(ctx,start_wait(k),neg(plan_inv())),'unsat')
+        out[k+'/other_core_plan_frame']=(A(pcx,start_wait(k),neg(eq('u','c')),neg(plan_inv('c',True))),'unsat')
+    out['plan/stalled_cpu_retains_plan']=(A(pcx,wait(),neg(plan_inv('c',True))),'unsat')
+    out['plan/stalled_cpu_does_not_advance_head']=(A(pcx,wait(),R.advanced()),'unsat')
+    out['plan/flush_preserves']=(A(pcx,flush(),neg(plan_inv('c',True))),'unsat')
+    for name in W.CASES:
+        v=next(S.variants(name))
+        t=normal(name,v)
+        out[name+'/plan_induction']=(A(pcx,t,neg(plan_inv('c',True))),'unsat')
+        # A waiting core is idle; no remote action may allocate its old
+        # victim after it has become invalid.
+        victim=tag(c('want','c'),'c')
+        out[name+'/waiting_victim_invalid_stable']=(A(pcx,t,c('wait','c'),c('wait','c',True),
+            M.line(victim),neg(resident(victim,'c')),resident(victim,'c',True)),'unsat')
+    out['spec_issue/plan_induction']=(A(pcx,spec_issue(),neg(plan_inv('c',True))),'unsat')
+    for name in ('ask_rqR','complete_read','cpu_idle'):
+        out['spec_'+name+'/plan_induction']=(A(pcx,spec_step(name),neg(plan_inv('c',True))),'unsat')
+    # From the retained operand plan, the actual unmodified backend issue
+    # guard is available for the reserved target when the victim is gone.
+    for k,code in KINDS.items():
+        opcode='2' if k=='drain_issue' else '3' if k=='cas_issue' else '1'
+        actual=B.repl(M.global_rule('issue')[0],{'x':c('want'),'newop':opcode})
+        out[k+'/planned_backend_issue_enabled']=(A(pcx,c('wait'),eq(c('kind'),str(code)),
+            neg(conflict(c('want'))),neg(actual)),'unsat')
+    # While waiting the CPU is idle: the only permitted stall transition
+    # consumes an existing legal idle CPU tick, and is disabled after
+    # replacement. The earlier held-grant invariant supplies availability.
+    idle=B.repl(M.global_rule('cpu_idle')[0],{'x':W.target()})
+    out['plan/wait_idle_guard_available']=(A(pcx,c('wait'),M.at(B.invariant(),W.target()),neg(idle)),'unsat')
     # Witness that a dirty conflict can force replacement, not merely a
     # cache with enough slots for every modeled line.
-    out['dirty_conflict_possible']=(A(ctx,'(= C 1)','(>= L 2)',eq('want_line','1'),eq(tag('want_line'),'0'),
-        eq(mode('0'),'2'),conflict('want_line')),'sat')
+    out['dirty_conflict_possible']=(A('(= N 1)','(= u 0)','(= C 1)','(= L 2)',eq('want_line','1'),
+        eq(tag('want_line'),'0'),eq(mode('0'),'2'),eq(mode('1'),'0'),
+        eq(sel('g_owner','0'),'0'),eq(sel('g_mem','0'),'0'),eq(sel('g_latest','0'),'1'),
+        conflict('want_line')),'sat')
     return out
 def run(output,timeout):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);results=[]
