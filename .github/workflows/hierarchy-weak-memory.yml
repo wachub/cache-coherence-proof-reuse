@@ -10,15 +10,28 @@ on:
 permissions:
   contents: read
 jobs:
-  hierarchy:
+  full-regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y libz3-4
-      - run: python3 tools/parameterized_hierarchy.py --output-dir proof-output/hierarchy --timeout-ms 10000
+      - name: Recheck existing parameterized proof chain
+        run: |
+          set -e
+          python3 tools/parameterized_progress.py --output-dir proof-output/progress --timeout-ms 30000
+          python3 tools/parameterized_bridge.py --output-dir proof-output/bridge --timeout-ms 30000
+          python3 tools/parameterized_line.py --output-dir proof-output/line --timeout-ms 30000
+          python3 tools/parameterized_refinement.py --output-dir proof-output/refinement --timeout-ms 30000
+          python3 tools/parameterized_multiline.py --output-dir proof-output/multiline --timeout-ms 30000
+      - name: Verify extended hierarchy and memory-ordering model
+        run: |
+          set -e
+          python3 tools/parameterized_hierarchy.py --output-dir proof-output/hierarchy --timeout-ms 10000
+          python3 tools/parameterized_weak_memory.py --output-dir proof-output/weak-memory --timeout-ms 10000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hierarchy-SMT
+          name: hierarchy-weak-memory-SMT
           path: proof-output/
+          if-no-files-found: warn
