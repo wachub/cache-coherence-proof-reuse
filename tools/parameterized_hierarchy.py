@@ -29,7 +29,7 @@ def invrow(r,mem):
              M.forall('aa',level('aa'),M.forall('bb',A(level('bb'),'(<= aa bb)'),
                  A(f'(<= {sel(r,"bb")} {sel(r,"aa")})',imp(reach('aa','bb'),eq(sel(r,'aa'),sel(r,'bb')))))))
 def hierarchy_inv(n=False):
-    return M.forall('ln',M.line('ln'),invrow(row('ln',n),sel(M.g('mem',n),'ln')))
+    return M.forall('ln',M.line('ln'),A(invrow(row('ln',n),sel(M.g('mem',n),'ln')),imp('l1_wt',eq(sel(M.g('mem',n),'ln'),sel(M.g('latest',n),'ln')))))
 def initial():
     return A(M.initial(),eq('hv',M.const(HT,M.const(TROW,'0'))))
 def raw_backend(name,scheduled=False):
@@ -79,6 +79,18 @@ def goals():
         base=A(pre,M.cpu_inv(),M.at(B.invariant(),'x'),raw)
         out[name+'/backing_version_monotonic']=(A(base,f'(< {sel("g_mem_raw","x")} {sel("g_mem","x")})'),'unsat')
         out[name+'/other_line_mem_frame']=(A(base,neg(eq('ell','x')),neg(eq(sel('g_mem_raw','ell'),sel('g_mem','ell')))),'unsat')
+        # The strengthened actual memory field remains a valid version token.
+        step=backend(name)
+        actual=A(pre,M.cpu_inv(),M.at(B.invariant(),'x'),step)
+        out[name+'/actual_mem_monotonic']=(A(actual,f'(< {sel("g_mem_n","x")} {sel("g_mem","x")})'),'unsat')
+        out[name+'/actual_mem_not_newer_than_latest']=(A(actual,f'(> {sel("g_mem_n","x")} {sel("g_latest_n","x")})'),'unsat')
+        out[name+'/private_wt_keeps_backing_current']=(A(actual,'l1_wt',eq(sel('g_mem','x'),sel('g_latest','x')),neg(eq(sel('g_mem_n','x'),sel('g_latest_n','x')))),'unsat')
+        out[name+'/actual_other_line_mem_frame']=(A(actual,neg(eq('ell','x')),neg(eq(sel('g_mem_n','ell'),sel('g_mem','ell')))),'unsat')
+        # The old invariant at the raw successor is justified by the
+        # preceding verified multi-line induction. Strengthening mem to
+        # latest preserves it, including on the modified line.
+        rawinv=B.repl(M.at(B.invariant(),'ell',True),{'g_mem_n':'g_mem_raw'})
+        out[name+'/raw_to_actual_line_invariant']=(A(pre,step,rawinv,neg(M.at(B.invariant(),'ell',True))),'unsat')
         # Exact composition of the nested-array update with the local row rule.
         step=backend(name)
         out[name+'/row_projection']=(A(pre,step,neg(eq(row('ell',True),ite(eq('ell','x'),push(row('x'),'0',sel('g_mem_n','x')),row('ell'))))),'unsat')
@@ -88,6 +100,7 @@ def goals():
     # and a tick of the next link catches up.  No physical-time conclusion.
     out['flush_prefix_preserves_current']=(A(pre,invrow(local,'oldmem'),M.forall('hh',A(level('hh'),f'(<= hh h)'),eq(sel(local,'hh'),'oldmem')),neg(M.forall('hh',A(level('hh'),f'(<= hh h)'),eq(sel(down,'hh'),'oldmem')))),'unsat')
     out['next_link_catches_up_if_dirty']=(A(pre,invrow(local,'oldmem'),eq(sel(local,'h'),'oldmem'),neg(sel('wt','h')),neg(eq(sel(down,'(+ h 1)'),'oldmem'))),'unsat')
+    out['any_writeback_preserves_current_prefix']=(A(pre,invrow(local,'oldmem'),neg(sel('wt','h')),level('v'),M.forall('hh',A(level('hh'),f'(<= hh v)'),eq(sel(local,'hh'),'oldmem')),neg(M.forall('hh',A(level('hh'),f'(<= hh v)'),eq(sel(down,'hh'),'oldmem')))),'unsat')
     out['next_link_already_current_if_wt']=(A(pre,invrow(local,'oldmem'),eq(sel(local,'h'),'oldmem'),sel('wt','h'),neg(eq(sel(local,'(+ h 1)'),'oldmem'))),'unsat')
     return out
 def local_declarations():
