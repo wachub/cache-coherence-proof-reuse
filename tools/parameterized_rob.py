@@ -77,11 +77,13 @@ def advance():
            eq(S.s('traps',n=True),S.s('traps')),neg(eq(S.op(),'9')),neg(eq(S.op(),'8')))
     p={'len':ite(keep,f'(- {r("len")} 1)','1'),'next':ite(keep,r('next'),f'(+ {r("next")} 1)')}
     for k,default in [('pc',S.s('pc',n=True)),('id',r('next')),('done','false'),('value','0'),('address','0')]:
-        # Conservative revalidation: all surviving younger results are
-        # invalidated at a retirement boundary; dependency chains can be
-        # recomputed against the new committed register file.
+        # Preserve executed younger entries when the retired writer's
+        # predicted value matches the architectural result. Otherwise
+        # invalidate their result bits and recompute dependency chains.
         tail=M.lam('ri',at(k,'(+ ri 1)'))
-        if k=='done': tail=M.const(W.AB,'false')
+        if k=='done':
+            correct=O(neg(writer('0')),A(at('done','0'),eq(at('value','0'),sel(S.s('regs',n=True),dest('0')))))
+            tail=ite(correct,tail,M.const(W.AB,'false'))
         p[k]=ite(keep,tail,store(r(k),'0',default))
     return p
 def work(kind):
@@ -103,8 +105,22 @@ def work_relation(cpu=True):
     return O(A(advanced(),patchrel(advance())),
              A(neg(advanced()),*(eq(S.s(k),S.s(k,n=True)) for k in ('pc','regs','retired','traps')),
                  O(*(work(k) for k in ('fetch','execute','idle')))))
+def candidate_map(variant):
+    # Feed the executed ROB head into the existing authoritative
+    # validation logic. This affects only private speculative fields.
+    event=variant[3]
+    if event not in ('forward_load','load_complete','alu'): return {}
+    use=A(at('done','0'),eq(at('pc','0'),S.pc()),eq(op('0'),'5' if event=='alu' else '1'))
+    return { 's_specvalid':store('s_specvalid','u',ite(use,'true',S.s('specvalid'))),
+             's_specpc':store('s_specpc','u',ite(use,S.pc(),S.s('specpc'))),
+             's_specop':store('s_specop','u',ite(use,op('0'),S.s('specop'))),
+             's_specval':store('s_specval','u',ite(use,at('value','0'),S.s('specval'))) }
+def old_rule(name,variant,scheduled=False):
+    mapping=candidate_map(variant)
+    raw=E.rule(name,variant,scheduled)
+    return B.repl(raw,mapping) if mapping else raw
 def rule(name,variant,scheduled=False):
-    return A(E.rule(name,variant,scheduled),work_relation(name in I.CPU_NAMES))
+    return A(old_rule(name,variant,scheduled),work_relation(name in I.CPU_NAMES))
 def flush(scheduled=False): return A(E.flush(scheduled),patchrel({}))
 def transition(): return O(*(rule(n,v,True) for n in W.CASES for v in S.variants(n)),flush(True))
 def declarations(scheduled=False):
@@ -137,6 +153,14 @@ def goals():
         eq('prod_a','(- 1)'),eq('prod_b','(- 1)'),execute_guard()),'sat')
     out['execute/does_not_retire']=(A(ctx,frame,work('execute'),neg(eq(S.s('retired'),S.s('retired',n=True)))),'unsat')
     out['miss/no_older_memory_barrier']=(A(ctx,spec_miss_guard(),live('pos'),'(< pos exec_j)',B.is_(op('pos'),2,3,4)),'unsat')
+    keep=A(f'(> {r("len")} 1)',eq(at('pc','1'),S.s('pc',n=True)),
+           eq(S.s('traps',n=True),S.s('traps')),neg(eq(S.op(),'9')),neg(eq(S.op(),'8')))
+    head_correct=O(neg(writer('0')),A(at('done','0'),eq(at('value','0'),sel(S.s('regs',n=True),dest('0')))))
+    out['advance/validated_younger_result_retained']=(A(ctx,patchrel(advance()),keep,head_correct,live('pos'),
+        '(> pos 0)',at('done','pos'),neg(A(at('done','(- pos 1)',n=True),
+        eq(at('value','(- pos 1)',n=True),at('value','pos'))))),'unsat')
+    out['advance/mismatched_writer_invalidates_younger']=(A(ctx,patchrel(advance()),keep,neg(head_correct),
+        live('pos'),'(> pos 0)',at('done','(- pos 1)',n=True)),'unsat')
     # The ROB wrapper does not restrict the original scheduled transition:
     # at a nonretirement CPU tick the idle micro-op is always a witness.
     for name in W.CASES:
@@ -149,7 +173,11 @@ def goals():
             # The prior step relation supplies the architecture event.
             old=A(pre(),I.simple(name),guard,S.reference(event))
             out[key+'/stutter_has_no_head_change']=(A(old,neg(advanced()),neg(frame)),'unsat')
-            out[key+'/actual_rob_projection']=(A(pre(),rule(name,variant),neg(E.rule(name,variant))),'unsat')
+            out[key+'/actual_rob_projection']=(A(pre(),rule(name,variant),neg(old_rule(name,variant))),'unsat')
+            if candidate_map(variant):
+                # The previous ISA reference semantics remain the same
+                # with the ROB head supplying the speculative candidate.
+                out[key+'/candidate_retirement_reference']=(A(pre(),rule(name,variant),neg(S.reference(event))),'unsat')
     return out
 def run(output,timeout):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);results=[]
