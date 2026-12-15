@@ -20,6 +20,12 @@ The prior symbolic-N proof chain passed 270 checks. Together these runs cover 47
 
 SHA-256 of the local multi-line summary.json: 949d6402e6db8a706829bebbcd1aa302292e80e7254d4fb2efb9a63b5f7d3858.
 
+## Independent CI reproduction
+
+The complete five-layer parameterized proof workflow independently succeeded in [GitHub Actions run 49640618421](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49640618421), on commit `28612b7934fa59e33fec6dabaf31482349ff25c9`. Its multi-line verifier explicitly reported `passed: true`, `checks: 204`, and Z3 `4.13.3.0`. The full query, solver-output and summary archive was uploaded as [artifact 16926472578](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49640618421/artifacts/16926472578).
+
+Recovery audit: the local tested multi-line source matched the committed Git blob `f2b172f3882d6e98effcde20f3125726aebc90a9`; all 204 saved SMT-LIB SHA-256 hashes and solver outputs matched the local summary. The proof, workflow and README commits were already present despite the interrupted response.
+
 ## State and projection
 
 Global state contains one busy bit, operation and target line per CPU, plus line-indexed arrays of directory fields and nested line/core arrays of local cache fields. A CPU is projected as busy on line l precisely when it is globally busy and targets l; otherwise its projected operation is zero. The per-line invariant is the invariant of parameterized_line.py. The global invariant is CPU well-formedness and the conjunction of that invariant for every valid line.
