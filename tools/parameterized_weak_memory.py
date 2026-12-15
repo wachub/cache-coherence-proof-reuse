@@ -93,16 +93,72 @@ def cases():
 CASES={n:(base,guard,({**patch,w('allow'):spend()} if n=='frontend_idle' else patch)) for n,base,guard,patch in cases()}
 def patchrel(patch):
     return A(*(eq(k+'_n',patch.get(k,k)) for k in WF))
+# A combined round visits each backend actor AND each backing-link actor.
+# It is impossible to run unbounded hierarchy-only stutters inside a round.
+CT={**M.CT,'hs':'(Array Int (Array Int Bool))'}
+def actor_valid(k,l,c,h):
+    return O(A(M.actor_valid(k,l,c),eq(h,'0')),A(eq(k,'3'),M.line(l),eq(c,'0'),H.link(h)))
+def seen(k,l,c,h,s=''):
+    return ite(eq(k,'3'),sel(sel('hs'+s,l),h),M.seen(k,l,c,s))
+def all_seen(s=''):
+    return A(M.all_seen(s),M.forall('hl',M.line('hl'),M.forall('hh',H.link('hh'),sel(sel('hs'+s,'hl'),'hh'))))
+def zero(k):
+    return M.const(CT[k],ZERO) if k in ('sn','hs') else ZERO
+def clock():
+    k,l,c,h='kind','actor_line','actor_core','actor_h'
+    patches={'sd':ite(eq(k,'0'),store('sd',l,'true'),'sd'),
+             'sn':ite(eq(k,'1'),store('sn',l,store(sel('sn',l),c,'true')),'sn'),
+             'sc':ite(eq(k,'2'),store('sc',c,'true'),'sc'),
+             'hs':ite(eq(k,'3'),store('hs',l,store(sel('hs',l),h,'true')),'hs')}
+    mark=A(*(eq(a+'_mark',v) for a,v in patches.items()))
+    return A(actor_valid(k,l,c,h),neg(seen(k,l,c,h)),mark,
+             *(eq(a+'_n',ite(all_seen('_mark'),zero(a),a+'_mark')) for a in CT))
+def actor_for(base):
+    return ('0','x','0','0') if base in M.DIR+['dir_idle'] else ('1','x','u','0') if base in M.NET+['net_idle'] else ('2','0','u','0')
+def schedule(actor):
+    return A(*(eq(k,v) for k,v in zip(('kind','actor_line','actor_core','actor_h'),actor)),clock())
 def rule(name,scheduled=False):
     base,guard,patch=CASES[name]
-    return A(H.backend(base,scheduled),guard,patchrel(patch))
+    clocks=schedule(actor_for(base)) if scheduled else 'true'
+    return A(M.line('x'),valid('u'),H.backend(base),guard,patchrel(patch),clocks)
 def hierarchy_tick(scheduled=False):
-    clocks=A(*(eq(k+s,k) for k in M.CT for s in ('_mark','_n'))) if scheduled else 'true'
+    clocks=schedule(('3','x','0','h')) if scheduled else 'true'
     return A(H.flush(),patchrel({}),clocks)
 def transition():
     return O(*(rule(n,True) for n in CASES),hierarchy_tick(True))
+def full_initial():
+    return A(initial(),*(eq(k,zero(k)) for k in CT))
+def clock_goals():
+    a=('kind','actor_line','actor_core','actor_h')
+    p=('akind','al','ac','ah')
+    pre=A('(>= N 1)','(>= L 1)','(>= D 1)',actor_valid(*a),actor_valid(*p))
+    old=seen(*p); mark=seen(*p,'_mark'); after=seen(*p,'_n')
+    picked=A(*(eq(x,y) for x,y in zip(a,p)))
+    T=clock(); reset=all_seen('_mark')
+    out={'clock/initial_unseen':A(pre,*(eq(k,zero(k)) for k in CT),old),
+         'clock/marks_exact_actor':A(pre,T,neg(eq(mark,O(old,picked)))),
+         'clock/no_duplicate_tick':A(pre,T,picked,old),
+         'clock/reset_only_when_all_visited':A(pre,T,reset,neg(mark)),
+         'clock/mark_persists_without_reset':A(pre,T,neg(reset),neg(eq(after,mark))),
+         'clock/reset_clears_all':A(pre,T,reset,after),
+         'clock/no_full_mask_between_ticks':A(pre,T,all_seen('_n')),
+         'clock/unseen_actor_exists':A(pre,neg(all_seen()),neg(
+             '(exists ((kk Int) (ll Int) (cc Int) (hh Int)) '+A(actor_valid('kk','ll','cc','hh'),neg(seen('kk','ll','cc','hh')))+')')),
+         'clock/round_covers_backend_and_hierarchy':A(pre,reset,neg(mark))}
+    # The actual scheduled rules use this same clock, not an independent
+    # auxiliary clock that could select a different actor.
+    for name,(base,_,_) in CASES.items():
+        actor=actor_for(base)
+        step=rule(name,True)
+        out['clock/'+name+'/actual_actor_marked']=A(pre,step,neg(seen(*actor,'_mark')))
+        out['clock/'+name+'/actual_actor_was_unseen']=A(pre,step,seen(*actor))
+    actor=('3','x','0','h')
+    out['clock/hierarchy_actual_actor_marked']=A(pre,hierarchy_tick(True),neg(seen(*actor,'_mark')))
+    out['clock/hierarchy_actual_actor_was_unseen']=A(pre,hierarchy_tick(True),seen(*actor))
+    return {k:(v,'unsat') for k,v in out.items()}
 def declarations(scheduled=False):
-    return H.declarations(scheduled)+'\n'+'\n'.join(['(declare-const Q Int)','(declare-const K Int)','(declare-const pso Bool)',
+    extra=([f'(declare-const {k} Int)' for k in ('actor_h','ah')]+[f'(declare-const hs{s} {CT["hs"]})' for s in ('','_mark','_n')]) if scheduled else []
+    return H.declarations(scheduled)+'\n'+'\n'.join(extra+['(declare-const Q Int)','(declare-const K Int)','(declare-const pso Bool)',
         '(declare-const idx Int)','(declare-const input_addr Int)','(declare-const input_data Int)','(declare-const input_expected Int)',
         '(declare-const pos Int)','(declare-const probe Int)']+[f'(declare-const {k}{s} {t})' for k,t in WF.items() for s in ('','_n')])
 def global_inv(n=False):
@@ -207,8 +263,8 @@ def goals():
     return out
 def run(output,timeout):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);results=[]
-    for name,(goal,expected) in goals().items():
-        script=f'(set-option :timeout {timeout})\n'+declarations()+f'\n(assert {goal})\n(check-sat)\n'
+    for name,(goal,expected) in (goals()|clock_goals()).items():
+        script=f'(set-option :timeout {timeout})\n'+declarations(name.startswith('clock/'))+f'\n(assert {goal})\n(check-sat)\n'
         path=out/(name+'.smt2');path.parent.mkdir(parents=True,exist_ok=True);path.write_text(script);status,version=z3_eval(script);path.with_suffix('.stdout').write_text(status+'\n')
         results.append(dict(name=name,status=status,expected=expected,passed=status==expected,sha256=hashlib.sha256(script.encode()).hexdigest()))
         if status!=expected: print(name,status,expected,flush=True)
