@@ -16,7 +16,10 @@
       "commit": "357323be5c78586e3cfc6a4469623cbecf5f9c33",
       "ci": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339"
     },
-    "guide": "docs/VERIFICATION_TECHNIQUES.md"
+    "guide": "docs/VERIFICATION_TECHNIQUES.md",
+    "research_notebook": "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+    "engineering_guide": "docs/VERIFICATION_ENGINEERING.md",
+    "extension_roadmap": "docs/RESEARCH_EXTENSION_ROADMAP.md"
   },
   "evidence_interpretation": {
     "unsat": "No violating step exists under the query assumptions; Z3 and the SMT encoding are trusted.",
@@ -893,6 +896,244 @@
         "docs/ROB_SPECULATION_CAPACITY.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "stabilize_service_opportunity",
+      "kind": "progress_architecture",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Hold grant acknowledgement until target CPU completes, converting transient readiness into persistent service opportunity.",
+      "method": "Hold grant acknowledgement until target CPU completes, converting transient readiness into persistent service opportunity.",
+      "reuse_conditions": [
+        "Held grant implies busy matching recipient",
+        "Directory cannot release before completion",
+        "CPU tick forces completion; independent lines frame"
+      ],
+      "results": [
+        {
+          "claim": "Documented premature-release negative control and later symbolic hold/progress proof",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/LOCAL_BOUNDED_ARBITRATION.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "Physical acknowledgement transport or unrestricted scheduler"
+      ],
+      "implementation": [
+        "tools/local_bounded_arbitration.py",
+        "tools/parameterized_line.py",
+        "tools/parameterized_bridge.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_line.py --output-dir /tmp/parameterized_line --timeout-ms 10000",
+        "python3 tools/parameterized_bridge.py --output-dir /tmp/parameterized_bridge --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/LOCAL_BOUNDED_ARBITRATION.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "constructive_payload_enabledness",
+      "kind": "abstraction_repair",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Use mutable version-indexed ghost payloads instead of immutable function with restrictive completion equality; construct a successor for every requested operand.",
+      "method": "Use mutable version-indexed ghost payloads instead of immutable function with restrictive completion equality; construct a successor for every requested operand.",
+      "reuse_conditions": [
+        "Store and successful CAS update payload and latest version together",
+        "Failed CAS and unrelated steps frame values",
+        "Use actual data comparison; test repeated values"
+      ],
+      "results": [
+        {
+          "claim": "Historical reachable immutable-payload stall; corrected mutable payload representation and symbolic reference gates",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/FAIR_PROGRESS_V1_6.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "Full source or physical datapath refinement"
+      ],
+      "implementation": [
+        "tools/parameterized_weak_memory.py",
+        "tools/parameterized_line.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_weak_memory.py --output-dir /tmp/parameterized_weak_memory --timeout-ms 10000",
+        "python3 tools/parameterized_line.py --output-dir /tmp/parameterized_line --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/FAIR_PROGRESS_V1_6.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "pairwise_interval_invariant",
+      "kind": "parameterized_hierarchy",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Strengthen adjacency order to all bounded ordered pairs and equality along WT-connected intervals; avoid hidden induction over symbolic depth.",
+      "method": "Strengthen adjacency order to all bounded ordered pairs and equality along WT-connected intervals; avoid hidden induction over symbolic depth.",
+      "reuse_conditions": [
+        "Init and inductive preservation for top update and WB push",
+        "Check level domains, version order and WT connectivity"
+      ],
+      "results": [
+        {
+          "claim": "224 hierarchy gates include pairwise invariant and actual version updates",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/HIERARCHY_WEAK_MEMORY.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "Finite shared capacity or private-tree composition"
+      ],
+      "implementation": [
+        "tools/parameterized_hierarchy.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_hierarchy.py --output-dir /tmp/parameterized_hierarchy --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/HIERARCHY_WEAK_MEMORY.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "finite_prefix_witness_and_compaction",
+      "kind": "symbolic_resource_queue",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Prove finite-prefix youngest-match existence by base/extension; preserve surviving queue entries and tickets pointwise under deletion.",
+      "method": "Prove finite-prefix youngest-match existence by base/extension; preserve surviving queue entries and tickets pointwise under deletion.",
+      "reuse_conditions": [
+        "Valid finite prefix and fresh bounded index",
+        "Construct correct maximal witness or no-match case",
+        "Compaction preserves order, identity and operands"
+      ],
+      "results": [
+        {
+          "claim": "Symbolic youngest-prefix and ticket compaction gates; ROB producer selection uses related predicate",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/INSTRUCTION_STARVATION.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "Unbounded admission queue fairness"
+      ],
+      "implementation": [
+        "tools/parameterized_instruction.py",
+        "tools/parameterized_weak_memory.py",
+        "tools/parameterized_rob.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_instruction.py --output-dir /tmp/parameterized_instruction --timeout-ms 10000",
+        "python3 tools/parameterized_weak_memory.py --output-dir /tmp/parameterized_weak_memory --timeout-ms 10000",
+        "python3 tools/parameterized_rob.py --output-dir /tmp/parameterized_rob --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/INSTRUCTION_STARVATION.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "bounded_speculation_occupancy_projection",
+      "kind": "observation_refinement",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Separate actual coherence busy from architectural busy using speculative-active projection; bound speculation by credit per head and drain committed buffer first.",
+      "method": "Separate actual coherence busy from architectural busy using speculative-active projection; bound speculation by credit per head and drain committed buffer first.",
+      "reuse_conditions": [
+        "Actual backend command preserved under progress projection",
+        "Architectural stutter, stable ROB ID, managed completion coverage",
+        "Credit replenishment only on head advance; no nonempty committed buffer interference"
+      ],
+      "results": [
+        {
+          "claim": "301 speculative-backend gates; temporal lifting remains mathematical",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/ROB_SPECULATION_CAPACITY.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "Cancellation of outstanding misses",
+        "Multiple simultaneous MSHRs",
+        "Independent full integrated temporal certificate"
+      ],
+      "implementation": [
+        "tools/parameterized_speculative_backend.py",
+        "tools/parameterized_rob.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_speculative_backend.py --output-dir /tmp/parameterized_speculative_backend --timeout-ms 10000",
+        "python3 tools/parameterized_rob.py --output-dir /tmp/parameterized_rob --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/ROB_SPECULATION_CAPACITY.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
+    },
+    {
+      "id": "evidence_scoped_query_review",
+      "kind": "verification_engineering",
+      "introduced": "2026-12 research notebook extraction",
+      "applies_to": "See linked historical or current model scope",
+      "reusable_unit": "Distinguish exact-query cache, derived lemma applications, contract wiring implications, invariant-level SAT, reachable traces and independently mechanized results. Audit actual variant coverage and constructive full-step totality.",
+      "method": "Distinguish exact-query cache, derived lemma applications, contract wiring implications, invariant-level SAT, reachable traces and independently mechanized results. Audit actual variant coverage and constructive full-step totality.",
+      "reuse_conditions": [
+        "Exact recorded source/query identities and solver status",
+        "No UNKNOWN or incomplete coverage",
+        "Audit representative variants and nested preludes before temporal claims"
+      ],
+      "results": [
+        {
+          "claim": "Source review of recorded proof chain; audit backlog and proposed tools, not new solver results",
+          "status": "documented_existing_evidence_or_review",
+          "evidence": [
+            "docs/VERIFICATION_ENGINEERING.md"
+          ],
+          "note": "Documentation extraction only; no new proof run."
+        }
+      ],
+      "does_not_establish": [
+        "New proof from documentation",
+        "Measured acceleration or exhaustive integrated audit"
+      ],
+      "implementation": [
+        "tools/composition_inventory.py",
+        "tools/parameterized_capacity.py",
+        "tools/parameterized_progress.py"
+      ],
+      "verification_commands": [
+        "python3 tools/parameterized_capacity.py --output-dir /tmp/parameterized_capacity --timeout-ms 10000",
+        "python3 tools/parameterized_progress.py --output-dir /tmp/parameterized_progress --timeout-ms 10000"
+      ],
+      "documentation": [
+        "docs/VERIFICATION_ENGINEERING.md",
+        "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
+        "docs/VERIFICATION_ENGINEERING.md"
+      ]
     }
   ],
   "open_proof_goals": [
@@ -920,6 +1161,11 @@
       "id": "symbolic_proof_automation_and_benchmarks",
       "status": "unproved",
       "description": "Automatic dependency slicing, exact context caching and measured speedup of the current symbolic proof stack."
+    },
+    {
+      "id": "integrated_outer_transition_coverage",
+      "status": "unproved",
+      "description": "Audit representative capacity variants, nested prelude compatibility, full planned successor construction, and independently mechanized complete temporal lifting; see docs/VERIFICATION_ENGINEERING.md. These are review targets, not newly found SAT bugs."
     }
   ]
 }
