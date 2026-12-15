@@ -170,13 +170,59 @@ existing initialized two-line concurrent-grant witness, and invariant-level
 bulk-ack and old single-ack controls. The latter controls require at least
 three cores and do not constitute reachable counterexample traces.
 
-No fresh concrete run was executed when these commits were made. This is
-a mathematical lifting argument and an SMT checker, not a recorded passing
-proof, a new Lean theorem, or an arbitrary-N concrete induction certificate.
-Every concrete size must discharge its gates; unknown or unexpected answers
-invalidate the claim for that size.
+Concrete solver results for later verification runs are recorded below.
+This uses mathematical lifting and SMT checks, not a new Lean theorem or an
+arbitrary-N concrete induction certificate. Every concrete size must discharge
+its gates; unknown or unexpected answers invalidate the claim for that size.
 
 The scope remains issued architectural commands only. Full speculative
 retirement, realistic finite shared interconnects, evictions/replacement,
 RTL, physical timing, and quantitative resource/performance comparisons
 remain open.
+
+
+## Round descent: checked induction schema
+
+For a complete round with no grant, suppose the pending rank at its end is
+the same as at its beginning. By nonincrease, it is constant throughout the
+round. For an arbitrary actor i, let Seen(i) mean it has already ticked within
+this round (before the clock mask resets), and Need(i) be its rank-level
+obligation. The pointwise inductive invariant is
+
+    Seen(i) => not Need(i).
+
+Initially Seen is false for every actor. On a tick, Need cannot be created at
+equal rank. If i ticks while needed, its obligation is discharged; if it was
+not needed, it remains unneeded. Thus the invariant is preserved for every
+actor, independently of their number. After every actor has ticked, no actor
+is needed, contradicting the concrete premise that some actor is needed
+whenever the target remains pending. Therefore a complete grant-free round
+strictly decreases the rank.
+
+If k complete grant-free rounds have elapsed, the integer rank budget
+rho + k <= rho_initial is inductive; hence k <= rho_initial <= 8N+7.
+The initial partial round and frontend ask/completion allowance give the
+previous 8N+9 and 8N+13 bounds.
+
+The seven abstract proof obligations in
+[proofs/linear_round_lemma.smt2](../proofs/linear_round_lemma.smt2) were
+executed with Z3 4.13.3.0: all seven returned UNSAT. They check the
+pointwise base/step/end argument, the nonincrease arithmetic, rank-budget
+induction and symbolic-N rank ceiling. The mathematical lifting from the
+pointwise obligations to finite rounds is as above, not a Lean certificate.
+
+## Concrete CI evidence
+
+GitHub Actions [run 49632511543](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49632511543)
+executes the full verifier at commit 9c33f8b704b88dc1694a697fd5e40fbec7867d9e.
+The initial observed results were all four two-core, two-line configurations
+(MESI/MOESI, baseline/batch_ack) successful, with the verifier explicitly
+reporting passed=true, rank ceiling 23, grant bound 25 round lengths and
+architectural completion bound 29 round lengths. Each run uploads its SMT
+queries and summary. Four-core cases were still running at the time of
+this snapshot; see the linked run for their actual status. The abstract
+SMT lemma above was run separately after that CI commit.
+
+The successful concrete checks discharge the local rank/actor premises
+for the checked configurations; arbitrary-N concrete induction, physical
+clock latency and shared-network refinement are not established.
