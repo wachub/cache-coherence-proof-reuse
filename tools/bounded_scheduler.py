@@ -189,6 +189,12 @@ class BoundedScheduler:
                 p = m.pl(l, "pending", c)
                 goals[f"line{l}_core{c}_slot_serves_pending"] = a(
                     inv, T, eq(PHASE, NORMAL), eq(SLOT, str(l)), p, neg(service))
+                grant = disj(self.steps[name] for name, target in self.grants.items()
+                             if target == (l, c))
+                # Event formulas can overlap; require urgency on every actual
+                # pending grant, not just on a matching rule label.
+                goals[f"line{l}_core{c}_actual_grant_forces_urgency"] = a(
+                    inv, T, p, grant, neg(eq(PHASE+"_next", str(c))))
         for c in range(m.n):
             complete = disj(self.steps[name] for name in self.complete[c])
             ask = disj(self.steps[name] for name in self.ask[c])
