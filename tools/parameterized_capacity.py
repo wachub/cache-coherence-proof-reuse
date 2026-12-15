@@ -182,10 +182,10 @@ def goals():
     # that was enabled when it requested replacement. Check the plan on
     # the actual integrated transition, not a surrogate queue.
     pcx=A(ctx,plan_inv(),plan_inv('c'),M.at(B.invariant(),'ell'),
-          M.at(B.invariant(),c('want','c')),M.at(B.invariant(),c('want')))
+          imp(c('wait','c'),M.at(B.invariant(),c('want','c'))),imp(c('wait'),M.at(B.invariant(),c('want'))))
     out['plan/initial']=(A(p,initial(),neg(plan_inv('c'))),'unsat')
     for k in KINDS:
-        out[k+'/plan_established']=(A(ctx,start_wait(k),neg(plan_inv())),'unsat')
+        out[k+'/plan_established']=(A(ctx,start_wait(k),neg(plan_inv(n=True))),'unsat')
         out[k+'/other_core_plan_frame']=(A(pcx,start_wait(k),neg(eq('u','c')),neg(plan_inv('c',True))),'unsat')
     out['plan/stalled_cpu_retains_plan']=(A(pcx,wait(),neg(plan_inv('c',True))),'unsat')
     out['plan/stalled_cpu_does_not_advance_head']=(A(pcx,wait(),R.advanced()),'unsat')
