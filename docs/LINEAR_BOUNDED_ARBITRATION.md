@@ -215,13 +215,17 @@ pointwise obligations to finite rounds is as above, not a Lean certificate.
 
 GitHub Actions [run 49632511543](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49632511543)
 executes the full verifier at commit 9c33f8b704b88dc1694a697fd5e40fbec7867d9e.
-The initial observed results were all four two-core, two-line configurations
-(MESI/MOESI, baseline/batch_ack) successful, with the verifier explicitly
-reporting passed=true, rank ceiling 23, grant bound 25 round lengths and
-architectural completion bound 29 round lengths. Each run uploads its SMT
-queries and summary. Four-core cases were still running at the time of
-this snapshot; see the linked run for their actual status. The abstract
-SMT lemma above was run separately after that CI commit.
+All eight jobs completed successfully (two and four cores, two lines,
+MESI/MOESI, baseline/batch_ack). The verifier explicitly reported
+passed=true for each job:
+
+| Cores | Passing configurations | Rank ceiling | Grant rounds | Completion rounds |
+|---:|---:|---:|---:|---:|
+| 2 | 4/4 | 23 | 25 | 29 |
+| 4 | 4/4 | 39 | 41 | 45 |
+
+Each run uploads its SMT queries and summary as proof evidence. The
+abstract SMT lemma above was run separately after that CI commit.
 
 The successful concrete checks discharge the local rank/actor premises
 for the checked configurations; arbitrary-N concrete induction, physical
