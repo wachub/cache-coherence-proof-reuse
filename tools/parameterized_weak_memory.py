@@ -261,7 +261,7 @@ def goals():
     # If a buffer is nonempty the head is a constructive eligible backend
     # issue regardless of the memory model or bypass budget.
     head={'x':at('addr','0'),'idx':'0','newop':'2'}
-    headguard=B.repl(A(M.global_rule('issue')[0],CASES['drain_issue'][1]),head)
+    headguard=A(B.repl(M.global_rule('issue')[0],{k:v for k,v in head.items() if k!='idx'}),B.repl(CASES['drain_issue'][1],head))
     out['forced_drain_actual_issue_available']=(A(ctx,neg(b()),f'(> {f("len")} 0)',neg(headguard)),'unsat')
     for name in ('enqueue','forward_load','load_issue','cas_issue','fence'):
         base,guard,patch=CASES[name]
@@ -286,7 +286,7 @@ def run(output,timeout):
     out=Path(output);out.mkdir(parents=True,exist_ok=True);results=[]
     for name,(goal,expected) in (goals()|clock_goals()).items():
         script=f'(set-option :timeout {timeout})\n'+declarations(name.startswith('clock/'))+f'\n(assert {goal})\n(check-sat)\n'
-        path=out/(name+'.smt2');path.parent.mkdir(parents=True,exist_ok=True);path.write_text(script);status,version=z3_eval(script);path.with_suffix('.stdout').write_text(status+'\n')
+        path=out/(name+'.smt2');path.parent.mkdir(parents=True,exist_ok=True);path.write_text(script);print('checking',name,flush=True);status,version=z3_eval(script);path.with_suffix('.stdout').write_text(status+'\n')
         results.append(dict(name=name,status=status,expected=expected,passed=status==expected,sha256=hashlib.sha256(script.encode()).hexdigest()))
         if status!=expected: print(name,status,expected,flush=True)
     report=dict(passed=all(x['passed'] for x in results),checks=results,solver=version,scope='Symbolic N,L,D,Q,K TSO/PSO operational fragment over version-token controller with WB/WT hierarchy');(out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=report['passed'],checks=len(results),solver=version)),flush=True);return report
