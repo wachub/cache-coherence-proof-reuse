@@ -4,7 +4,7 @@
 
 The new transition model is an explicitly defined **mini-ISA**, not a complete commercial ISA. It extends the existing symbolic MESI/MOESI, WB/WT hierarchy, TSO/PSO store buffers and persistent-offer controller. Programs and register files are symbolic arrays; program length P and register count G are arbitrary positive integers, and N,L,D,Q,K retain their previous symbolic meanings. The arithmetic is mathematical integer arithmetic, not fixed-width ISA arithmetic.
 
-The first integrated regression passed 1,798 obligations (1,327 previous, 19 quiescent eviction, 326 mini-ISA, 126 bounded eviction-service checks) at commit 09408e30a5dd5d81a0f7d1c5fc22a4deb25f2d98 in [CI run 49656343224](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49656343224). Counts include expected SAT controls; UNKNOWN is not accepted.
+The first integrated regression passed 1,798 obligations (1,327 previous, 19 quiescent eviction, 326 mini-ISA, 126 bounded eviction-service checks) at commit 09408e30a5dd5d81a0f7d1c5fc22a4deb25f2d98 in [CI run 49656343224](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49656343224). The final regression at commit a45320e7013001d3623e4c00c35ea11ccb54b3c4 passed 1,914 obligations (1,327 previous, 19 quiescent eviction, 442 mini-ISA, 126 bounded eviction-service) in [CI run 49656573679](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49656573679). It additionally checks direct CPU head progress and branch resolution. Counts include expected SAT controls; UNKNOWN is not accepted.
 
 ## Instruction semantics
 
