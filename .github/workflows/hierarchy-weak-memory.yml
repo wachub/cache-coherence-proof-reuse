@@ -1,0 +1,24 @@
+name: Hierarchy and weak memory verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - 'tools/parameterized_hierarchy.py'
+      - 'tools/parameterized_weak_memory.py'
+      - '.github/workflows/hierarchy-weak-memory.yml'
+permissions:
+  contents: read
+jobs:
+  hierarchy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libz3-4
+      - run: python3 tools/parameterized_hierarchy.py --output-dir proof-output/hierarchy --timeout-ms 10000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hierarchy-SMT
+          path: proof-output/
