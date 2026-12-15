@@ -36,8 +36,22 @@ def run(out,timeout):
     def any_core(guard): return f'(exists ((x Int)) {A(valid("x"),L.repl(guard,{"u":"x"}))})'
     def trans(p): return A(*(eq(k+'_n',p.get(k,k)) for k in L.F))
     ctx=A(I,valid('u'))
-    queries=[('projection_invariant',A(ctx,neg(L.repl(P.inv(P.S),mapping)))),
-             ('projection_pending',A(ctx,neg(eq(sel('pending','u'),L.repl(P.pending(P.S,'u'),mapping))))) ]
+    line_init=A('(> N 0)',*(eq(k,ZERO) for k in L.BOOL),*(eq(k,'((as const (Array Int Int)) 0)') for k in L.INT),*(eq(k,NONE) for k in ('owner','tx','hold')),*(eq(k,'0') for k in ('phase','kind','mem','latest','rr')))
+    abstract_init=A(*(eq(k,ZERO) for k in ('q','iv','ak','busy')),*(eq(k,NONE) for k in ('rec','wb','tx')),eq('ph','0'),eq('rr','0'))
+    in_flight=O(any_on('inv'),any_on('recall')); ack=any_on('ack'); wb=any_on('wb'); grant=O(any_on('grS'),any_on('grM'))
+    concrete_stage=ite(eq('tx',NONE),'0',ite(eq('phase','0'),ite(in_flight,'7',ite(A(ack,wb),'6',ite(O(ack,wb),'5','4'))),ite(grant,'3',ite(neg(eq('hold',NONE)),'2','1'))))
+    queued=O(sel('rqR','u'),sel('rqW','u')); credit=f'(* 8 (+ {P.dist("rr","u")} 1))'
+    concrete_rank=f'(+ {ite(queued,credit,"0")} {concrete_stage})'
+    dir_need=O(*(eq(concrete_stage,str(v)) for v in (0,1,4,5,6)))
+    net_need=O(A(eq(concrete_stage,'7'),O(sel('inv','u'),sel('recall','u'))),A(eq(concrete_stage,'3'),O(sel('grS','u'),sel('grM','u'))))
+    cpu_need=A(eq(concrete_stage,'2'),eq('hold','u'))
+    queries=[('projection_initial',A(line_init,neg(L.repl(abstract_init,mapping)))),
+             ('projection_invariant',A(ctx,neg(L.repl(P.inv(P.S),mapping)))),
+             ('projection_pending',A(ctx,neg(eq(sel('pending','u'),L.repl(P.pending(P.S,'u'),mapping))))),
+             ('projection_stage',A(ctx,neg(eq(concrete_stage,L.repl(P.stage(P.S),mapping))))),
+             ('projection_rank',A(ctx,neg(eq(concrete_rank,L.repl(P.rank(P.S,'u'),mapping)))))]
+    for kind,need in (('0',dir_need),('1',net_need),('2',cpu_need)):
+        queries.append(('projection_need_'+kind,A(ctx,neg(eq(need,L.repl(P.need(P.S,kind,'u'),mapping))))))
     for name in directory+network+cpu:
         guard,p=rules[name]
         if name in directory: guard=dir_guard(name)
