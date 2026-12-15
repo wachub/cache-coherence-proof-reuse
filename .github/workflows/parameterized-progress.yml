@@ -1,0 +1,32 @@
+name: Parameterized progress verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - 'tools/parameterized_*.py'
+      - '.github/workflows/parameterized-progress.yml'
+permissions:
+  contents: read
+jobs:
+  symbolic-n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y libz3-4
+      - name: Check symbolic positive N and both protocol variants
+        run: |
+          set -e
+          python3 tools/parameterized_progress.py --output-dir proof-output/progress --timeout-ms 30000
+          python3 tools/parameterized_bridge.py --output-dir proof-output/bridge --timeout-ms 30000
+          python3 tools/parameterized_line.py --output-dir proof-output/line --timeout-ms 30000
+          python3 tools/parameterized_refinement.py --output-dir proof-output/refinement --timeout-ms 30000
+      - name: Preserve all symbolic proof evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parameterized-progress-SMT
+          path: proof-output/
+          if-no-files-found: warn
