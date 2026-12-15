@@ -30,11 +30,11 @@ def projected(form,n=False):
 def inv(c='u',n=False):
     a=sp('active',c,n); j=sp('entry',c,n)
     return A(projected(A(I.inv(c,n),S.inv(c,n)),n),
-      imp(a,A(sp('used',c,n),W.b(c,n),eq(W.op(c,n),'1'),eq(W.target(c,n),sp('addr',c,n)),
+      imp(a,A(sp('used',c,n),eq(W.f('len',c,n),'0'),W.b(c,n),eq(W.op(c,n),'1'),eq(W.target(c,n),sp('addr',c,n)),
           R.live(j,c,n),eq(R.at('id',j,c,n),sp('id',c,n)),neg(I.pending(c,n)),
           B.is_(S.s('stage',c,n),0,3))))
 def eligible():
-    return A(neg(sp('active')),neg(sp('used')),neg(W.b()),neg(I.pending()),
+    return A(neg(sp('active')),neg(sp('used')),neg(W.b()),neg(I.pending()),eq(W.f('len'),'0'),
          B.is_(S.s('stage'),0,3),R.spec_miss_guard())
 def normal(name,variant,scheduled=False):
     cpu=name in I.CPU_NAMES
