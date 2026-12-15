@@ -114,7 +114,7 @@ def declarations(scheduled=False):
       [f'(declare-const {k}{s} {t})' for k,t in RF.items() for s in ('','_n')])
 def pre(): return A(W.preconditions(),S.program_context(),'(>= R 1)')
 def goals():
-    ctx=A(pre(),inv(),inv('c'))
+    ctx=A(pre(),inv(),inv('c'),imp(neg(eq('u','c')),eq(S.s('pc','c'),S.s('pc','c',True))))
     frame=A(*(eq(S.s(k),S.s(k,n=True)) for k in ('pc','regs','retired','traps')))
     out={'initial':(A(pre(),initial(),neg(inv('c'))),'unsat'),
          'initial_nonvacuity':(A(pre(),initial()),'sat'),
@@ -133,7 +133,7 @@ def goals():
     out['execute/independent_younger_alu_possible']=(A(ctx,'(>= R 2)',eq('exec_j','1'),live('1'),neg(at('done','0')),
         eq(op('0'),'2'),eq(op('1'),'5'),eq('prod_a','(- 1)'),eq('prod_b','(- 1)'),execute_guard()),'sat')
     out['execute/does_not_retire']=(A(ctx,frame,work('execute'),neg(eq(S.s('retired'),S.s('retired',n=True)))),'unsat')
-    out['miss/no_older_memory_barrier']=(A(ctx,spec_miss_guard(),live('pos'),'( < pos exec_j)',B.is_(op('pos'),2,3,4)),'unsat')
+    out['miss/no_older_memory_barrier']=(A(ctx,spec_miss_guard(),live('pos'),'(< pos exec_j)',B.is_(op('pos'),2,3,4)),'unsat')
     # The ROB wrapper does not restrict the original scheduled transition:
     # at a nonretirement CPU tick the idle micro-op is always a witness.
     for name in W.CASES:
