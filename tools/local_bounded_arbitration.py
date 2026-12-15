@@ -258,7 +258,7 @@ class LocalArbitration:
         }
 
     def concurrency_witness(self, evidence):
-        """An initialized four-round path with simultaneous protected grants.
+        """An initialized five-round path with simultaneous protected grants.
 
         Each round explicitly ticks every local actor exactly once. A fixed
         actor ordering is a witness only, never a constraint on other traces.
@@ -383,6 +383,11 @@ def run(output,cores,lines,variant,candidate,timeout_ms=30000):
             for name,goal in g.items():
                 checks.append(e.check(prefix+"/"+name,d,goal))
         checks.append(e.check("local/initial_nonvacuity",s.declarations(),s.init(),expected="sat"))
+        # The original acknowledgement transition would be enabled even while
+        # the receiver's command still holds its reservation. The new local
+        # relation must reject exactly this kind of premature release.
+        checks.append(e.check("negative/unprotected_ack_is_possible",s.declarations(),
+            a(s.invariant(),eq(s.hold(0),"0"),s.steps["l0::dir:accept_gack_c0"]),expected="sat"))
         witness = s.concurrency_witness(e)
         if witness is not None:
             checks.append(witness)
