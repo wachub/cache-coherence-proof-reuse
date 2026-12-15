@@ -70,6 +70,8 @@ def retire_memory(name):
     return p
 def initial():
     return A(I.initial(),*(eq(k,M.const(t,M.const(W.AI,'0') if t==W.AA else 'false' if t==W.AB else '0')) for k,t in SF.items()))
+def full_initial():
+    return A(initial(),*(eq(k,W.zero(k)) for k in W.CT))
 def inv(c='u',n=False):
     stage=s('stage',c,n); busy=W.b(c,n); bk=W.op(c,n)
     # Decoding of the current head at the post-state; avoid textual
@@ -176,6 +178,16 @@ def goals():
             out[key+'/frontend_induction']=(A(base,neg(inv('c',True))),'unsat')
             out[key+'/architectural_refinement']=(A(base,neg(reference(event))),'unsat')
             out[key+'/actual_contract']=(A(pre,rule(name,variant),neg(t)),'unsat')
+            if name in I.CPU_NAMES:
+                # The same actual CPU tick either advances a head, performs
+                # its retirement/trap, or is waiting in one of the two
+                # inherited bounded memory-service stages.
+                out[key+'/head_stage_zero_makes_progress']=(A(base,stage(0),
+                    eq(s('stage',n=True),'0'),eq(s('retired',n=True),s('retired')),
+                    eq(s('traps',n=True),s('traps'))),'unsat')
+                out[key+'/unresolved_branch_resolves_on_cpu_tick']=(A(base,stage(3),
+                    neg(A(eq(s('stage',n=True),'0'),eq(s('pc',n=True),branchpc()),
+                        eq(s('retired',n=True),f'(+ {s("retired")} 1)')))),'unsat')
             if event=='stutter':
                 out[key+'/no_architectural_retirement']=(A(base,neg(eq(s('retired'),s('retired',n=True)))),'unsat')
             if label=='resolve':
@@ -210,7 +222,7 @@ def goals():
     # Positive witnesses for wrong-path prediction and private speculative
     # load candidate. These are invariant-level, not reachable litmus tests.
     out['branch_misprediction_possible']=(A(pre,stage(0),legal(),eq(op(),'6'),neg(eq(d('imm'),f'(+ {pc()} 1)')),
-        neg(eq(reg(d('ra')),'0')),neg('predict_taken')),'sat')
+        neg(eq(reg(d('ra')),'0')),'predict_taken'),'sat')
     out['private_load_candidate_possible']=(A(pre,stage(0),spec_load(pc())),'sat')
     return out
 def run(output,timeout):
