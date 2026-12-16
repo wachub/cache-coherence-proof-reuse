@@ -16,6 +16,8 @@ The catalog now indexes 24 patterns. The notebook and engineering guide distingu
 
 See [CHI_TBE_EXTENSION.md](CHI_TBE_EXTENSION.md) for the separately developed finite transaction-buffer backend and actor clock. This does not replace the active integrated architecture; use its exact verified status and integration requirements. Reuse persistent identity and reservation patterns, but do not transfer old frontend/ordering proofs automatically.
 
+For translation, TLB, protection and actual page-walker transactions, see [VIRTUAL_MEMORY_MMU.md](VIRTUAL_MEMORY_MMU.md). The virtual-request frontend is a separate wrapper of the physical memory-ordering model, not an integrated ROB/finite-capacity target.
+
 ## Read only what the task needs
 
 Active entrypoint: `tools/parameterized_capacity.py` (transition(), full_initial()). Follow its imports only as needed. For new work, use the following map; do not read every historical snapshot.
