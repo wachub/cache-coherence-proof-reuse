@@ -121,8 +121,14 @@ def start_wait(kind,scheduled=False):
 def wait(scheduled=False):
     return A(c('wait'),conflict(c('want')),X.base('cpu_idle',scheduled),
         R.patchrel({}),X.patchrel({}),patchrel({}))
+def normal_cases():
+    """One shared catalogue for the actual transition and proof coverage."""
+    for name in W.CASES:
+        for i,v in enumerate(S.variants(name)):
+            yield name if i==0 else name+'/'+v[0],name,v
+
 def transition():
-    return O(*(normal(n,v,True) for n in W.CASES for v in S.variants(n)),
+    return O(*(normal(n,v,True) for _,n,v in normal_cases()),
        spec_issue(True),*(spec_step(n,True) for n in ('ask_rqR','complete_read','cpu_idle')),
        *(start_wait(k,True) for k in KINDS),wait(True),flush(True))
 def declarations(scheduled=False):
@@ -163,16 +169,14 @@ def goals():
     out['wait/does_not_change_plan']=(A(ctx,wait(),neg(patchrel({}))),'unsat')
     out['wait/cannot_idle_after_victim_invalid']=(A(ctx,wait(),neg(conflict(c('want')))),'unsat')
     # Actual transitions, pointwise in arbitrary observed line/core.
-    # For speed use one representative variant per directory/net rule;
-    # all variants of an architectural CPU action share the exact backend.
-    for name in W.CASES:
-        variant=next(S.variants(name))
+    # Every actual variant, not just the first representative.
+    for label,name,variant in normal_cases():
         t=normal(name,variant)
-        out[name+'/actual_capacity_induction']=(A(ctx,M.at(B.invariant(),'ell'),t,neg(inv('c',True))),'unsat')
+        out[label+'/actual_capacity_induction']=(A(ctx,M.at(B.invariant(),'ell'),t,neg(inv('c',True))),'unsat')
         if name not in KINDS and name in I.CPU_NAMES:
-            out[name+'/waiting_issuer_not_bypassed']=(A(ctx,c('wait'),t),'unsat')
+            out[label+'/waiting_issuer_not_bypassed']=(A(ctx,c('wait'),t),'unsat')
         if E.isdir(name):
-            out[name+'/eviction_victim_stays_invalid']=(A(ctx,t,eq(sel('g_tx','x'),NONE),chosen('c'),
+            out[label+'/eviction_victim_stays_invalid']=(A(ctx,t,eq(sel('g_tx','x'),NONE),chosen('c'),
               neg(eq(mode('x','c',True),'0'))),'unsat')
     out['spec_issue/actual_capacity_induction']=(A(ctx,M.at(B.invariant(),'ell'),spec_issue(),neg(inv('c',True))),'unsat')
     for name in ('ask_rqR','complete_read','cpu_idle'):
@@ -190,14 +194,13 @@ def goals():
     out['plan/stalled_cpu_retains_plan']=(A(pcx,wait(),neg(plan_inv('c',True))),'unsat')
     out['plan/stalled_cpu_does_not_advance_head']=(A(pcx,wait(),R.advanced()),'unsat')
     out['plan/flush_preserves']=(A(pcx,flush(),neg(plan_inv('c',True))),'unsat')
-    for name in W.CASES:
-        v=next(S.variants(name))
+    for label,name,v in normal_cases():
         t=normal(name,v)
-        out[name+'/plan_induction']=(A(pcx,t,neg(plan_inv('c',True))),'unsat')
+        out[label+'/plan_induction']=(A(pcx,t,neg(plan_inv('c',True))),'unsat')
         # A waiting core is idle; no remote action may allocate its old
         # victim after it has become invalid.
         victim=tag(c('want','c'),'c')
-        out[name+'/waiting_victim_invalid_stable']=(A(pcx,t,c('wait','c'),c('wait','c',True),
+        out[label+'/waiting_victim_invalid_stable']=(A(pcx,t,c('wait','c'),c('wait','c',True),
             M.line(victim),neg(resident(victim,'c')),resident(victim,'c',True)),'unsat')
     out['spec_issue/plan_induction']=(A(pcx,spec_issue(),neg(plan_inv('c',True))),'unsat')
     for name in ('ask_rqR','complete_read','cpu_idle'):
@@ -229,7 +232,13 @@ def run(output,timeout):
         print('checking',name,flush=True);status,version=z3_eval(script);p.with_suffix('.stdout').write_text(status+'\n')
         results.append(dict(name=name,status=status,expected=expected,passed=status==expected,sha256=hashlib.sha256(script.encode()).hexdigest()))
         if status!=expected: print('FAILED',name,status,expected,flush=True)
-    report=dict(passed=all(r['passed'] for r in results),checks=results,solver=version,scope='Symbolic direct-mapped private L1 capacity, automatic writeback replacement')
-    (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=report['passed'],checks=len(results),solver=version)),flush=True);return report
+    labels=[label for label,_,_ in normal_cases()]
+    if len(labels)!=len(set(labels)): raise RuntimeError('duplicate normal transition label')
+    checked={r['name']:r['passed'] for r in results}
+    coverage=[dict(variant=label,capacity=checked[label+'/actual_capacity_induction'],
+                   retained_plan=checked[label+'/plan_induction'],
+                   victim_stability=checked[label+'/waiting_victim_invalid_stable']) for label in labels]
+    report=dict(passed=all(r['passed'] for r in results),checks=results,normal_variant_coverage=coverage,solver=version,scope='Symbolic direct-mapped private L1 capacity, automatic writeback replacement')
+    (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=report['passed'],checks=len(results),normal_variants=len(coverage),solver=version)),flush=True);return report
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output-dir',type=Path,required=True);p.add_argument('--timeout-ms',type=int,default=10000);args=p.parse_args();raise SystemExit(0 if run(args.output_dir,args.timeout_ms)['passed'] else 1)
