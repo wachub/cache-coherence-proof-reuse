@@ -1,5 +1,11 @@
 # Virtual memory, MMU, TLB and protection — first executable layer
 
+## Verified status (2026-12-16)
+
+The full regression passed in [CI 49738873868](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49738873868), tested commit `786058fb3f12d99e80ef616715ea86348744c8c6`, VM source blob `961552972e0ca79ef4ec0bd6881eaddf21b983b0`, Z3 4.13.3.0. All 210 new expected SMT results passed, including the initialized walk/hit-denial and supervisor-page denial traces. The combined CI contains 3,031 solver checks (2,821 prior + 210 new) and 27 previously derived TBE induction conclusions. [Exact query/output archive](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49738873868/artifacts/16970553971).
+
+The first CI attempt (49738489865) failed due to CLI parser shadowing the VPN helper. The subsequent attempt (49738687571) failed during trace parsing because textual substitution replaced a bound backend lambda index. The fixes were 96cc20f17bdf and 786058fb3f12 respectively; the final run executed all queries. The latter is another concrete example of why capture-avoiding term generation is needed. These failures were verifier errors, not established protocol counterexamples. The final result does not certify dynamic mappings, shootdown, full scheduled choice coverage/temporal lifting or integration with the ROB/capacity and multi-TBE targets.
+
 ## Scope and architectural choices
 
 This layer answers virtual Read, Write, CAS and instruction-fetch (execute-permission read) requests. It is an executable symbolic wrapper over the actual physical MESI/MOESI and TSO/PSO hierarchy in tools/parameterized_weak_memory.py, not a separate idealized memory oracle. It is currently a separate frontend target: the previous mini-ISA/ROB/speculation/capacity target and independent multi-TBE target remain unchanged.
