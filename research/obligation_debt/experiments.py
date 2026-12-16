@@ -155,10 +155,98 @@ def resource_weights():
     yield 'weights/branching_grammar_witness',decl,AND(p,'(= wq 7)','(= ws 2)','(= wo 2)','(= wa 1)'),'sat','wq ws wo wa'
     yield 'weights/branching_grammar_minimal',decl,AND(p,OR('(< wq 7)','(< ws 2)','(< wo 2)','(< wa 1)')),'unsat',''
 
+
+def round_debt():
+    # Arbitrary order inside each round, not necessarily cyclic.
+    # s is remaining ticks of current round, z=1 iff Need intersects seen.
+    decl=declare('W r r1 s s1 z z1')
+    p=AND('(>= W 1)','(>= r 0)','(>= r1 0)','(<= r1 r)','(<= 1 s)','(<= s W)',
+        '(<= 1 s1)','(<= s1 W)','(<= 0 z)','(<= z 1)','(<= 0 z1)','(<= z1 1)')
+    bad='(>= (+ (* W r1) s1 (* W z1)) (+ (* W r) s (* W z)))'
+    nonreset=AND('(> s 1)','(= s1 (- s 1))')
+    reset=AND('(= s 1)','(= s1 W)','(= z1 0)')
+    for name,g in [
+        ('equal_no_reset',AND(nonreset,'(= r1 r)','(<= z1 z)')),
+        ('rank_drop_no_reset',AND(nonreset,'(< r1 r)')),
+        ('equal_reset',AND(reset,'(= r1 r)','(= z 1)')),
+        ('rank_drop_reset',AND(reset,'(< r1 r)'))]:
+        yield 'round_debt/'+name,decl,AND(p,g,bad),'unsat',''
+    yield 'round_debt/mutant_reset_without_debt',decl,AND(p,reset,'(= r1 r)','(= z 0)','(= W 3)',bad),'sat','W r r1 s s1 z z1'
+    # Pointwise arbitrary-actor mask bridge; j is any successor need.
+    decl=declare('n a j')+'\n'+declare('seen need need1','(Array Int Bool)')
+    valid=lambda i: AND(f'(<= 0 {i})',f'(< {i} n)')
+    p=AND('(>= n 1)',valid('a'),valid('j'),NOT('(select seen a)'),
+        '(select need1 j)',
+        f'(forall ((i Int)) {IMP(AND(valid("i"),"(select need1 i)"),AND("(select need i)","(distinct i a)"))})')
+    no_debt=f'(forall ((i Int)) {IMP(valid("i"),NOT(AND("(select need i)","(select seen i)")))})'
+    all_marked=f'(forall ((i Int)) {IMP(valid("i"),OR("(select seen i)","(= i a)"))})'
+    yield 'round_debt/no_new_seen_debt_at_equal_rank',decl,AND(p,no_debt,OR('(select seen j)','(= j a)')),'unsat',''
+    yield 'round_debt/equal_rank_reset_requires_old_seen_debt',decl,AND(p,no_debt,all_marked),'unsat',''
+
+def round_prefix(B,W,s,z,h):
+    """Exact finite visitation mask, nondeterministic permutation per round.
+    Request persists in every state; rank/Need are otherwise unconstrained.
+    Start with first W-s actors marked, and one need of chosen debt class.
+    """
+    def r(i): return f'r_{i}'
+    def n(i,a): return f'n_{i}_{a}'
+    def m(i,a): return f'm_{i}_{a}'
+    def a(i): return f'a_{i}'
+    decl=declare(' '.join([r(i) for i in range(h+1)]+[a(i) for i in range(h)]))+'\n'+declare(' '.join(f(i,j) for f in (n,m) for i in range(h+1) for j in range(W)),'Bool')
+    needed=0 if z else W-1
+    terms=[EQ(r(0),B)]
+    for j in range(W):
+        terms.extend([m(0,j) if j<W-s else NOT(m(0,j)),n(0,j) if j==needed else NOT(n(0,j))])
+    for i in range(h+1):
+        terms.extend([f'(<= 0 {r(i)})',OR(*(n(i,j) for j in range(W)))])
+        if i==h: continue
+        terms.extend([f'(<= 0 {a(i)})',f'(< {a(i)} {W})',f'(<= {r(i+1)} {r(i)})'])
+        mark=[OR(m(i,j),EQ(a(i),j)) for j in range(W)]
+        reset=AND(*mark)
+        same=EQ(r(i+1),r(i))
+        for j in range(W):
+            terms.extend([IMP(EQ(a(i),j),NOT(m(i,j))),
+                EQ(m(i+1,j),AND(NOT(reset),mark[j])),
+                IMP(same,IMP(n(i+1,j),AND(n(i,j),NOT(EQ(a(i),j)))))])
+    vals=' '.join([r(i) for i in range(h+1)]+[a(i) for i in range(h)])
+    return decl,AND(*terms),vals
+
+def round_prefix_checks():
+    cases=[(B,W,s,z) for B,W in ((0,2),(1,2),(1,3),(2,3))
+        for s in range(1,W+1) for z in (0,1) if z==0 or s<W]
+    for B,W,s,z in cases:
+        bound=B*W+s+W*z
+        for h,expected in ((bound-1,'sat'),(bound,'unsat')):
+            decl,g,vals=round_prefix(B,W,s,z,h)
+            yield f'round_tight/B{B}_W{W}_s{s}_z{z}_h{h}',decl,g,expected,vals if expected=='sat' else ''
+
+def schedule_realizability():
+    # Known pinwheel scheduling obstruction (2,3,k) for finite k.
+    # Any interior C forces both neighboring slots to be A (period 2),
+    # violating B's period-3 window. This is a horizon-independent proof.
+    decl=declare('left center right')
+    dom=AND(*(AND(f'(<= 0 {k})',f'(< {k} 3)') for k in ('left','center','right')))
+    local=AND(dom,OR('(= left 0)','(= center 0)'),OR('(= center 0)','(= right 0)'),
+              OR('(= left 1)','(= center 1)','(= right 1)'))
+    yield 'schedule/no_interior_C_with_periods_2_3',decl,AND(local,'(= center 2)'),'unsat',''
+    yield 'schedule/A_B_local_window_is_feasible',decl,local,'sat','left center right'
+    def periodic(periods,P):
+        names=[f't_{i}' for i in range(P)]
+        terms=[AND(f'(<= 0 {k})',f'(< {k} {len(periods)})') for k in names]
+        for a,w in enumerate(periods):
+            for i in range(P):
+                terms.append(OR(*(EQ(names[(i+j)%P],a) for j in range(w))))
+        return declare(' '.join(names)),AND(*terms),' '.join(names)
+    for periods,P,expected in [((2,3,7),7,'unsat'),((2,4,4),4,'sat'),
+                               ((2,4,5),4,'sat'),((3,3,3),3,'sat'),((2,4,4),3,'unsat')]:
+        decl,g,vals=periodic(periods,P)
+        yield 'schedule/periods_'+'_'.join(map(str,periods))+f'_P{P}',decl,g,expected,vals if expected=='sat' else ''
+
+
 def run(output,timeout):
     out=Path(output);out.mkdir(parents=True,exist_ok=True)
     results=[]
-    queries=list(obligations())+list(prefix_checks())+list(migration_lasso())+list(resource_weights())
+    queries=list(obligations())+list(prefix_checks())+list(migration_lasso())+list(resource_weights())+list(round_debt())+list(round_prefix_checks())+list(schedule_realizability())
     for name,decl,goal,expected,values in queries:
         base=f'(set-option :timeout {timeout})\n(set-option :smt.random_seed 0)\n{decl}\n(assert {goal})\n(check-sat)\n'
         path=out/(name+'.smt2');path.parent.mkdir(parents=True,exist_ok=True)
