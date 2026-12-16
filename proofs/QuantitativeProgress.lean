@@ -176,4 +176,123 @@ theorem projected_trace {Concrete Abstract Actor : Type}
 #print axioms compose_response
 #print axioms indexed_invariant
 #print axioms projected_trace
+
+-- Interface for an initialized actor-labelled transition system. Each
+-- request is fixed by the caller (e.g. core, line and generation/ticket).
+-- All fields below must be supplied for the actual transition relation.
+structure BoundedContract (State Actor : Type) where
+  init : State → Prop
+  inv : State → Prop
+  step : Actor → State → State → Prop
+  pending : State → Prop
+  response : Actor → State → State → Prop
+  rank : State → Nat
+  need : State → Actor → Prop
+  initial : ∀ s, init s → inv s
+  preserved : ∀ a s s', inv s → step a s s' → inv s'
+  persists : ∀ a s s', inv s → step a s s' → pending s →
+    ¬ response a s s' → pending s'
+  nonincrease : ∀ a s s', inv s → step a s s' → pending s → pending s' →
+    rank s' ≤ rank s
+  noNew : ∀ a s s' b, inv s → step a s s' → pending s → pending s' →
+    rank s' = rank s → need s' b → need s b
+  discharge : ∀ a s s', inv s → step a s s' → pending s → pending s' →
+    rank s' = rank s → need s a → ¬ need s' a
+  nonempty : ∀ s, inv s → pending s → ∃ a, need s a
+
+theorem state_invariant {State Actor : Type}
+    (m : BoundedContract State Actor) (trace : Nat → State) (actor : Nat → Actor)
+    (starts : m.init (trace 0))
+    (moves : ∀ i, m.step (actor i) (trace i) (trace (i+1))) :
+    ∀ i, m.inv (trace i) := by
+  intro i
+  induction i with
+  | zero => exact m.initial _ starts
+  | succ i ih => exact m.preserved _ _ _ ih (moves i)
+
+theorem state_bounded_response {State Actor : Type}
+    (m : BoundedContract State Actor) (trace : Nat → State) (actor : Nat → Actor)
+    (starts : m.init (trace 0))
+    (moves : ∀ i, m.step (actor i) (trace i) (trace (i+1)))
+    (t w B : Nat) (positive : 0 < w)
+    (start : m.pending (trace t)) (ceiling : m.rank (trace t) ≤ B)
+    (coverage : ∀ j a, ∃ i, t+j*w ≤ i ∧ i < t+(j+1)*w ∧ actor i = a) :
+    ResponseWithin (fun i => m.response (actor i) (trace i) (trace (i+1)))
+      t ((B+1)*w) := by
+  have invariant := state_invariant m trace actor starts moves
+  apply bounded_response (fun i => m.pending (trace i)) _
+    (fun i => m.rank (trace i)) (fun i a => m.need (trace i) a)
+    actor t w B positive start ceiling
+  · intro i hp hr
+    exact m.persists _ _ _ (invariant i) (moves i) hp hr
+  · intro i hp hn
+    exact m.nonincrease _ _ _ (invariant i) (moves i) hp hn
+  · intro i a hp hn heq hneed
+    exact m.noNew _ _ _ _ (invariant i) (moves i) hp hn heq hneed
+  · intro i hp hn heq hneed
+    have prior := m.noNew _ _ _ _ (invariant i) (moves i) hp hn heq hneed
+    exact m.discharge _ _ _ (invariant i) (moves i) hp hn heq prior hneed
+  · intro i hp
+    exact m.nonempty _ (invariant i) hp
+  · exact coverage
+
+-- Transfer of the response theorem along an actual actor-labelled projection.
+-- Event soundness is one-way: every abstract response must be a response
+-- to the SAME concrete request. Mere projection of state is not sufficient.
+theorem projected_bounded_response {Concrete Abstract Actor : Type}
+    (m : BoundedContract Abstract Actor)
+    (trace : Nat → Concrete) (actor : Nat → Actor)
+    (ci : Concrete → Prop) (cs : Actor → Concrete → Concrete → Prop)
+    (pi : Concrete → Abstract) (cr : Actor → Concrete → Concrete → Prop)
+    (initial : ci (trace 0)) (moves : ∀ i, cs (actor i) (trace i) (trace (i+1)))
+    (bridgeInit : ∀ s, ci s → m.init (pi s))
+    (bridgeStep : ∀ a s s', cs a s s' → m.step a (pi s) (pi s'))
+    (eventSound : ∀ a s s', cs a s s' → m.response a (pi s) (pi s') → cr a s s')
+    (t w B : Nat) (positive : 0 < w)
+    (start : m.pending (pi (trace t))) (ceiling : m.rank (pi (trace t)) ≤ B)
+    (coverage : ∀ j a, ∃ i, t+j*w ≤ i ∧ i < t+(j+1)*w ∧ actor i = a) :
+    ResponseWithin (fun i => cr (actor i) (trace i) (trace (i+1))) t ((B+1)*w) := by
+  obtain ⟨ai, am⟩ := projected_trace trace actor ci m.init cs m.step pi initial bridgeInit moves bridgeStep
+  obtain ⟨k, hk, event⟩ := state_bounded_response m (fun i => pi (trace i))
+    actor ai am t w B positive start ceiling coverage
+  exact ⟨k, hk, eventSound _ _ _ (moves (t+k)) event⟩
+
+-- At a round boundary, a phase-ranked pending request with ceiling 8*N+7
+-- responds within (8*N+8) coverage windows. This corollary is conditional
+-- on the actual model satisfying the contract, not an SMT import.
+theorem phase_rank_bound {State Actor : Type}
+    (m : BoundedContract State Actor) (trace : Nat → State) (actor : Nat → Actor)
+    (starts : m.init (trace 0))
+    (moves : ∀ i, m.step (actor i) (trace i) (trace (i+1)))
+    (N t w : Nat) (positive : 0 < w)
+    (start : m.pending (trace t)) (ceiling : m.rank (trace t) ≤ 8*N+7)
+    (coverage : ∀ j a, ∃ i, t+j*w ≤ i ∧ i < t+(j+1)*w ∧ actor i = a) :
+    ResponseWithin (fun i => m.response (actor i) (trace i) (trace (i+1)))
+      t ((8*N+8)*w) := by
+  have h := state_bounded_response m trace actor starts moves t w (8*N+7)
+    positive start ceiling coverage
+  have eqBound : 8*N+7+1 = 8*N+8 := by omega
+  rw [eqBound] at h
+  exact h
+
+-- A response-free trace with constant rank and persistent need is a
+-- counterexample if selected-actor discharge is omitted.
+theorem no_discharge_counterexample :
+    (∀ i : Nat, (0 : Nat) ≤ 0) ∧
+    (∀ i : Nat, ∃ a : Unit, (fun (_ : Nat) (_ : Unit) => True) i a) ∧
+    (∀ j : Nat, ∀ a : Unit, ∃ i, j ≤ i ∧ i < j+1 ∧ () = a) ∧
+    ¬ ResponseWithin (fun _ => False) 0 1 := by
+  refine ⟨fun _ => Nat.le_refl _, fun _ => ⟨(), True.intro⟩, ?_, ?_⟩
+  · intro j a
+    cases a
+    exact ⟨j, by omega, by omega, rfl⟩
+  · intro h
+    obtain ⟨_, _, impossible⟩ := h
+    exact impossible
+
+#print axioms state_bounded_response
+#print axioms projected_bounded_response
+#print axioms phase_rank_bound
+#print axioms no_discharge_counterexample
+
 end CacheRigour
