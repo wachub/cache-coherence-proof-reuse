@@ -1,6 +1,6 @@
 # Verification technique library — current symbolic model
 
-Start here for new architecture features. This is a navigation and reuse guide, not a certificate. The historical experiments and older tooling remain valuable, but are not the active integrated model. The latest recorded full regression is [2,551 checks at 357323be](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339). Consult the exact source and proof evidence before applying a technique.
+Start here for new architecture features. This is a navigation and reuse guide, not a certificate. The historical experiments and older tooling remain valuable, but are not the active integrated model. The earlier integrated architecture regression is [2,551 checks at 357323be](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339); the [latest combined regression](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49732754370) adds 270 separate multi-TBE backend/clock checks and 27 derived conclusions. For the chronological research history and failed attempts, see [RESEARCH_RECORD.md](RESEARCH_RECORD.md). Consult the exact source and proof evidence before applying a technique.
 
 ## Deeper research notes (December 2026)
 
