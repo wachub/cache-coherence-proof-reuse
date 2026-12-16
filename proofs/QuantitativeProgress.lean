@@ -295,4 +295,72 @@ theorem no_discharge_counterexample :
 #print axioms phase_rank_bound
 #print axioms no_discharge_counterexample
 
+
+-- Explicit link between a round's initially empty, accumulating visitation
+-- mask and coverage. Use the last pre-reset mark, not the cleared mask.
+theorem mark_implies_visited {Actor : Type}
+    (mark : Nat → Actor → Prop) (actor : Nat → Actor)
+    (lo hi : Nat) (order : lo ≤ hi)
+    (empty : ∀ a, ¬ mark lo a)
+    (step : ∀ i a, lo ≤ i → i < hi →
+      mark (i+1) a → mark i a ∨ actor i = a) :
+    ∀ a, mark hi a → ∃ i, lo ≤ i ∧ i < hi ∧ actor i = a := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le order
+  have claim : ∀ j, j ≤ d → ∀ a, mark (lo+j) a →
+      ∃ i, lo ≤ i ∧ i < lo+j ∧ actor i = a := by
+    intro j
+    induction j with
+    | zero =>
+      intro _ a h
+      exact False.elim (empty a (by simpa using h))
+    | succ j ih =>
+      intro hj a h
+      have hnext : mark (lo+j+1) a := by simpa [Nat.add_assoc] using h
+      rcases step (lo+j) a (by omega) (by omega) hnext with prev | chosen
+      · obtain ⟨i, h1, h2, h3⟩ := ih (by omega) a prev
+        exact ⟨i, h1, by omega, h3⟩
+      · exact ⟨lo+j, by omega, by omega, chosen⟩
+  exact claim d (by omega)
+
+-- Start anywhere, not necessarily at a round boundary. The next boundary
+-- is at b and b-t ≤ w. If no matching response occurred earlier, the same
+-- request persists and has rank at most its initial bound at b.
+theorem partial_window_response {State Actor : Type}
+    (m : BoundedContract State Actor) (trace : Nat → State) (actor : Nat → Actor)
+    (starts : m.init (trace 0))
+    (moves : ∀ i, m.step (actor i) (trace i) (trace (i+1)))
+    (t b w B : Nat) (positive : 0 < w) (boundary : t ≤ b) (delay : b ≤ t+w)
+    (start : m.pending (trace t)) (ceiling : m.rank (trace t) ≤ B)
+    (coverage : ∀ j a, ∃ i, b+j*w ≤ i ∧ i < b+(j+1)*w ∧ actor i = a) :
+    ResponseWithin (fun i => m.response (actor i) (trace i) (trace (i+1)))
+      t (w+(B+1)*w) := by
+  classical
+  let event := fun i => m.response (actor i) (trace i) (trace (i+1))
+  by_cases early : ∃ i, t ≤ i ∧ i < b ∧ event i
+  · obtain ⟨i, hi, hb, hr⟩ := early
+    refine ⟨i-t, by omega, ?_⟩
+    have e : t+(i-t) = i := by omega
+    rw [e]
+    exact hr
+  · have invariant := state_invariant m trace actor starts moves
+    have active : ∀ i, t ≤ i → i ≤ b → m.pending (trace i) := by
+      intro i hti hib
+      exact interval_preserved (fun j => m.pending (trace j)) t i hti start
+        (fun j hj hj' hp =>
+          m.persists _ _ _ (invariant j) (moves j) hp
+            (fun hr => early ⟨j, hj, by omega, hr⟩))
+    have cap : m.rank (trace b) ≤ B :=
+      Nat.le_trans (rank_nonincrease_interval (fun i => m.rank (trace i)) t b boundary
+        (fun i h1 h2 => m.nonincrease _ _ _ (invariant i) (moves i)
+          (active i h1 (by omega)) (active (i+1) (by omega) (by omega)))) ceiling
+    obtain ⟨j, hj, hr⟩ := state_bounded_response m trace actor starts moves
+      b w B positive (active b boundary (by omega)) cap coverage
+    refine ⟨b-t+j, by omega, ?_⟩
+    have e : t+(b-t+j) = b+j := by omega
+    rw [e]
+    exact hr
+
+#print axioms mark_implies_visited
+#print axioms partial_window_response
+
 end CacheRigour
