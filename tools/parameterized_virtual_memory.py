@@ -240,7 +240,7 @@ def trace_goal(user_allowed=True):
         ds.append(f'(declare-const g_mem_raw_{i} (Array Int Int))')
         m={**{k:f'{k}_{i}' for k in F},**{k+'_n':f'{k}_{i+1}' for k in F},
             'g_mem_raw':f'g_mem_raw_{i}','u':'0','x':str(x)}
-        defaults={'newop':1,'input_addr':0,'input_data':0,'input_expected':0,'idx':0,
+        defaults={'newop':1,'input_addr':0,'input_data':0,'input_expected':0,
             'vm_request':False,'vm_switch':False,'vm_return':False,'vm_ack':False,
             'request_op':1,'request_va':0,'request_data':0,'request_expected':0,'switch_asid':0,'switch_priv':0}
         defaults.update(args)
