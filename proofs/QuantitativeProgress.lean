@@ -44,7 +44,8 @@ theorem window_strict_descent {Actor : Type}
     (coverage : ∀ a, ∃ i, lo ≤ i ∧ i < hi ∧ chosen i = a)
     (nonempty : ∃ a, need hi a) : rank hi < rank lo := by
   have le := rank_nonincrease_interval rank lo hi hle nonincrease
-  by_contra hn
+  apply Classical.byContradiction
+  intro hn
   have equal : rank hi = rank lo := by omega
   have flat : ∀ i, lo ≤ i → i ≤ hi → rank i = rank lo := by
     intro i h1 h2
@@ -86,7 +87,8 @@ theorem bounded_response {Actor : Type}
     (coverage : ∀ j a, ∃ i, t+j*w ≤ i ∧ i < t+(j+1)*w ∧ chosen i = a) :
     ResponseWithin response t ((B+1)*w) := by
   classical
-  by_contra never
+  apply Classical.byContradiction
+  intro never
   have noEvent : ∀ i, t ≤ i → i < t+(B+1)*w → ¬ response i := by
     intro i h1 h2 hresp
     apply never
