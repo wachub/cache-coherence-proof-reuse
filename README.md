@@ -1,3 +1,5 @@
+> **Mathematical proof foundation:** [Kernel-checked quantitative progress and refinement contracts](docs/MATHEMATICAL_RIGOUR.md). Lean 4.19 verifies general trace, rank/obligation, projection, coverage and bounded-response theorems independently of the concrete SMT checks.
+
 > **Virtual memory extension:** [Two-level MMU, finite TLB and user/supervisor protection](docs/VIRTUAL_MEMORY_MMU.md) — separate virtual-request frontend over the physical memory-ordering backend. See the document for verification evidence and integration limitations.
 
 > **Potential research contributions:** [Idea-level research ledger](docs/RESEARCH_CONTRIBUTIONS.md) tracks candidate theories, algorithms, heuristics, evidence, related work and experiments needed to establish novelty. It complements the chronological record and practical technique library.
