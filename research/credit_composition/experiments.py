@@ -117,7 +117,7 @@ def transfer():
             t=O(A(f'(>= x {a})',eq('x1',f'(- x {a})'),eq('y1',f'(+ y {b})')),
                 A(f'(>= y {c})',eq('y1',f'(- y {c})'),eq('x1',f'(+ x {dd})')))
             yield 'transfer/all_counts_'+name,d,A('(>= x 0)','(>= y 0)',t,
-                f'(>= (+ (* {wx} x1) (* {wy} y1)) (+ (* {wx} x) (* {wy} y))'),'unsat',''
+                f'(>= (+ (* {wx} x1) (* {wy} y1)) (+ (* {wx} x) (* {wy} y)))'),'unsat',''
     # Three-node cycle with contraction. 2X -> Y, 2Y -> Z, 2Z -> X.
     d=dec('wx wy wz')
     p=A('(>= wx 1)','(>= wy 1)','(>= wz 1)','(>= (- (* 2 wx) wy) 1)',
@@ -126,8 +126,8 @@ def transfer():
     # Important: no enabled rewrite is not equivalent to all work completed.
     yield 'transfer/strict_rank_does_not_imply_totality',dec('x y z'),A('(= x 1)','(= y 1)','(= z 1)','(< x 2)','(< y 2)','(< z 2)'),'sat','x y z'
     # Guarded cycle: X -> Y only before flag, Y -> X sets flag.
-    # Count-only linear weights fail, but phase-sensitive rank 2*flagDebt+Y indicator
-    # (actually ranks 3,2,1 for X0,Y0,X1; terminal X1 can then respond).
+    # Count-only linear weights fail, but phase-sensitive rank 2*flagDebt+X indicator
+    # (actually ranks 3,2,1 for X1,Y1,X0; terminal X0 can then respond).
     yield 'transfer/guarded_cycle_count_template_fails',dec('wx wy'),A('(>= (- wx wy) 1)','(>= (- wy wx) 1)'),'unsat',''
     d=dec('x f x1 f1')
     # x=1 means X, x=0 means Y; f=1 means return is still allowed.
@@ -155,9 +155,60 @@ def composition():
     # Request may disappear without the correct event even though descent holds.
     yield 'composition/mutant_unsound_response',dec('pending pending1 abstract_response concrete_response','Bool'),A('pending','(not pending1)','abstract_response','(not concrete_response)'),'sat','pending pending1 abstract_response concrete_response'
 
+
+def escape_pool():
+    # Two resources, opposing acquisition orders. x holds A only,
+    # y holds B only, z holds both. Complete means release both.
+    d=dec('C D x y z x1 y1 z1 b b1')
+    def inv(x,y,z):
+        return A(f'(>= {x} 0)',f'(>= {y} 0)',f'(>= {z} 0)',
+                 f'(<= (+ {x} {z}) C)',f'(<= (+ {y} {z}) D)')
+    def escape(x,y,z):
+        return O(f'(> {z} 0)',f'(< (+ {x} {z}) C)',f'(< (+ {y} {z}) D)')
+    def work(x,y,z): return f'(+ (* 2 {x}) (* 2 {y}) {z})'
+    pre=A('(>= C 1)','(>= D 1)',inv('x','y','z'))
+    gX=A('(> x 0)','(< (+ y z) D)')
+    gY=A('(> y 0)','(< (+ x z) C)')
+    gZ='(> z 0)'
+    nonempty='(> (+ x y z) 0)'
+    dr=O(gX,gY,gZ)
+    yield 'escape/exact_deadlock_characterization',d,A(pre,nonempty,
+        f'(xor {neg(dr)} {neg(escape("x","y","z"))})'),'unsat',''
+    yield 'escape/conservation_alone_deadlock',d,A(pre,'(= C 2)','(= D 2)','(= x C)','(= y D)','(= z 0)',neg(dr)),'sat','C D x y z'
+    yield 'escape/safe_nonempty_has_drain',d,A(pre,escape('x','y','z'),nonempty,neg(dr)),'unsat',''
+    # Every actual productive step. No fairness assumption in these local checks.
+    rules=[
+        ('promote_x',A(gX,eq('x1','(- x 1)'),eq('y1','y'),eq('z1','(+ z 1)'))),
+        ('promote_y',A(gY,eq('x1','x'),eq('y1','(- y 1)'),eq('z1','(+ z 1)'))),
+        ('finish',A(gZ,eq('x1','x'),eq('y1','y'),eq('z1','(- z 1)'))),
+        ('admit_x',A('(< (+ x z) C)',eq('x1','(+ x 1)'),eq('y1','y'),eq('z1','z'))),
+        ('admit_y',A('(< (+ y z) D)',eq('x1','x'),eq('y1','(+ y 1)'),eq('z1','z')))]
+    for name,t in rules:
+        ctx=A(pre,escape('x','y','z'),t)
+        yield 'escape/'+name+'_capacity',d,A(ctx,neg(inv('x1','y1','z1'))),'unsat',''
+        if name.startswith('admit'):
+            # Admission policy is exactly the poststate escape guard;
+            # the unguarded version can produce a deadlock.
+            yield 'escape/'+name+'_unguarded_mutant',d,A(ctx,neg(escape('x1','y1','z1')),
+                 '(= C 2)','(= D 2)'),'sat','C D x y z x1 y1 z1'
+            ctx=A(ctx,escape('x1','y1','z1'),'(>= b 1)',eq('b1','(- b 1)'))
+        else:
+            yield 'escape/'+name+'_escape_preserved',d,A(ctx,neg(escape('x1','y1','z1'))),'unsat',''
+            yield 'escape/'+name+'_exact_drain_work',d,A(ctx,neg(eq(work('x1','y1','z1'),f'(- {work("x","y","z")} 1)'))),'unsat',''
+            ctx=A(ctx,'(>= b 0)',eq('b1','b'))
+        yield 'escape/'+name+'_arrival_credit_descent',d,A(ctx,
+            f'(>= (+ {work("x1","y1","z1")} (* 3 b1)) (+ {work("x","y","z")} (* 3 b)))'),'unsat',''
+    yield 'escape/closed_work_ceiling',d,A(pre,f'(> {work("x","y","z")} (* 2 (+ C D)))'),'unsat',''
+    # If x/y are single holds and z=0, the only unsafe admission is
+    # consuming the last free unit when the opposite pool is saturated.
+    yield 'escape/admit_x_guard_equivalence',d,A(pre,escape('x','y','z'),'(< (+ x z) C)',
+        eq('x1','(+ x 1)'),eq('y1','y'),eq('z1','z'),
+        f'(xor {neg(escape("x1","y1","z1"))} (and (= z 0) (= (+ x 1) C) (= y D)))'),'unsat',''
+
+
 def run(out,timeout):
     out=Path(out);out.mkdir(parents=True,exist_ok=True);results=[]
-    for name,d,g,expected,values in itertools.chain(local_credit(),credit_prefixes(),transfer(),composition()):
+    for name,d,g,expected,values in itertools.chain(local_credit(),credit_prefixes(),transfer(),composition(),escape_pool()):
         script=f'(set-option :timeout {timeout})\n(set-option :smt.random_seed 0)\n{d}\n(assert {g})\n(check-sat)\n'
         p=out/(name+'.smt2');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(script)
         status,version=z3(script);p.with_suffix('.stdout').write_text(status+'\n')
