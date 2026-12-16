@@ -75,6 +75,17 @@ def declarations(scheduled=False):
 def atmid(f): return B.repl(f,MID)
 def goals():
     local=A('(>= N 1)',valid('u'),B.invariant(),local_rel())
+    # A concrete two-core witness avoids quantified model search for this
+    # positive local example; the universal induction remains unchanged.
+    queued={k:M.const(t,'false' if t=='(Array Int Bool)' else '0')
+            for k,t in B.F.items() if t.startswith('(Array')}
+    for k in ('rqW','pending','share','busy'):
+        queued[k]=store(queued[k],'0','true')
+    queued['mode']=store(queued['mode'],'0','1')
+    queued['op']=store(queued['op'],'0','2')
+    queued.update({k:NONE for k in ('owner','tx','hold')})
+    queued.update({k:'0' for k in ('phase','kind','latest','mem','rr')})
+    witness=A(*(eq(k,v) for k,v in queued.items()))
     out={
        'local/idle_boundary_eviction_inductive':(A(local,neg(B.nxt(B.invariant()))),'unsat'),
        'local/progress_projection_unchanged':(A(local,neg(A(*(eq(v,R.project(True)[k]) for k,v in R.project().items())))),'unsat'),
@@ -82,7 +93,7 @@ def goals():
        'local/invalidates_requested_copy':(A(local,neg(eq(sel('mode_n','u'),'0'))),'unsat'),
        'local/memory_monotone':(A(local,'(< mem_n mem)'),'unsat'),
        'local/wt_currency':(A(local,eq('mem','latest'),neg(eq('mem_n','latest_n'))),'unsat'),
-       'local/queued_demand_and_eviction_coexist':(A(local,'(= N 2)','(= u 0)',sel('rqW','u'),eq(sel('mode','u'),'1')),'sat'),
+       'local/queued_demand_and_eviction_coexist':(A(local,'(= N 2)','(= u 0)',witness,sel('rqW','u'),eq(sel('mode','u'),'1')),'sat'),
     }
     pre=A(W.preconditions(),S.program_context())
     ctx=A(pre,einv(),einv('ell'),M.cpu_inv(),M.at(B.invariant(),'x'),M.at(B.invariant(),'ell'),prelude())
