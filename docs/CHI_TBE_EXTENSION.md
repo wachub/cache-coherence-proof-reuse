@@ -1,5 +1,11 @@
 # CHI-inspired multi-transaction backend — first milestone
 
+## Verified status (2026-12-16)
+
+The full regression at tested commit `d8681b8937892796ce77f0f1f7dd262c74f7c99e` passed in [CI run 49732754370](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49732754370), using Z3 4.13.3.0. Results: 2,551 previous SMT checks, 207 TBE checks, 63 TBE-clock checks, and 27 separately derived pointwise line-induction conclusions; all passed (2,821 solver checks, including intentional SAT witnesses). The TBE source blob is `798ed32e2eeb87d6ca35afe98afee76c9fd27625`; clock source blob is `2dfc82d56c3ea8d82640c70eb0041f25dc6868be`.
+
+The earlier monolithic TBE induction queries for start_rqR, bulk_ack, accept_wb_E and accept_wb_O returned UNKNOWN. The repair separates each actual same-line projection and raw-guard implication, independently rechecks the original local induction in the original line vocabulary, and checks off-line frames. For an arbitrary observed line ell, split ell=x from ell!=x and apply the local theorem or the frame equality respectively. The runner records the 27 derived conclusions with explicit dependencies, not as fresh UNSAT answers. No transition semantics were weakened. A separate Python syntax error in the clock witness was corrected; the final run executed both verifiers successfully. The independent backend/clock evidence does not establish frontend integration, fair pre-credit admission, finite physical network backpressure, or a kernel-mechanized temporal theorem.
+
 ## Purpose and architectural reference
 
 Continue the open reference architecture without trying to implement all of Arm AMBA CHI. Gem5's [Ruby CHI documentation](https://www.gem5.org/documentation/general_docs/ruby/CHI/) describes transaction buffer entries (TBEs), resource reservation via retry/credit messages, and separate snoop storage to avoid request-pool exhaustion blocking snoops. [CHI-cache actions](https://gem5.googlesource.com/public/gem5/+/60e55ecef8310fc861e1effb0b1776c732abeacc/src/mem/ruby/protocol/chi/CHI-cache-actions.sm) is a concrete implementation reference. This extension is independently written using our existing version-token MESI/MOESI rules; it is not a port, wire-compatible CHI implementation, or proof about gem5.
