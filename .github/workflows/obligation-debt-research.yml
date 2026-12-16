@@ -1,0 +1,24 @@
+name: Isolated obligation-debt theory experiments
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - 'research/obligation_debt/experiments.py'
+      - '.github/workflows/obligation-debt-research.yml'
+permissions:
+  contents: read
+jobs:
+  abstract-theory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libz3-4
+      - name: Run standalone abstract SMT experiments
+        run: python3 research/obligation_debt/experiments.py --output-dir theory-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: obligation-debt-SMT
+          path: theory-output/
