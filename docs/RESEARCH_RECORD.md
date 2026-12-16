@@ -14,6 +14,8 @@ Evidence terms:
 
 The detailed source-oriented guides remain [architecture/proof notebook](ARCHITECTURE_PROOF_NOTEBOOK.md), [verification engineering](VERIFICATION_ENGINEERING.md), [technique index](VERIFICATION_TECHNIQUES.md), and [extension roadmap](RESEARCH_EXTENSION_ROADMAP.md). Those are topical; this file records the evolution and research questions in time order. Do not overwrite historical results when later layers change.
 
+The [research contributions ledger](RESEARCH_CONTRIBUTIONS.md) tracks stable candidate IDs, mathematical statements, evidence and novelty assessments separately from the chronology. A retrospective extraction on 2026-12-16 created C01–C12; this was a documentation and targeted literature-review exercise, not a new solver run or proof result. Future dated entries should link affected candidate IDs.
+
 ## Phase I — November 5–6: from finite MSI proofs to progress-aware design
 
 ### 2026-11-05: bounded speculative execution, solver reuse, then contracts
