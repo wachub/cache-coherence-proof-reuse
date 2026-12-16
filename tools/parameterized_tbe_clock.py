@@ -41,6 +41,7 @@ def goals():
     before=seen('ak','al','ac'); marked=seen('ak','al','ac','_mark'); after=seen('ak','al','ac','_n')
     selected=A(eq(k,'ak'),eq(l,'al'),eq(c,'ac'))
     t=A(p,clock()); reset=all_seen('_mark')
+    unseen=M.exists('kk',A('(<= 0 kk)','(<= kk 2)'),M.exists('ll',M.line('ll'),M.exists('cc',valid('cc'),A(actor_valid('kk','ll','cc'),neg(seen('kk','ll','cc'))))))
     out={
       'initial_unseen':(A(p,clear(),before),'unsat'),
       'exact_mark':(A(t,neg(eq(marked,O(before,selected)))),'unsat'),
@@ -49,7 +50,7 @@ def goals():
       'reset_clears':(A(t,reset,after),'unsat'),
       'no_reset_keeps_mark':(A(t,neg(reset),neg(eq(marked,after))),'unsat'),
       'nonfull_between_ticks':(A(t,all_seen('_n')),'unsat'),
-      'unseen_exists':(A(p,neg(all_seen()),neg(M.exists('kk',A('(<= 0 kk)','(<= kk 2)'),M.exists('ll',M.line('ll'),M.exists('cc',valid('cc'),A(actor_valid('kk','ll','cc'),neg(seen('kk','ll','cc'))))))),'unsat'),
+      'unseen_exists':(A(p,neg(all_seen()),neg(unseen)),'unsat'),
       'round_covers_line_actors':(A(T.pre(),reset,neg(A(sel('td_mark','ell'),sel(sel('tn_mark','ell'),'c'),sel(sel('tc_mark','ell'),'c')))),'unsat')}
     for n in T.NAMES:
         kind=str(T.actor(n));core='0' if kind=='0' else 'u';s=scheduled(n)
