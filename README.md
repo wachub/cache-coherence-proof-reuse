@@ -1,3 +1,5 @@
+> **Virtual memory extension:** [Two-level MMU, finite TLB and user/supervisor protection](docs/VIRTUAL_MEMORY_MMU.md) — separate virtual-request frontend over the physical memory-ordering backend. See the document for verification evidence and integration limitations.
+
 > **Potential research contributions:** [Idea-level research ledger](docs/RESEARCH_CONTRIBUTIONS.md) tracks candidate theories, algorithms, heuristics, evidence, related work and experiments needed to establish novelty. It complements the chronological record and practical technique library.
 
 > **Research record (start here for the intellectual history):** [Chronological research notebook](docs/RESEARCH_RECORD.md) and [dated commit ledger](docs/RESEARCH_COMMIT_LEDGER_2026-12-16.md). This preserves failures, mathematical insights, corrections and evidence rather than presenting the development as a polished final result. The topical guides below remain useful for implementation.
