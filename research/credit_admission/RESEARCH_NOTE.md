@@ -60,6 +60,8 @@ A sharper future question: can each dependency edge carry a bounded obligation-t
 
 ## 5. SMT laboratory and evidence
 
+[Successful isolated SMT run 49883320115](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49883320115), job 153724501512, tested commit `f3f3c3c134c86d5bc54d4baf63fe0ccb0cd57d28`, source blob `ace333fb55e52d9034628b48ab54b31bda885212`, Z3 4.13.3.0. By 2026-12-16 19:21:37 UTC (December 17 IST), all 29 expected results passed: 16 UNSAT, 13 SAT, no UNKNOWN. Ten SAT/UNSAT horizon pairs covered capacities 1–4 and queue positions 1–6; four symbolic recurrence checks, two bypass checks and three mutant witnesses passed. [Evidence artifact 17039286507](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49883320115/artifacts/17039286507). First run 49883055972 failed before solving because two symbolic identifiers were unquoted Python names; corrected at the tested commit. No main regression rerun.
+
 Run from the repository root:
 
     python3 research/credit_admission/experiments.py --output-dir /tmp/credit-admission
