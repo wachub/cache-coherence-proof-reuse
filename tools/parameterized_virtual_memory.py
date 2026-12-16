@@ -209,7 +209,7 @@ def trace_goal(user_allowed=True):
     steps=[]
     def add(n,x,**args): steps.append((n,x,args))
     def read_path(label,addr):
-        add(label+'_issue',addr,newop=1,input_addr=addr)
+        add('data_read' if label=='data' else label+'_issue',addr,newop=1,input_addr=addr)
         add('backend_ask_rqR',addr)
         add('remote_backend_start_rqR',addr)
         add('remote_backend_grant_E',addr)
