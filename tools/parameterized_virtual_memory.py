@@ -273,5 +273,5 @@ def run(output,timeout):
     (output/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(dict(passed=report['passed'],checks=len(results),solver=version)),flush=True);return report
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output-dir',required=True);p.add_argument('--timeout-ms',type=int,default=10000);args=p.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output-dir',required=True);parser.add_argument('--timeout-ms',type=int,default=10000);args=parser.parse_args()
     raise SystemExit(0 if run(args.output_dir,args.timeout_ms)['passed'] else 1)
