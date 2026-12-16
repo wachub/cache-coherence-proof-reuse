@@ -2,6 +2,8 @@
 
 **Maintain [docs/RESEARCH_RECORD.md](docs/RESEARCH_RECORD.md) as the chronological research record.** Append substantive dated entries for discoveries, failed approaches and proof changes. Record actual source/tested commits, results, assumptions, and unresolved issues; distinguish retrospective interpretations from contemporaneous evidence. Do not rewrite the research history as if the final design were known from the start. The recent commit ledger is an archival snapshot, not a substitute for the notebook.
 
+**Maintain [docs/RESEARCH_CONTRIBUTIONS.md](docs/RESEARCH_CONTRIBUTIONS.md) as the permanent idea-level ledger.** Whenever a new mathematical result, nontrivial verification technique, heuristic, counterexample or candidate research contribution emerges, add or revise its stable ID with date, source, exact statement, evidence, limitations, prior-art status and next experiment. Keep technical maturity separate from novelty; retain refuted or subsumed ideas. Link the corresponding dated research entry. Do not claim originality without a claim-specific literature comparison.
+
 **Read [docs/VERIFICATION_TECHNIQUES.md](docs/VERIFICATION_TECHNIQUES.md) first.** It routes tasks to the relevant proof pattern, source and evidence. Do not scan the historical experiments or load the full repository into context by default.
 
 - For deeper design reasoning or nontrivial extensions, read the relevant sections of `docs/ARCHITECTURE_PROOF_NOTEBOOK.md`, `docs/VERIFICATION_ENGINEERING.md`, and `docs/RESEARCH_EXTENSION_ROADMAP.md`. Use the engineering guide's integrated-audit checklist before extending progress claims. Do not ingest all files by default.
