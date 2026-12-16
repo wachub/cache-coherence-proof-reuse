@@ -1,0 +1,161 @@
+# Research contributions ledger — candidate theories, techniques and heuristics
+
+Created 2026-12-16 as a retrospective extraction from the [chronological research record](RESEARCH_RECORD.md), the actual symbolic proof modules, and their recorded CI. This is the **idea-level research ledger**, complementary to the chronological notebook (when and why) and [technique library](VERIFICATION_TECHNIQUES.md) (how to reuse existing code). It is not a list of established novel results. Names below are local working names, not priority claims or names asserted to be new in the literature.
+
+## Evidence and novelty discipline
+
+For every entry, keep two independent statuses: **technical maturity** (observed, checked premises, derived theorem, mechanized theorem, conjecture, refuted) and **novelty assessment** (known background, specific candidate, unresolved prior art). A successful solver run establishes its exact queries, not originality. Generalizing a standard proof rule does not automatically make a paper. Record negative results and demote candidates when prior work subsumes them. Preserve dated revisions rather than silently editing the history of a conjecture. The initial triage below is a research judgment, not an exhaustive literature review.
+
+Evidence baseline: [CI 49732754370](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49732754370), tested d8681b8937892796ce77f0f1f7dd262c74f7c99e, 2,821 expected SMT results including intentional SAT cases, 27 separately derived line-induction conclusions. The integrated single-command architecture and the independent multi-TBE backend are distinct proof targets. Historical evidence remains scoped to its original model. No new solver run or theorem mechanization was performed for this ledger.
+
+| ID | Candidate or technique | Technical maturity | Novelty triage |
+|---|---|---|---|
+| C01 | Rank–obligation bounded response | Local premises checked; trace lifting derived | General proof pattern candidate; elementary core induction, substantial related work |
+| C02 | Quantitative actor-preserving composition | Several concrete projections checked; general calculus proposed | Strong candidate if generalized, automated and evaluated |
+| C03 | Amortized coherence work accounting | Historical concrete gates and derived bound | Specific ranking candidate; amortized analysis established |
+| C04 | Service-opportunity stabilization | Protected-grant design and counterexamples | Known reservation idea; formal transformation candidate |
+| C05 | Rank-transparent architectural preludes | Local gates checked; integrated audit open | Specific modular extension method candidate |
+| C06 | Persistent identity and bounded admission/bypass | Symbolic checks; temporal bounds derived | Useful general resource contract; novelty unresolved |
+| C07 | Demand-safe speculative interference budgets | Restrictive concrete model; more general theorem proposed | Candidate when extended beyond simple credits |
+| C08 | Constructive payload abstraction | Historical defect and repair observed | General verification heuristic; ghost state established |
+| C09 | Proof decomposition that resolves UNKNOWN | Actual before/after CI evidence | Method/tool candidate; projection and slicing established |
+| C10 | Three-ledger verification organization | Retrospective design heuristic | Useful intuition, not theorem |
+| C11 | Credit-reserved multi-TBE refinement | Independent symbolic backend checks | Known CHI mechanism; formal resource/progress composition candidate |
+| C12 | Joint synthesis of policies and certificates | Proposed | Research program, not implemented |
+
+## C01 — Rank–obligation bounded response
+
+**Origin:** December 15 19:45–19:54 UTC, commits e6f253d818ee and 9708161f39d6; symbolic control e778e8ea0e4b (20:00). See [LINEAR_BOUNDED_ARBITRATION.md](LINEAR_BOUNDED_ARBITRATION.md), [PARAMETERIZED_PROGRESS.md](PARAMETERIZED_PROGRESS.md), tools/parameterized_progress.py and proofs/linear_round_lemma.smt2.
+
+**Problem:** a natural-number rank cannot strictly decrease for every useful message delivery when a phase requires an arbitrary number of independent deliveries. Forcing scalar strict descent can lead to a needlessly large bound or artificial serialization.
+
+**Candidate general theorem.** Fix a persistent request q, a finite actor set A, integer rank r in [0,B], and Need(s,q) a subset of A. While the same q remains pending: (i) r never increases; (ii) Need is nonempty; (iii) at equal rank, Need(s') is a subset of Need(s); (iv) if selected actor a was needed and rank is equal, a is removed from Need. Every completed round visits all actors. A departure must denote the specified response event, not a lost request. Assume the system can continue taking legal ticks; do not derive total enabledness from rank alone.
+
+Proof: suppose a complete pending round has no rank decrease. Every actor initially needed must have been removed by its tick and cannot reappear; no new need can appear. Thus Need is empty at the end, contradiction. At most B+1 complete rounds can elapse before a response (from arbitrary phase allow an initial partial round). Count completion successor explicitly to avoid boundary ambiguity. This is an elementary finite-set/rank argument, not an originality claim.
+
+**Instantiation:** r=8(d+1)+p when queued, p otherwise; d cyclic distance, phase p in 0..7. r<=8N+7. Under dedicated actor visits and bulk ack, documented bound 8N+9 to grant and 8N+13 to command completion. The symbolic control checks and generic SMT lemmas support the argument; there is no independent full kernel temporal proof of the latest composition.
+
+**Potential extension:** replace a complete round by a service window w in serialized ticks in which each relevant persistent actor receives its tick. Then the same argument gives at most (B+1)w ticks from a window boundary; add any initial partial-window allowance if the guarantee is only aligned. For unequal actor windows, use a certified common coverage window, not an unproved sum or max. For blocked actors, expand Need to include the downstream resource needed to enable them; prove a finite closure/dependency ranking. A budget permitting new needs at equal primary rank requires an extra well-founded measure or explicit bound on replenishment; the original theorem does not apply unchanged.
+
+**Discriminating experiment:** mechanize this theorem, apply it to a bounded queue, DMA arbiter and an independently designed cache protocol, and compare proof obligations with relational/implicit rankings and conventional numeric ranks. Mutants: omit actor coverage, allow need recreation, suppress mandatory selected service, or allow disappearing request identity. A proof automation method producing local Need predicates and bounds is a stronger candidate than the elementary induction itself.
+
+## C02 — Quantitative actor-preserving composition
+
+**Origin:** actor-labelled refinement adb38df7cedd, multiline aedd98fcff86, December 15 20:05–20:32. [PARAMETERIZED_MULTILINE.md](PARAMETERIZED_MULTILINE.md), tools/parameterized_refinement.py, parameterized_multiline.py. Reappears in hierarchy, eviction, speculation and TBE extensions.
+
+**Problem:** plain forward simulation transfers safety but allows infinite stuttering, suppressed required service or a changed time metric. A system can preserve all architectural observations and still starve.
+
+**Candidate contract:** an implementation X projects to abstraction Y by pi. For each actual X step, prove a legal Y step (or explicitly legal idle for the same relevant actor), preservation of target identity and response observations, invariant bridge, constructive successor for required service, and coverage of Y's needed actors under X's schedule. For each extra microstep, prove a bounded-stutter/weighted simulation contract. Reuse Y's rank/Need by composition with pi when its premises actually transfer.
+
+If every Y progress round has a concrete realization within W X ticks, and every pre-admission phase has an independent bound A, a response bound of A+W*B_Y may follow after defining the metrics and endpoints. A map that only states that X can simulate Y is insufficient; we need **all** allowed X executions to obey the coverage/weight guarantee. Circular resource assumptions require a descending dependency measure or separately proved closure. This formula is a proposed general interface, not a checked theorem for every composition.
+
+**Evidence:** 35 symbolic line refinement checks, 204 multiline/clock checks; later hierarchy and TBE use actual rule projection and frame. Existing clock size changes from N+L+NL to N+L+NL+LD for hierarchy, and to L+2NL for the independent TBE model. Do not compare round counts as if these were identical physical clocks.
+
+**Research target:** a calculus with typed event/actor interfaces, explicit weights and automatic generation of bridge/coverage VCs. Prove a composition theorem and a conservative rule for adding actors, changing arbitration and decomposing atomic macros. Test on non-cache systems. Related work already includes simulation, assume-guarantee, liveness ranking and quantitative refinement; the candidate distinction is reusable *explicit quantitative progress* contracts validated on configurable finite-resource systems. General theorem, tool and evaluation remain open.
+
+## C03 — Amortized shared-copy and acknowledgement accounting
+
+**Origin:** b80f5d65eb89, December 15 19:46:36 UTC. [LINEAR_BOUNDED_ARBITRATION.md](LINEAR_BOUNDED_ARBITRATION.md).
+
+A naive waiting estimate multiplied O(N) competing transactions by O(N) invalidations per transaction. The same shared copy cannot be invalidated twice without recreation. Count creation as well as consumption: 20(d+1) queue credit when queued, plus phase credit P, 2S for shared copies and A for unconsumed acknowledgements. Phase credit <=17; S,A<=N, d<N. Hence potential <=23N+17 and documented at most 23N+18 useful service events including grant. Invalidation consumes net credit; phase or queue descent pays for new copies/obligations. Single-ack work bound is distinct from constant-tick bulk phase round bound. Prior local scheduler argument gives conservative 46N+41 round lengths for single-ack completion.
+
+**General heuristic:** construct a resource-production ledger and search for nonnegative weights that pay for creation and consumption. For event e with resource-count change delta_e, impose w dot delta_e <=0 for interference, <=-1 for useful descent, and account for queue/phase resets. Symbolic parameter-dependent deltas may require template families rather than a simple linear program. A candidate inferred at small N is not an all-N certificate; verify actual symbolic transitions.
+
+**Evidence boundary:** concrete variants and documented arithmetic; universal original-controller source correspondence, matching lower bound, shared physical network timing not proved. Related predictable-coherence research already derives worst-case bounds. A fair comparison must use the same contention model and time unit. Potential contribution: automatic synthesis of amortized potentials from guarded transition schemas and demonstration of bounds sharper than independent worst-case multiplication.
+
+## C04 — Service-opportunity stabilization
+
+**Origin:** November 5 weak-fair starvation witness 58dd612e9de5; November 6 RR repair 70875d4e5f4e; December 15 held-ack change 6909e4882ba6 (19:40:39). [LIVENESS_PROGRESS_ANALYSIS.md](LIVENESS_PROGRESS_ANALYSIS.md), [LOCAL_BOUNDED_ARBITRATION.md](LOCAL_BOUNDED_ARBITRATION.md).
+
+A fair grant does not imply command completion: a competing grant may revoke permission before the CPU uses it. Holding acknowledgement until completion stabilizes the opportunity, and a mandatory local tick consumes it. A premature-release mutant and two-line initialized concurrent-protection witness distinguish mechanism from global serialization.
+
+**Candidate transformation:** given a request and transient enabling resource, add a reservation owned by the request when the opportunity arises. Until matching completion/release, prohibit interfering revocation, preserve enabling conditions, and force service by the owner's next bounded tick. Prove authority safety, stable enabling, completion eligibility, bounded release and absence of cycles introduced by holding resources. It is unsound to simply reserve every resource: two requests can hold resources each needs to release the other. Strong fairness can be replaced only for the specific stabilized action with an appropriate weak/bounded actor assumption.
+
+**General applications:** lock handoff, credits, DMA and cache victim reservations. Reservation/handshake is an established architectural idea; a formally justified general transformation with deadlock side conditions is a possible contribution, not the invention of reservations. Compare against CHI and conventional protected/atomic transactions. Evaluate waiting, throughput cost and concurrent progress versus retry-based mechanisms.
+
+## C05 — Rank-transparent architectural preludes
+
+**Origin:** 283734e75eb6 (December 15 21:51:21), then bfc27c168f5f (21:59:03). [MINIISA_SPECULATION_EVICTION.md](MINIISA_SPECULATION_EVICTION.md), [ROB_SPECULATION_CAPACITY.md](ROB_SPECULATION_CAPACITY.md).
+
+Quiescent eviction may starve under continuous demand; service at the next idle transaction boundary. Writeback/invalidate before the original directory action in the same abstract tick. Let P(s,m) be the new prelude and T(m,s') the actual old action. Check invariant at m, unchanged progress projection pi(s)=pi(m), observation/frame constraints, and existence of a valid T successor for the chosen actor. Then P;T can reuse old abstract rank and Need without claiming that arbitrary inserted steps are free. If the prelude consumes separate physical cycles, bound that cost and revise time metric.
+
+**Risk:** a prelude that preserves rank can disable the next required action or interact with another prelude; it can also starve a different resource if priority is uncontrolled. Nested explicit requested eviction and automatic replacement, full planned issue successor, and representative variants are current audit targets, not newly found bugs. Existing local checks do not close the full outer temporal proof.
+
+**Candidate extension:** classify updates by projection support and guard effects, automatically infer legal insertion points and check compatibility of several preludes. Study eviction, prefetch cleanup and translation shootdown under same contract. Compare with standard stuttering/atomicity/refinement reasoning. The possible novelty is a practical progress-preserving extension generator with checked enabledness and cost, not the fact that unchanged rank stays unchanged.
+
+## C06 — Persistent identity, admission and bounded bypass
+
+**Origin:** December 15 weak-memory ce0a851c4a37, persistent instruction d7276e91b63c, later capacity e7da47abafd1. [HIERARCHY_WEAK_MEMORY.md](HIERARCHY_WEAK_MEMORY.md), [INSTRUCTION_STARVATION.md](INSTRUCTION_STARVATION.md).
+
+A command-completion theorem is not a guarantee that a presented command enters the controller. A persistent offer freezes operands and receives a fresh ticket; it cannot be overwritten or bypassed by younger offers when ready. Forced drain reduces buffer occupancy while waiting. Captured-offer bound A=(Q+1)(C0+2), C0=8N+13. Publication is separate from store retirement. For PSO track a store at position p with skip count s, rank (K+1)p+K-s: older removal reduces p enough to pay for skip reset, younger removal spends skip credit; nonpublication preserves rank. At most Q(K+1) publications including target. TSO specializes K=0. CAS response is not eventual lock success.
+
+**Potential generalization:** persistent identity through a chain of queues and resource transfers, with stage-specific finite interference budgets. For serial stages sum proven stage bounds; for repeated stages require finite episode count; for overlapping stages use dependency/cost analysis rather than blindly adding or multiplying. Per-stage progress must not rely circularly on another stage. General rank for bounded bypass is elementary and may be known; investigate a reusable end-to-end admission/response certificate generator.
+
+**Experiment:** finite TBE allocation with persistent offered demand, fair credit arbitration, speculation quota, and exact generation identity. Prove a bounded waiting property for credit capture itself, not just the command after credit. Mutant: free slots exist recurrently but target is never selected. This is open for current multi-TBE backend.
+
+## C07 — Bounded speculative interference and authoritative fallback
+
+**Origin:** mini-ISA 7f9f839b159d, ROB 7f99772c1a9d, real miss f0547fbe2203, empty-buffer restriction 52c44cdcd05b (December 15 21:48–22:00). [ROB_SPECULATION_CAPACITY.md](ROB_SPECULATION_CAPACITY.md).
+
+The architecture distinguishes actual backend occupancy from architectural busy. Private speculative result becomes visible only after authoritative validation; mismatch falls back instead of unbounded replay. One credit per architectural head and empty committed buffer prevent optional speculative misses from repeatedly consuming service before publication. Actual coherence busy remains in its progress invariant even when masked from architectural observation. No guarantee for wrong-path micro-ops; no timing noninterference or general cancellation.
+
+**Candidate general principle:** optional work should have a separately verified interference budget whose replenishment requires mandatory progress. If each optional episode lasts <=S and at most k such episodes can delay a persistent mandatory operation, the extra cost is <=kS, subject to resource release, no nested unbudgeted delay, and base-bound assumptions. A credit counter alone does not establish that S is finite. Authoritative fallback needs a guaranteed path that does not depend on the same speculative failure repeating.
+
+**Next experiment:** multi-MSHR demand escape resource, bounded cancellation cleanup and retirement validation that avoids full recomputation. Compare quotas versus reserved demand credits. Prove stable demand admission, exact late-response identities, and bounded architectural replay. The current conservative restrictions are not a general theorem for modern OoO execution.
+
+## C08 — Constructive data abstraction
+
+**Origin:** November 5 v1.5 six-step initialized SAT payload stall, November 6 mutable ghost map repair. [LIVENESS_PROGRESS_ANALYSIS.md](LIVENESS_PROGRESS_ANALYSIS.md), [FAIR_PROGRESS_V1_6.md](FAIR_PROGRESS_V1_6.md).
+
+An immutable symbolic version-to-value map plus a completion guard requiring a chosen new operand can make legal stores permanently impossible. Repair with mutable ghost map updated at publication; old version values remain stable. Separate freshness token equality from actual payload equality; CAS compares payload. General heuristic: for every concrete legal input and abstract state satisfying the intended invariant, construct an admissible successor; data abstraction should not impose accidental restrictions. Not a new ghost-state theory. A general diagnostic tool distinguishing abstraction-induced deadlocks from protocol deadlocks would be an open research direction. Compare initialized witnesses before and after repair, including repeated values and ABA.
+
+## C09 — Proof decomposition as a remedy for solver inconclusiveness
+
+**Origin:** December 16 06:11 UTC, 7c6e249d16ae. [CHI_TBE_EXTENSION.md](CHI_TBE_EXTENSION.md).
+
+This is the strongest observed workflow example so far. Original direct multi-TBE induction: 180/184 expected; UNKNOWN on start_rqR, bulk_ack, accept_wb_E, accept_wb_O. Two failed CI runs 49665364215 and 49665539177. New proof: recheck original line lemma in original vocabulary; fresh raw-guard and exact same-line projection gates; off-line frame gate. At arbitrary observed ell, substitute local theorem if ell=x, frame otherwise. The 27 global conclusions are separately recorded with explicit dependency IDs, not counted as solver UNSAT. New backend passed 207 checks and 27 derived conclusions; clock syntax fixed separately; final combined CI 49732754370 passed.
+
+**General workflow:** derive a narrow interface lemma L in minimal vocabulary, prove actual extended transition supplies L's assumptions, then apply L to projected state. Avoid injecting unrelated quantified arrays, even if logically redundant. A sound automated tool must ensure free-variable substitution, complete frames, correct quantifier domains and exact theorem/query identity. A cache hit of an identical query is different from a derived result. Use the actual transition, not a hand-built approximation missing variants.
+
+**Research opportunity:** dependency-directed decomposition/lemma instantiation that can recover from UNKNOWN. Compare monolithic verification, local slicing, incremental contexts, exact caching, and logical reuse. Replay the four original scripts and the full revised set on identical solver settings with repeated timings and check counts; log solver reasons. The existing observation is a successful rescue, not a controlled speedup benchmark. Prior work on modular verification and SMT slicing is extensive; novelty must be an algorithm or demonstrated advantage beyond standard case splitting.
+
+## C10 — Three-ledger architecture reasoning
+
+**Origin:** retrospective extraction December 15 22:19, dbbd0853b18e. [ARCHITECTURE_PROOF_NOTEBOOK.md](ARCHITECTURE_PROOF_NOTEBOOK.md).
+
+Safety ledger: permission/authority and outstanding messages; progress ledger: persistent target, obligations, resource credits; observation ledger: architecture-visible events and identities. Their projections have different information requirements. A ghost identity may be dispensable for coherence safety but indispensable for response correctness. Data may be erased from control proof but not actual CAS comparison. This is a design heuristic, not yet a formal decomposition theorem. Candidate experiment: annotate state variables and actions by ledger, infer dependencies, and compare proof slicing coverage/cost. Never assume independence merely from category labels; actual transitions may couple all three.
+
+## C11 — Credit-reserved multi-TBE resource refinement
+
+**Origin:** December 15 22:38, 081f25a7eb07, final verified December 16 06:13. [CHI_TBE_EXTENSION.md](CHI_TBE_EXTENSION.md).
+
+Finite slot states free/reserved/active; inverse address-to-slot and slot-to-address mapping; epoch tracks identity across reuse. Accepted credit binds real storage. Snoop actors need no demand slot. Existing line controller is preserved under exact projections. 207 TBE checks, 63 clock checks and 27 derived conclusions; initialized two-outstanding witness. Generation is a ghost, not actual transmitted response tag. Independent target only, no frontend/ordering/capacity integration or fair pre-credit guarantee.
+
+Known CHI ideas are inspiration, not claimed inventions. Potential research: a compositional resource contract for progress when request, snoop, response and writeback resources have finite capacity. Need dependency ordering or escape resource theorem, full actor/port scheduling and actual tagged late replies. Prove that a full demand pool cannot block required response or snoop service through another shared buffer. The current dedicated lanes do not establish that stronger property. Compare to gem5 CHI transaction storage and credit/retry, and prior protocol synthesis frameworks.
+
+## C12 — Joint synthesis of architecture policies and proof certificates
+
+**Origin:** prospective direction recorded in December 15 research roadmap; not implemented. [RESEARCH_EXTENSION_ROADMAP.md](RESEARCH_EXTENSION_ROADMAP.md).
+
+Inputs: topology, observability, finite resources, operations, policy grammar and safety/response goals. Unknown choices: arbitration, grant protection, credits, ack budget, bypass, escape resources and eviction. Search a finite grammar plus ranking templates; use counterexamples to refine, accept only after symbolic proof. Objective can minimize a certified bound subject to resource budgets, but optimizing a loose bound does not guarantee improved physical latency. Need separation between synthesis of unknown behavior and generation from designer-supplied stable protocol. Candidate research program combining C01–C11; no general decision procedure or synthesis success claimed.
+
+## Initial literature anchors and novelty tests
+
+A targeted literature check on 2026-12-16 establishes **overlap**, not a comprehensive novelty search. Do not claim first parameterized coherence proof, first liveness proof for hardware, first worst-case latency analysis, or first compositional verification. Start with:
+- Choi, Chlipala and Vijayaraghavan, [Hemiola, CAV 2022](https://adam.chlipala.net/papers/HemiolaCAV22/): Coq DSL and serializability-based hierarchical coherence proof. Compare our progress-aware reuse, not generic hierarchy verification.
+- McMillan, [Toward Liveness Proofs at Scale, CAV 2024](https://link.springer.com/chapter/10.1007/978-3-031-65627-9_13): relational rankings, stable schedulers and industrial CPU memory-subsystem case study. Especially relevant to C01/C02. Compare exact local proof premises, expressiveness, bounds and automation before asserting distinction.
+- Lotan and Shoham, [Implicit Rankings for Verifying Liveness Properties in First-Order Logic, TACAS 2025](https://link.springer.com/chapter/10.1007/978-3-031-90643-5_20): first-order ranking reductions; compare automatic certificate generation and parameterized liveness.
+- [Predictable Cache Coherence project, University of Waterloo](https://caesr.uwaterloo.ca/projects/predictable-cache-coherence/): SYNTHIA and Ditty, predictable synthesis and directory worst-case latency. Compare actual resource and arbitration assumptions, not coefficients across different time units.
+- [gem5 Ruby CHI](https://www.gem5.org/documentation/general_docs/ruby/CHI/): transaction buffers, resource reservation and snoop handling; design reference for C11, not evidence of our novelty.
+
+Next literature task: build a claim-by-claim matrix with precise theorem statements, assumptions, supported architectures, automation and evaluation; record any work that subsumes a candidate. Also examine bounded response, distributed termination/round complexity, amortized resource analysis, assume-guarantee progress, refinement under stutter, and proof-impact analysis outside hardware. Search dates and publication dates separately. Update this section when literature changes the claim.
+
+## Working priority and publication gates
+
+Prioritize C01+C02+C09 as a combined **quantitative proof reuse** investigation, supported by C03/C05/C06 as demanding instances. C11 is an important resource stress test, not a standalone novelty claim. C04/C07 may become general architectural transformations if their side conditions and costs are proved. C12 is longer-term. This ranking is retrospective and revisable, not a venue acceptance prediction.
+
+Before calling a candidate a research contribution, require (1) exact formal problem and assumptions, (2) checked theorem or clearly scoped experiment, (3) independent comparison with relevant prior work, (4) meaningful baseline and negative controls, (5) reproducible code and evidence, and (6) explicit limitations. Prefer a narrow defensible result to a list of features.
+
+## Append/update protocol
+
+Use permanent ID, date UTC, source commit and notebook phase. Record the original observation, precise theorem/algorithm/heuristic, why old approach failed, proof sketch, hypotheses, checked vs derived evidence, known overlaps and unresolved novelty, counterexamples/negative controls, generalizations, and next discriminating experiment. If an idea is refuted or found in prior work, append that result; do not delete the record. Link related catalog strategy IDs for actual implementation. The chronological record should link any substantive new or changed candidate, and the ledger should link back to the dated episode.
