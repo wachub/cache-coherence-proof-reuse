@@ -1,0 +1,54 @@
+name: Kernel-checked quantitative proof foundations
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - 'proofs/*.lean'
+      - '.github/workflows/quantitative-lean.yml'
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.19.0
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o /tmp/lean.tar.zst
+          tar --zstd -xf /tmp/lean.tar.zst -C /tmp
+          echo "/tmp/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Kernel check and audit theorem dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p proof-output/lean
+          lean --version | tee proof-output/lean/version.txt
+          sha256sum proofs/*.lean > proof-output/lean/source-sha256.txt
+          cd proofs
+          export LEAN_PATH=.
+          lean -o Starvation.olean Starvation.lean 2>&1 | tee ../proof-output/lean/starvation.txt
+          lean StarvationState.lean 2>&1 | tee ../proof-output/lean/starvation-state.txt
+          lean StarvationCounterexamples.lean 2>&1 | tee ../proof-output/lean/starvation-counterexamples.txt
+          lean -o QuantitativeProgress.olean QuantitativeProgress.lean 2>&1 | tee ../proof-output/lean/quantitative.txt
+          if grep -E 'sorryAx|declaration uses .sorry.' ../proof-output/lean/*.txt; then exit 1; fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for path in Path('../proof-output/lean').glob('*.txt'):
+              for line in path.read_text().splitlines():
+                  if 'depends on axioms:' in line:
+                      names = re.findall(r'\[(.*?)\]', line)
+                      if not names:
+                          raise SystemExit('Cannot parse axiom output: '+line)
+                      allowed = {'propext','Classical.choice','Quot.sound'}
+                      unexpected = set(x.strip() for x in names[0].split(',') if x.strip())-allowed
+                      if unexpected:
+                          raise SystemExit(f'Unexpected axioms: {unexpected}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-kernel-evidence
+          path: proof-output/lean/
