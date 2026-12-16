@@ -73,7 +73,7 @@ def queries():
     # Check the closed-form recurrence for arbitrary positive parameters.
     d=decl(["T","H","A","k","j","m","delta","b","prev","older"])
     dom=And("(>= T 1)","(>= H 1)","(>= A 1)","(> k T)",
-            eq(j,"(div (- k 1) T)"),eq(m,"(div (- k 2) T)"),
+            eq("j","(div (- k 1) T)"),eq("m","(div (- k 2) T)"),
             eq("delta",ite("(> H (* (- T 1) A))","(- H (* (- T 1) A))",0)),
             eq("b","(+ H (* k A) (* j delta))"),
             eq("prev","(+ H (* (- k 1) A) (* m delta))"),
