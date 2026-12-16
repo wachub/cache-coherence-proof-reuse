@@ -84,6 +84,23 @@ def actor(n): return 0 if n in M.DIR+['dir_idle'] else 1 if n in M.NET+['net_idl
 def transition(): return O(*(rule(n) for n in NAMES))
 def declarations():
     return '\n'.join([f'(declare-const {k} Int)' for k in ('N','L','T','u','c','s','j','x','ell','newop')]+['(declare-const moesi Bool)']+[f'(declare-const {f(k,n)} {v})' for k,v in F.items() for n in (False,True)])
+def local_induction_goals():
+    """Recheck the exact single-line theorem in its original vocabulary.
+
+    The actual_line_projection and off_line_frame gates in goals() supply
+    the substitution and frame premises. Do not mix pool quantifiers into
+    these lemmas. The line rule guard is the original, weaker guard.
+    """
+    out={}
+    for n in NAMES:
+        if n in M.RULES:
+            guard,patch=M.RULES[n]
+        else:
+            guard,patch='true',{}
+        step=A(guard,*(eq(k+'_n',patch.get(k,k)) for k in B.F))
+        out[n]=(A('(>= N 1)',valid('u'),B.invariant(),step,neg(B.nxt(B.invariant()))),'unsat')
+    return out
+
 def goals():
     p=pre()
     ctx=A(p,pool_inv(),pool_inv('c'),at(B.invariant(),'x'),at(B.invariant(),'ell'))
@@ -118,8 +135,12 @@ def goals():
         out[n+'/constructive_successor']=(A(p,guard,neg(successor(n))),'unsat')
         if actor(n)==1:
             out[n+'/snoop_independent_of_request_pool']=(A(p,guard,neg(A(*(eq(k+'_n',k) for k in PF))),rule(n)),'unsat')
-        # Old line induction is applicable at x; independently recheck.
-        out[n+'/line_induction']=(A(c,neg(at(B.invariant(),'ell',True))),'unsat')
+        # Full line induction is derived from three separately checked
+        # premises: local_induction/n, actual_line_projection, off_line_frame.
+        # Check explicitly that priority-augmented guards imply the raw
+        # local guard used in the single-line theorem.
+        if n in M.RULES:
+            out[n+'/raw_guard_bridge']=(A(p,t,neg(at(M.RULES[n][0],'x'))),'unsat')
     # Coverage for a line/core CPU tick: a credit must be issued, a
     # managed operation must run, otherwise a legal idle exists.
     gs=[B.repl(parts(n)[0],{'s':rev('x'),'newop':tb('op',rev('x'))}) for n in M.MANAGED+['issue','cpu_idle']]
@@ -144,6 +165,7 @@ def trace_goal():
 def run(output,timeout):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     checks={k:(declarations(),g,e) for k,(g,e) in goals().items()}
+    checks.update({'local_induction/'+n:(B.declarations(),g,e) for n,(g,e) in local_induction_goals().items()})
     d,g=trace_goal();checks['reachable_two_outstanding']=(declarations()+'\n'+d,g,'sat')
     results=[]
     for name,(decl,goal,expected) in checks.items():
@@ -152,8 +174,14 @@ def run(output,timeout):
         status,version=z3_eval(script);path.with_suffix('.stdout').write_text(status+'\n')
         results.append(dict(name=name,status=status,expected=expected,passed=status==expected,sha256=hashlib.sha256(script.encode()).hexdigest()))
         if status!=expected: print('FAILED',name,status,expected,flush=True)
-    report=dict(passed=all(r['passed'] for r in results),checks=results,solver=version,scope='Multiple version-token backend transactions, finite TBE credits, no integrated ISA/order claim')
-    (output/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=report['passed'],checks=len(results),solver=version)),flush=True)
+    statuses={r['name']:r['passed'] for r in results}
+    derived=[]
+    for n in NAMES:
+        dependencies=['local_induction/'+n,n+'/actual_line_projection',n+'/off_line_frame']
+        if n in M.RULES: dependencies.append(n+'/raw_guard_bridge')
+        derived.append(dict(name=n+'/line_induction',method='pointwise projection, substitute local theorem at x; frame at ell != x',dependencies=dependencies,passed=all(statuses.get(k,False) for k in dependencies)))
+    report=dict(passed=all(r['passed'] for r in results) and all(r['passed'] for r in derived),checks=results,derived=derived,solver=version,scope='Multiple version-token backend transactions, finite TBE credits, no integrated ISA/order claim')
+    (output/'summary.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(dict(passed=report['passed'],checks=len(results),derived=len(derived),solver=version)),flush=True)
     return report
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output-dir',required=True);p.add_argument('--timeout-ms',type=int,default=10000);args=p.parse_args()
