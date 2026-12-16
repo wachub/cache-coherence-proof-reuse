@@ -1,6 +1,14 @@
 # Mathematical rigour — kernel-checked quantitative proof contracts
 
-## Evidence (2026-12-16 UTC)
+## Current direction: SAT/SMT first (2026-12-16 UTC)
+
+The user explicitly selected SAT/SMT as the primary verification methodology. Keep Lean as supplementary reusable mathematical background; do not prioritize migration or SMT-to-Lean translation unless a demonstrated fundamental bottleneck warrants it. A difficult quantified query is not by itself such a bottleneck: first try sound decomposition, sharper invariants, constructive witnesses and exact projections.
+
+**Concrete improvement:** the capacity verifier had checked the first mini-ISA variant of each ordinary physical rule, even though the transition relation includes all variants. Commit f215dd98285c8be745981bbd88cecf61745aeb35 defines one shared normal_cases() catalogue and checks every variant for capacity induction, retained-plan induction and victim stability, with other applicable checks. Its summary records per-variant coverage. The first regression (49744133156) stopped earlier on UNKNOWN for a positive local eviction witness. Commit 5a16fb80b3786b70a97459b852c2c3fa91f0106e fixes the pre-state arrays to a concrete two-core queued write/shared-copy example; it retains the original local invariant and actual eviction relation and all symbolic universal checks. This is a local feasibility witness, not initialized reachability.
+
+[Successful SMT regression 49744316493](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49744316493): Z3 4.13.3.0, tested 5a16fb80b3786b70a97459b852c2c3fa91f0106e, 346 capacity checks over all 77 normal variants (previously 175 checks), 3,202 total expected SMT answers, 27 separately derived TBE conclusions. No protocol transition semantics or Lean proofs changed. This closes the representative-variant gap for these three capacity properties, not the broader integrated refinement, totality or temporal-proof gap. The next priorities are actual successor/coverage checks and independent SMT reference refinement, not new proof-assistant development.
+
+## Evidence for the supplementary Lean theorems (2026-12-16 UTC)
 
 The new proof development is [proofs/QuantitativeProgress.lean](../proofs/QuantitativeProgress.lean). Lean 4.19.0 (compiler commit 6caaee842e94) checked it and the existing Starvation, StarvationState and StarvationCounterexamples modules in [CI run 49742324585](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49742324585), job 153233681453, tested repository commit `84b4d3ddadcf109af8235ea78fc114717e969cde`, new proof source blob `a1c3ab6b39668f81fd008e0e7825cb60d0800854`. All four modules passed. [Kernel output, source SHA-256 hashes and version artifact 16973116875](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49742324585/artifacts/16973116875).
 
