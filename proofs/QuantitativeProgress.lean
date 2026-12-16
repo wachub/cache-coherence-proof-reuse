@@ -1,0 +1,177 @@
+import Lean
+
+/- Quantitative progress on arbitrary infinite traces.
+   No protocol-specific axiom. Coverage, rank descent and response identity
+   are explicit hypotheses. Bounds count transitions, not physical cycles. -/
+namespace CacheRigour
+
+def ResponseWithin (response : Nat → Prop) (start budget : Nat) : Prop :=
+  ∃ k, k < budget ∧ response (start + k)
+
+-- Preservation of an arbitrary predicate across an interval.
+theorem interval_preserved (P : Nat → Prop) (lo hi : Nat)
+    (hle : lo ≤ hi) (first : P lo)
+    (step : ∀ i, lo ≤ i → i < hi → P i → P (i+1)) : P hi := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hle
+  have run : ∀ j, j ≤ d → P (lo+j) := by
+    intro j
+    induction j with
+    | zero => intro _; simpa using first
+    | succ j ih =>
+      intro hj
+      have h := step (lo+j) (by omega) (by omega) (ih (by omega))
+      simpa [Nat.add_assoc] using h
+  exact run d (by omega)
+
+theorem rank_nonincrease_interval (rank : Nat → Nat) (lo hi : Nat)
+    (hle : lo ≤ hi)
+    (step : ∀ i, lo ≤ i → i < hi → rank (i+1) ≤ rank i) :
+    rank hi ≤ rank lo := by
+  exact interval_preserved (fun i => rank i ≤ rank lo) lo hi hle
+    (Nat.le_refl _) (fun i h1 h2 h => Nat.le_trans (step i h1 h2) h)
+
+-- A complete coverage window cannot preserve rank if a request persists.
+-- Does not require finite Actor as a type: finite coverage is an explicit
+-- premise, which is impossible for infinitely many distinct required actors.
+theorem window_strict_descent {Actor : Type}
+    (rank : Nat → Nat) (need : Nat → Actor → Prop) (chosen : Nat → Actor)
+    (lo hi : Nat) (hle : lo ≤ hi)
+    (nonincrease : ∀ i, lo ≤ i → i < hi → rank (i+1) ≤ rank i)
+    (noNew : ∀ i a, lo ≤ i → i < hi → rank (i+1) = rank i →
+      need (i+1) a → need i a)
+    (discharge : ∀ i, lo ≤ i → i < hi → rank (i+1) = rank i →
+      ¬ need (i+1) (chosen i))
+    (coverage : ∀ a, ∃ i, lo ≤ i ∧ i < hi ∧ chosen i = a)
+    (nonempty : ∃ a, need hi a) : rank hi < rank lo := by
+  have le := rank_nonincrease_interval rank lo hi hle nonincrease
+  by_contra hn
+  have equal : rank hi = rank lo := by omega
+  have flat : ∀ i, lo ≤ i → i ≤ hi → rank i = rank lo := by
+    intro i h1 h2
+    have a := rank_nonincrease_interval rank lo i h1
+      (fun j hj1 hj2 => nonincrease j hj1 (by omega))
+    have b := rank_nonincrease_interval rank i hi h2
+      (fun j hj1 hj2 => nonincrease j (by omega) hj2)
+    omega
+  obtain ⟨a, ha⟩ := nonempty
+  obtain ⟨i, h1, h2, hchoose⟩ := coverage a
+  have eqstep : rank (i+1) = rank i := by
+    rw [flat (i+1) (by omega) (by omega), flat i h1 (by omega)]
+  have gone : ¬ need (i+1) a := by
+    rw [← hchoose]
+    exact discharge i h1 h2 eqstep
+  have absent := interval_preserved (fun j => ¬ need j a) (i+1) hi
+    (by omega) gone (by
+      intro j hj hj' hnot hneed
+      have heq : rank (j+1) = rank j := by
+        rw [flat (j+1) (by omega) (by omega), flat j (by omega) (by omega)]
+      exact hnot (noNew j a (by omega) hj' heq hneed))
+  exact absent ha
+
+-- Explicit response persistence prevents "proof by dropping a request".
+-- Windows are aligned at t + j*w, and require coverage only while no
+-- response occurs. A response is a transition event at index t+k.
+theorem bounded_response {Actor : Type}
+    (pending response : Nat → Prop) (rank : Nat → Nat)
+    (need : Nat → Actor → Prop) (chosen : Nat → Actor)
+    (t w B : Nat) (positive : 0 < w)
+    (start : pending t) (ceiling : rank t ≤ B)
+    (persists : ∀ i, pending i → ¬ response i → pending (i+1))
+    (nonincrease : ∀ i, pending i → pending (i+1) → rank (i+1) ≤ rank i)
+    (noNew : ∀ i a, pending i → pending (i+1) → rank (i+1) = rank i →
+      need (i+1) a → need i a)
+    (discharge : ∀ i, pending i → pending (i+1) → rank (i+1) = rank i →
+      ¬ need (i+1) (chosen i))
+    (nonempty : ∀ i, pending i → ∃ a, need i a)
+    (coverage : ∀ j a, ∃ i, t+j*w ≤ i ∧ i < t+(j+1)*w ∧ chosen i = a) :
+    ResponseWithin response t ((B+1)*w) := by
+  classical
+  by_contra never
+  have noEvent : ∀ i, t ≤ i → i < t+(B+1)*w → ¬ response i := by
+    intro i h1 h2 hresp
+    apply never
+    refine ⟨i-t, by omega, ?_⟩
+    have e : t+(i-t) = i := by omega
+    rw [e]
+    exact hresp
+  have active : ∀ i, t ≤ i → i ≤ t+(B+1)*w → pending i := by
+    intro i h1 h2
+    exact interval_preserved pending t i h1 start
+      (fun j hj hj' hp => persists j hp (noEvent j hj (by omega)))
+  have budget : ∀ j, j ≤ B+1 → rank (t+j*w)+j ≤ B := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      simpa using ceiling
+    | succ j ih =>
+      intro hj
+      have hmul : (j+1)*w ≤ (B+1)*w := Nat.mul_le_mul_right w hj
+      have advance : (j+1)*w = j*w+w := by rw [Nat.add_mul, Nat.one_mul]
+      have order : t+j*w ≤ t+(j+1)*w := by omega
+      have endPending := active (t+(j+1)*w) (by omega) (by omega)
+      have dec := window_strict_descent rank need chosen (t+j*w) (t+(j+1)*w) order
+        (fun i h1 h2 => nonincrease i (active i (by omega) (by omega))
+          (active (i+1) (by omega) (by omega)))
+        (fun i a h1 h2 heq => noNew i a (active i (by omega) (by omega))
+          (active (i+1) (by omega) (by omega)) heq)
+        (fun i h1 h2 heq => discharge i (active i (by omega) (by omega))
+          (active (i+1) (by omega) (by omega)) heq)
+        (coverage j) (nonempty _ endPending)
+      have prev := ih (by omega)
+      omega
+  have impossible := budget (B+1) (by omega)
+  omega
+
+-- Sequential response contracts compose with precisely defined endpoints.
+-- If handoff is an event on tick k, the second stage begins at k+1.
+theorem compose_response (handoff done : Nat → Prop) (t A B : Nat)
+    (first : ResponseWithin handoff t A)
+    (second : ∀ i, t ≤ i → handoff i → ResponseWithin done (i+1) B) :
+    ResponseWithin done t (A+B) := by
+  obtain ⟨k, hk, event⟩ := first
+  obtain ⟨j, hj, finish⟩ := second (t+k) (by omega) event
+  refine ⟨k+1+j, by omega, ?_⟩
+  simpa [Nat.add_assoc] using finish
+
+-- Pointwise induction: an actual update projects to a legal local step
+-- at its selected index, and all other local projections are framed.
+theorem indexed_invariant {Global Local Index : Type}
+    (inv : Local → Prop) (project : Global → Index → Local)
+    (localStep : Local → Local → Prop)
+    (preserved : ∀ s s', inv s → localStep s s' → inv s')
+    (before after : Global) (selected : Index)
+    (old : ∀ i, inv (project before i))
+    (same : localStep (project before selected) (project after selected))
+    (frame : ∀ i, i ≠ selected → project after i = project before i) :
+    ∀ i, inv (project after i) := by
+  classical
+  intro i
+  by_cases h : i = selected
+  · subst i
+    exact preserved _ _ (old selected) same
+  · rw [frame i h]
+    exact old i
+
+-- Forward simulation on the entire infinite trace, including actor
+-- identity. Stuttering must be an explicitly permitted abstract step.
+theorem projected_trace {Concrete Abstract Actor : Type}
+    (trace : Nat → Concrete) (actor : Nat → Actor)
+    (ci : Concrete → Prop) (ai : Abstract → Prop)
+    (cs : Actor → Concrete → Concrete → Prop)
+    (as : Actor → Abstract → Abstract → Prop)
+    (pi : Concrete → Abstract)
+    (initial : ci (trace 0))
+    (bridgeInit : ∀ s, ci s → ai (pi s))
+    (moves : ∀ t, cs (actor t) (trace t) (trace (t+1)))
+    (bridgeStep : ∀ a s s', cs a s s' → as a (pi s) (pi s')) :
+    ai (pi (trace 0)) ∧
+      ∀ t, as (actor t) (pi (trace t)) (pi (trace (t+1))) := by
+  exact ⟨bridgeInit _ initial, fun t => bridgeStep _ _ _ (moves t)⟩
+
+#print axioms window_strict_descent
+#print axioms bounded_response
+#print axioms compose_response
+#print axioms indexed_invariant
+#print axioms projected_trace
+end CacheRigour
