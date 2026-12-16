@@ -4,6 +4,8 @@ Start here for new architecture features. This is a navigation and reuse guide, 
 
 For potential original contributions and the distinction between established methods and new conjectures, consult [RESEARCH_CONTRIBUTIONS.md](RESEARCH_CONTRIBUTIONS.md). It tracks candidate IDs and evidence, not a certification of novelty.
 
+The [kernel-checked mathematical foundation](MATHEMATICAL_RIGOUR.md) now provides explicit Lean theorems for rank/Need, state contracts, matching-event projection, sequential response budgets and partial-round accounting. Prefer these to new handwritten lifting arguments; concrete applicability must still be established.
+
 ## Deeper research notes (December 2026)
 
 - [Architecture and proof notebook](ARCHITECTURE_PROOF_NOTEBOOK.md): complete layer map, failed approaches, rank derivations, architectural intuitions and transferable patterns.
