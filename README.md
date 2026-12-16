@@ -1,3 +1,5 @@
+> **Verification policy: SAT/SMT first.** The primary method is symbolic transition-system verification, explicit counterexamples, induction and compositional proof obligations. Lean remains an optional supplement for established mathematical lemmas. See [current proof status](docs/MATHEMATICAL_RIGOUR.md) and [AGENTS.md](AGENTS.md).
+
 > **Mathematical proof foundation:** [Kernel-checked quantitative progress and refinement contracts](docs/MATHEMATICAL_RIGOUR.md). Lean 4.19 verifies general trace, rank/obligation, projection, coverage and bounded-response theorems independently of the concrete SMT checks.
 
 > **Virtual memory extension:** [Two-level MMU, finite TLB and user/supervisor protection](docs/VIRTUAL_MEMORY_MMU.md) — separate virtual-request frontend over the physical memory-ordering backend. See the document for verification evidence and integration limitations.
