@@ -45,7 +45,7 @@ jobs:
           python3 tools/parameterized_rob.py --output-dir proof-output/rob --timeout-ms 10000
           python3 tools/parameterized_speculative_backend.py --output-dir proof-output/speculative-backend --timeout-ms 10000
           python3 tools/parameterized_capacity.py --output-dir proof-output/capacity --timeout-ms 10000
-      - name: Verify CHI-inspired multi-transaction backend (separate target)
+      - name: Verify CHI-inspired backend (isolated line induction and projection gates)
         run: |
           set -e
           python3 tools/parameterized_tbe.py --output-dir proof-output/tbe --timeout-ms 30000
