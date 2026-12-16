@@ -6,6 +6,7 @@
 
 **Read [docs/VERIFICATION_TECHNIQUES.md](docs/VERIFICATION_TECHNIQUES.md) first.** It routes tasks to the relevant proof pattern, source and evidence. Do not scan the historical experiments or load the full repository into context by default.
 
+- Kernel-checked quantitative progress foundation: `proofs/QuantitativeProgress.lean`, [docs/MATHEMATICAL_RIGOUR.md](docs/MATHEMATICAL_RIGOUR.md), [Lean CI 49742324585](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49742324585). Use the explicit BoundedContract, actor projection, response-event soundness and partial-window theorem before extending bounds. SMT-to-Lean concrete instantiation remains open; do not treat the abstract theorem as a complete processor proof.
 - For deeper design reasoning or nontrivial extensions, read the relevant sections of `docs/ARCHITECTURE_PROOF_NOTEBOOK.md`, `docs/VERIFICATION_ENGINEERING.md`, and `docs/RESEARCH_EXTENSION_ROADMAP.md`. Use the engineering guide's integrated-audit checklist before extending progress claims. Do not ingest all files by default.
 - Virtual-memory extension target: `tools/parameterized_virtual_memory.py` (virtual request frontend over `parameterized_weak_memory.py`); see `docs/VIRTUAL_MEMORY_MMU.md`. Distinct from the integrated mini-ISA and multi-TBE targets; do not assume their proofs compose automatically.
 - Active integrated symbolic model: `tools/parameterized_capacity.py` (`transition()`, `full_initial()`); follow its imported layers only as needed.
