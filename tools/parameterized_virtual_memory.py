@@ -196,11 +196,75 @@ def goals():
     out['hierarchy/core_frame']=(A(ctx,hierarchy(),neg(core_inv('c',True))),'unsat')
     out['hierarchy/tlb_frame']=(A(ctx,hierarchy(),neg(tlb_inv('c',True))),'unsat')
     out['hierarchy/table_frame']=(A(ctx,hierarchy(),neg(table_inv('ell',True))),'unsat')
+    # Request identity stays fixed from capture until response ack.
+    for n in CASES:
+        if n not in ('capture','switch','return'):
+            out[n+'/request_identity']=(A(ctx,rule(n),neg(stage(0)),neg(A(*(eq(v(k),v(k,n=True)) for k in ('ticket','asid','va','op','data','expected'))))),'unsat')
     return out
+
+def trace_goal(user_allowed=True):
+    # Initialized one-core path using actual coherence transactions.
+    # The leaf PTE grants user read but not write, or supervisor read only.
+    F={**M.F,'hv':H.HT,**W.WF,**VF}
+    steps=[]
+    def add(n,x,**args): steps.append((n,x,args))
+    def read_path(label,addr):
+        add(label+'_issue',addr,newop=1,input_addr=addr)
+        add('backend_ask_rqR',addr)
+        add('remote_backend_start_rqR',addr)
+        add('remote_backend_grant_E',addr)
+        add('remote_backend_deliver_grS',addr)
+        add(label+'_complete' if label!='data' else 'data_load_complete',addr)
+        add('remote_backend_accept_gack',addr)
+    add('switch',0,vm_switch=True,switch_priv=0,switch_asid=0)
+    add('capture',0,vm_request=True,request_op=1,request_va=1)
+    add('lookup_miss',0)
+    read_path('root',0)
+    add('leaf_issue',4,newop=1,input_addr=4)
+    add('backend_ask_rqR',4)
+    add('remote_backend_start_rqR',4)
+    add('remote_backend_grant_E',4)
+    add('remote_backend_deliver_grS',4)
+    add('leaf_complete' if user_allowed else 'leaf_denied',4)
+    add('remote_backend_accept_gack',4)
+    if user_allowed:
+        read_path('data',9)
+        add('ack',9,vm_ack=True)
+        add('capture',9,vm_request=True,request_op=2,request_va=1)
+        add('lookup_denied',9)
+    ds=[];terms=[]
+    for i in range(len(steps)+1):
+        ds.extend(f'(declare-const {k}_{i} {t})' for k,t in F.items())
+    terms.append(B.repl(initial(),{k:k+'_0' for k in F}))
+    for i,(n,x,args) in enumerate(steps):
+        ds.append(f'(declare-const g_mem_raw_{i} (Array Int Int))')
+        m={**{k:f'{k}_{i}' for k in F},**{k+'_n':f'{k}_{i+1}' for k in F},
+            'g_mem_raw':f'g_mem_raw_{i}','u':'0','x':str(x)}
+        defaults={'newop':1,'input_addr':0,'input_data':0,'input_expected':0,'idx':0,
+            'vm_request':False,'vm_switch':False,'vm_return':False,'vm_ack':False,
+            'request_op':1,'request_va':0,'request_data':0,'request_expected':0,'switch_asid':0,'switch_priv':0}
+        defaults.update(args)
+        m.update({k:str(v).lower() for k,v in defaults.items()})
+        terms.append(B.repl(rule(n),m))
+    last=len(steps)
+    terms.extend([eq(sel(f'vm_stage_{last}','0'),'8'),eq(sel(f'vm_code_{last}','0'),'2'),
+                  eq(sel(f'vm_priv_{last}','0'),'1'),sel(f'vm_trap_{last}','0')])
+    # No page-table or data publication along either read/fault trace.
+    terms.append(eq(f'w_ref_{last}','w_ref_0'))
+    if user_allowed:
+        terms.append(sel(sel(f'vm_tv_{last}','0'),'0'))
+    return '\n'.join(ds),A('(= N 1)','(= L 16)','(= D 1)','(= Q 1)','(= K 0)',
+        '(= AS 1)','(= VP 4)','(= TL 2)','(= PT 8)',neg('pso'),neg('moesi'),neg('l1_wt'),
+        eq('vm_root',M.const(W.AI,'0')),
+        eq('vm_image',store(store(M.const(W.AI,'(- 1)'),'0','4'),'4','9' if user_allowed else '1')),
+        cfg(),*terms)
 def run(output,timeout):
     output=Path(output);output.mkdir(parents=True,exist_ok=True);results=[]
-    for name,(goal,expected) in goals().items():
-        script=f'(set-option :timeout {timeout})\n'+declarations()+f'\n(assert {goal})\n(check-sat)\n'
+    checks={n:(declarations(),g,e) for n,(g,e) in goals().items()}
+    for allowed,name in ((True,'trace/coherent_walk_tlb_hit_write_denial'),(False,'trace/user_denied_supervisor_page')):
+        d,g=trace_goal(allowed);checks[name]=(declarations()+'\n'+d,g,'sat')
+    for name,(decl,goal,expected) in checks.items():
+        script=f'(set-option :timeout {timeout})\n'+decl+f'\n(assert {goal})\n(check-sat)\n'
         path=output/(name+'.smt2');path.parent.mkdir(parents=True,exist_ok=True);path.write_text(script)
         status,version=z3_eval(script);path.with_suffix('.stdout').write_text(status+'\n')
         results.append(dict(name=name,status=status,expected=expected,passed=status==expected,sha256=hashlib.sha256(script.encode()).hexdigest()))
