@@ -15,6 +15,7 @@ on:
       - 'tools/parameterized_capacity.py'
       - 'tools/parameterized_tbe.py'
       - 'tools/parameterized_tbe_clock.py'
+      - 'tools/parameterized_virtual_memory.py'
       - '.github/workflows/hierarchy-weak-memory.yml'
 permissions:
   contents: read
@@ -50,6 +51,8 @@ jobs:
           set -e
           python3 tools/parameterized_tbe.py --output-dir proof-output/tbe --timeout-ms 30000
           python3 tools/parameterized_tbe_clock.py --output-dir proof-output/tbe-clock --timeout-ms 30000
+      - name: Verify virtual memory, TLB and protection (separate physical frontend)
+        run: python3 tools/parameterized_virtual_memory.py --output-dir proof-output/virtual-memory --timeout-ms 10000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
