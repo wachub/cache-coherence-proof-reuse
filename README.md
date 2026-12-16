@@ -1,3 +1,5 @@
+> **Potential research contributions:** [Idea-level research ledger](docs/RESEARCH_CONTRIBUTIONS.md) tracks candidate theories, algorithms, heuristics, evidence, related work and experiments needed to establish novelty. It complements the chronological record and practical technique library.
+
 > **Research record (start here for the intellectual history):** [Chronological research notebook](docs/RESEARCH_RECORD.md) and [dated commit ledger](docs/RESEARCH_COMMIT_LEDGER_2026-12-16.md). This preserves failures, mathematical insights, corrections and evidence rather than presenting the development as a polished final result. The topical guides below remain useful for implementation.
 
 > **CHI-inspired extension track:** [Multi-transaction backend and resource-credit design](docs/CHI_TBE_EXTENSION.md) introduces a separate symbolic version-token target with finite transaction slots, reserved credits and a line/core actor clock. It does not replace the integrated mini-ISA target. See its CI evidence and integration limitations before reusing guarantees.
