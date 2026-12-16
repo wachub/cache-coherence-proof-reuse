@@ -1,10 +1,12 @@
 # Verification technique library — current symbolic model
 
+**SAT/SMT first (user decision 2026-12-16).** The primary workflow is explicit symbolic formulas, UNSAT obligations and SAT witnesses, not manual Lean proofs. See [mathematical rigour and latest coverage audit](MATHEMATICAL_RIGOUR.md). Use shared actual-transition catalogues and check every applicable variant; never silently infer coverage from representative variants.
+
 Start here for new architecture features. This is a navigation and reuse guide, not a certificate. The historical experiments and older tooling remain valuable, but are not the active integrated model. The earlier integrated architecture regression is [2,551 checks at 357323be](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49658594339); the [latest combined regression](https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/49732754370) adds 270 separate multi-TBE backend/clock checks and 27 derived conclusions. For the chronological research history and failed attempts, see [RESEARCH_RECORD.md](RESEARCH_RECORD.md). Consult the exact source and proof evidence before applying a technique.
 
 For potential original contributions and the distinction between established methods and new conjectures, consult [RESEARCH_CONTRIBUTIONS.md](RESEARCH_CONTRIBUTIONS.md). It tracks candidate IDs and evidence, not a certification of novelty.
 
-The [kernel-checked mathematical foundation](MATHEMATICAL_RIGOUR.md) now provides explicit Lean theorems for rank/Need, state contracts, matching-event projection, sequential response budgets and partial-round accounting. Prefer these to new handwritten lifting arguments; concrete applicability must still be established.
+The [kernel-checked mathematical foundation](MATHEMATICAL_RIGOUR.md) now provides explicit Lean theorems for rank/Need, state contracts, matching-event projection, sequential response budgets and partial-round accounting. These are supplementary reusable lemmas; use them as reference for mathematical lifting, not a requirement to develop new Lean code. Concrete applicability must still be established.
 
 ## Deeper research notes (December 2026)
 
