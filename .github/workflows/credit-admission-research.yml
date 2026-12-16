@@ -1,0 +1,23 @@
+name: Credit admission theory experiments
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mesi-moesi-composable]
+    paths:
+      - 'research/credit_admission/experiments.py'
+      - '.github/workflows/credit-admission-research.yml'
+permissions:
+  contents: read
+jobs:
+  theory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libz3-4
+      - run: python3 research/credit_admission/experiments.py --output-dir theory-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: credit-admission-SMT
+          path: theory-output/
