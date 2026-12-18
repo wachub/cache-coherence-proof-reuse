@@ -1,0 +1,337 @@
+{
+  "python": "3.12.16",
+  "z3": "4.13.3.0",
+  "finite_runs": [
+    {
+      "capacities": [
+        1,
+        1
+      ],
+      "states": 9,
+      "safe": 3,
+      "unsafe": 6,
+      "completion_edges": 2,
+      "admissions": 8,
+      "last_credit_admissions": 8,
+      "rejected_last_credit": 6,
+      "target_checks": 2
+    },
+    {
+      "capacities": [
+        2,
+        2
+      ],
+      "states": 36,
+      "safe": 21,
+      "unsafe": 15,
+      "completion_edges": 28,
+      "admissions": 60,
+      "last_credit_admissions": 40,
+      "rejected_last_credit": 22,
+      "target_checks": 38
+    },
+    {
+      "capacities": [
+        1,
+        1,
+        1
+      ],
+      "states": 64,
+      "safe": 16,
+      "unsafe": 48,
+      "completion_edges": 18,
+      "admissions": 72,
+      "last_credit_admissions": 72,
+      "rejected_last_credit": 48,
+      "target_checks": 24
+    },
+    {
+      "capacities": [
+        1,
+        2,
+        2
+      ],
+      "states": 400,
+      "safe": 173,
+      "unsafe": 227,
+      "completion_edges": 290,
+      "admissions": 831,
+      "last_credit_admissions": 681,
+      "rejected_last_credit": 349,
+      "target_checks": 482
+    },
+    {
+      "capacities": [
+        2,
+        2,
+        2
+      ],
+      "states": 1000,
+      "safe": 556,
+      "unsafe": 444,
+      "completion_edges": 1095,
+      "admissions": 2772,
+      "last_credit_admissions": 2079,
+      "rejected_last_credit": 879,
+      "target_checks": 1893
+    },
+    {
+      "capacities": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "states": 625,
+      "safe": 125,
+      "unsafe": 500,
+      "completion_edges": 180,
+      "admissions": 800,
+      "last_credit_admissions": 800,
+      "rejected_last_credit": 500,
+      "target_checks": 300
+    }
+  ],
+  "totals": {
+    "states": 2134,
+    "safe": 894,
+    "unsafe": 1240,
+    "completion_edges": 1613,
+    "admissions": 4543,
+    "last_credit_admissions": 3680,
+    "rejected_last_credit": 1804,
+    "target_checks": 2739
+  },
+  "starvation_lasso": {
+    "capacity": [
+      2,
+      1
+    ],
+    "initial": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "prefix": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    ],
+    "cycle": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    ]
+  },
+  "smt_counts": {
+    "unsat": 18,
+    "sat": 8
+  },
+  "smt_checks": [
+    {
+      "n": 2,
+      "name": "closed_saturated_cut_equivalence",
+      "status": "unsat",
+      "sha256": "9159d90a8aff0c6563fff4bf4139765910d8480c903d50c85aeede7bc4194ab8"
+    },
+    {
+      "n": 2,
+      "name": "local_admission_iff_0_1",
+      "status": "unsat",
+      "sha256": "3c57b7fbca002e0fc0df27d0f6cc3ef334531ac9ef8aa47eb1803cdc01879094"
+    },
+    {
+      "n": 2,
+      "name": "completion_distance_monotone_0_1",
+      "status": "unsat",
+      "sha256": "33de595b219a04651dd960f093750b44fd58daec73ecc125ac9be7a30061e3b0"
+    },
+    {
+      "n": 2,
+      "name": "local_admission_iff_0_0",
+      "status": "unsat",
+      "sha256": "8876804560671b66a674d139cddeb034dad37cf1b149508f4bddead55791469e"
+    },
+    {
+      "n": 2,
+      "name": "completion_distance_monotone_0_0",
+      "status": "unsat",
+      "sha256": "87767f4ecad61478af38ef1811ac28b07a6231f057c2f0f831b3e22306f42f09"
+    },
+    {
+      "n": 2,
+      "name": "safe_state_has_enabled_if_nonempty",
+      "status": "unsat",
+      "sha256": "557ee675404a482175ed09780d48cce3b79f1c08d0eaedec0499c5b5bf184d98"
+    },
+    {
+      "n": 2,
+      "name": "cycle_safe_witness",
+      "status": "sat",
+      "sha256": "66e15cca87ea605b90df6641072e5b40dd1cbfd1711870c458dff14fb5f07ae5"
+    },
+    {
+      "n": 2,
+      "name": "unsafe_admission_mutant",
+      "status": "sat",
+      "sha256": "f627a7227c2f81923530dd5b397e5885d4918cb4231d973d70e97f98d0cad7a2"
+    },
+    {
+      "n": 3,
+      "name": "closed_saturated_cut_equivalence",
+      "status": "unsat",
+      "sha256": "b8a7bc6d9dd1a659c40fc6969bb0f1674385f17994a7b3a4d3a90858d9ea19bf"
+    },
+    {
+      "n": 3,
+      "name": "local_admission_iff_0_1",
+      "status": "unsat",
+      "sha256": "58ff186df49cf8480350c818aedace30dfe8f2779593224c71cb591ffb746055"
+    },
+    {
+      "n": 3,
+      "name": "completion_distance_monotone_0_1",
+      "status": "unsat",
+      "sha256": "6df72ae784b964fa83da4251e716447785a36542cbaa1f681de8f12701bb4ecf"
+    },
+    {
+      "n": 3,
+      "name": "local_admission_iff_0_0",
+      "status": "unsat",
+      "sha256": "cd27941f5ff35f1975029e74c1f1bdefbc45d627348e55c2a11da938a77d5fe7"
+    },
+    {
+      "n": 3,
+      "name": "completion_distance_monotone_0_0",
+      "status": "unsat",
+      "sha256": "fb569fdb28af5ffc6946064d32e9ca99745f89dbad80d8274c006105782723e5"
+    },
+    {
+      "n": 3,
+      "name": "safe_state_has_enabled_if_nonempty",
+      "status": "unsat",
+      "sha256": "abd80ec2fb09604d1644887ede4b029122cd14b525dcd5465780502b233cb6aa"
+    },
+    {
+      "n": 3,
+      "name": "cycle_safe_witness",
+      "status": "sat",
+      "sha256": "bc9a8b9cc8295e3d7b2e2ef1a386263b0a377ed0ae743511a0320e12beb7471e"
+    },
+    {
+      "n": 3,
+      "name": "unsafe_admission_mutant",
+      "status": "sat",
+      "sha256": "bff4aa29fb5c99013497544518356cc6e78756aaffea5f1ffca405865da95e0c"
+    },
+    {
+      "n": 3,
+      "name": "global_slack_insufficient",
+      "status": "sat",
+      "sha256": "e0d1827938fc017f93f769b47c467f6a79465db154d5a4b0495ccad4819ebf7c"
+    },
+    {
+      "n": 4,
+      "name": "closed_saturated_cut_equivalence",
+      "status": "unsat",
+      "sha256": "bd6844309175ea98da761a859f6cf1b1ef932586235db2d2d71d6f86c62506c5"
+    },
+    {
+      "n": 4,
+      "name": "local_admission_iff_0_1",
+      "status": "unsat",
+      "sha256": "060cc19d05ad9d5a457c88e9b610eca6214a4742a3c3f88e695dbf90fbc0898e"
+    },
+    {
+      "n": 4,
+      "name": "completion_distance_monotone_0_1",
+      "status": "unsat",
+      "sha256": "c813339d6d6e58d57c7e53a50342b615bdeb692e2c4e892fb68f53cc5ca742c3"
+    },
+    {
+      "n": 4,
+      "name": "local_admission_iff_0_0",
+      "status": "unsat",
+      "sha256": "f7a9179422ebf22a65fa6a5b737a0b0261c373529072d43518c678d1e1bff07c"
+    },
+    {
+      "n": 4,
+      "name": "completion_distance_monotone_0_0",
+      "status": "unsat",
+      "sha256": "3a43540db4412ae2cdc9c1e603ea88e84d93c758b17d9faa46de1491b854028c"
+    },
+    {
+      "n": 4,
+      "name": "safe_state_has_enabled_if_nonempty",
+      "status": "unsat",
+      "sha256": "9f522f1a93d8a7c102a10af3a097dea78d44c667c0fde19bc3342090936dd84a"
+    },
+    {
+      "n": 4,
+      "name": "cycle_safe_witness",
+      "status": "sat",
+      "sha256": "30e3cf82c1946d98480ddfd8c51a8a794f2350b598f3cb6d9acd8658c5f41836"
+    },
+    {
+      "n": 4,
+      "name": "unsafe_admission_mutant",
+      "status": "sat",
+      "sha256": "5421b6c9cc77ecf5405970f55b8a2fcd6a91cba945080b4e1cbda299b76eb0f9"
+    },
+    {
+      "n": 4,
+      "name": "global_slack_insufficient",
+      "status": "sat",
+      "sha256": "427d99c2bc10205be46f28d4fa59f37e84ce1991f6781e834f525088795f9a4f"
+    }
+  ]
+}
