@@ -92,3 +92,8 @@ Use one named query per transition/contract instead of a giant disjunction when 
 - Mutation and reachable-trace coverage for recent layers, including resource-contention cases.
 
 No solver speedup or agent-token savings is claimed without measurement. The integrated model still assumes dedicated actor lanes, atomic macros, one outstanding backend command/core, resident shared backing levels, and the defined mini-ISA; check the latest feature-specific scope before extending any guarantee.
+
+
+## 2026-12-20 — Target-relative event ledger extraction and repair (C22)
+
+Research-only implementation [source_progress_extraction](../research/source_progress_extraction/RESEARCH_NOTE.md), catalog strategy target_event_ledger_synthesis. From supplied stage/queue/Need templates and actual symbolic transition formulas, discover candidate equal-queue edges in small N, find SCC heights, then reject unless every symbolic-N local ledger and zero-charge Need premise holds. Bind candidate to source hash and check separately from synthesis; SAT/UNKNOWN violate universal obligations. Use countable ghost event rows and common actor-clock deadline to compose an elapsed-tick bound. Repair a failed selected-discharge by checking pointwise token-mask noncreation and loss, not by assuming bounded interference. Original bulk policy refines checked MESI/MOESI source; isolated single-ack control variant requires a fresh source bridge. No speedup or independent proof-object replay claim. Reproduction commands and exact status/hash evidence in research note; full integrated CI not run for this additive research artifact.

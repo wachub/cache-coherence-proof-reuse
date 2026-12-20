@@ -1134,6 +1134,60 @@
         "docs/ARCHITECTURE_PROOF_NOTEBOOK.md",
         "docs/VERIFICATION_ENGINEERING.md"
       ]
+    },
+    {
+      "id": "target_event_ledger_synthesis",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-20 C22 source extraction",
+      "applies_to": "Symbolic-N progress control schemas and freshly checked original MESI/MOESI line/multiline/clock; isolated single-ack control-policy repair only",
+      "reusable_unit": "Candidate phase height, event-effect ledger rows, symbolic check obligations and mask refinement across changed transitions",
+      "method": "Discover equal-queue edges at N=4, collapse SCCs and infer height; check each actual symbolic-N step independently; compose queue/height and optional token cardinality ledgers with shared clock deadline. Enumerate explicit token masks to repair zero-charge Need failure.",
+      "reuse_conditions": [
+        "Persistent target and matching grant, valid clock and totality proof",
+        "Declared stage, queue and Need features; symbolic verification (not transfer of finite candidate search)",
+        "Source hash, check every guarded assignment; no UNKNOWN",
+        "Fresh bridge, clock and source proof on changed source/policy"
+      ],
+      "results": [
+        {
+          "claim": "Recovered H=7 and original 8Q+h, derived elapsed bound; 105 symbolic checker obligations; 265 fresh source gates after retries, 2 actual source SAT traces; single-ack control repair selected iv OR ak",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "research/source_progress_extraction/extraction_results.json",
+            "research/source_progress_extraction/source_gates.json",
+            "research/source_progress_extraction/policy_results.json",
+            "research/source_progress_extraction/source_witnesses.json"
+          ],
+          "note": "Internal hand-rank comparison only; final zero UNKNOWN after retries. No external benchmark or full integrated regression."
+        }
+      ],
+      "negative_controls": [
+        "tampered_zero_heights",
+        "single_ack_without_token_budget",
+        "iv_only_mask",
+        "ak_only_mask"
+      ],
+      "does_not_establish": [
+        "Independent solver proof replay",
+        "Actual source single-ack refinement",
+        "Physical hardware timing or integrated ISA proof",
+        "Novelty or speedup"
+      ],
+      "implementation": [
+        "research/source_progress_extraction/extract.py",
+        "research/source_progress_extraction/refine_policy.py",
+        "research/source_progress_extraction/source_gates.py",
+        "research/source_progress_extraction/source_witness.py"
+      ],
+      "verification_commands": [
+        "python3 research/source_progress_extraction/extract.py --output-dir /tmp/c22 --timeout-ms 12000",
+        "python3 research/source_progress_extraction/refine_policy.py --certificate /tmp/c22/certificate.json --output-dir /tmp/c22-repair --timeout-ms 12000",
+        "python3 research/source_progress_extraction/source_gates.py --output-dir /tmp/c22-source"
+      ],
+      "documentation": [
+        "research/source_progress_extraction/RESEARCH_NOTE.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
