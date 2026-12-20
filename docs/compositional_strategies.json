@@ -1188,6 +1188,51 @@
         "research/source_progress_extraction/RESEARCH_NOTE.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "phase_selective_service_composition",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-20 C23",
+      "applies_to": "General conditional theorem and isolated shared-role scheduler over original symbolic version-token MESI/MOESI multiline source",
+      "reusable_unit": "Flat-phase local Need contracts, local arbitration windows, weighted phase/reset budget and terminal cut",
+      "method": "Prove maximum relevant actor service window ends each flat phase. Weighted uncharged phase edges decrease phase cost by that window; actual charged resets pay extra cost via target-prefix ledger and nonnegative dual. Compose persistent-child RR service windows by fanout products; verify actor labels, totality and cost/identity correspondence.",
+      "reuse_conditions": [
+        "Coverage, no-new-Need/discharge on flat steps, actual matching response and total tick semantics",
+        "Each local service contract independently proved or explicitly undischarged; need implies persistent eligibility for skipping arbiter",
+        "Finite weighted phase graph or charged cycles, inductive target-prefix ledger and dual",
+        "Fresh affected source/clock and applicability gates; exact hash-bound unchanged source reuse only"
+      ],
+      "results": [
+        {
+          "claim": "199 expected SMT outcomes (194 UNSAT,5 SAT), 3120 finite scheduler states and 42396 actor-state tests, original source success and frozen-pointer initialized lasso; weighted grant bound 426 vs uniform 888 at N=4,L=2 under same schedule",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "research/phase_service_composition/results.json",
+            "research/phase_service_composition/initial_attempt.json",
+            "research/phase_service_composition/RESEARCH_NOTE.md"
+          ],
+          "note": "Direct network range UNKNOWN decomposed; final all expected. Original C22 265 source gates reused by exact hashes, not rerun."
+        }
+      ],
+      "negative_controls": [
+        "frozen_network_child_pointer_pending_lasso"
+      ],
+      "does_not_establish": [
+        "Physical cycle timing or actual queue/credit eligibility service",
+        "Integrated ISA/frontend proof",
+        "Full independent theorem/SMT proof-object replay",
+        "Novelty or external method advantage"
+      ],
+      "implementation": [
+        "research/phase_service_composition/check.py"
+      ],
+      "verification_commands": [
+        "python3 research/phase_service_composition/check.py --output-dir /tmp/c23 --timeout-ms 12000"
+      ],
+      "documentation": [
+        "research/phase_service_composition/RESEARCH_NOTE.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [

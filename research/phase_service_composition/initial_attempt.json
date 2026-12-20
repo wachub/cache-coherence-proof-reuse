@@ -1,0 +1,71 @@
+{
+  "scope": "first isolated wrapper iteration (before active cut and two-line source trace); direct range failed, not proof",
+  "solver": "4.13.3.0",
+  "timeout_ms": 12000,
+  "script_sha256": "7c4f49fe267a27d5ae7d9c736f7b526660660ec3bd1b996324329bde1b62973c",
+  "groups": {
+    "phase": {
+      "checks": 99,
+      "status": {
+        "unsat": 99
+      },
+      "passed": true
+    },
+    "schedule": {
+      "checks": 15,
+      "status": {
+        "unsat": 13,
+        "sat": 1,
+        "unknown": 1
+      },
+      "passed": false
+    },
+    "wrapper": {
+      "checks": 55,
+      "status": {
+        "unsat": 55
+      },
+      "passed": true
+    },
+    "arbitration": {
+      "checks": 1,
+      "status": {
+        "unsat": 1
+      },
+      "passed": true
+    },
+    "mutant": {
+      "checks": 1,
+      "status": {
+        "sat": 1
+      },
+      "passed": true
+    },
+    "arithmetic": {
+      "checks": 11,
+      "status": {
+        "unsat": 11
+      },
+      "passed": true
+    },
+    "trace": {
+      "checks": 2,
+      "status": {
+        "sat": 2
+      },
+      "passed": true
+    }
+  },
+  "failed_checks": [
+    {
+      "name": "schedule/role1/range",
+      "status": "unknown",
+      "expected": "unsat",
+      "seconds": 12.391285,
+      "sha256": "6160a7d3dd6e154cc60603893a94cfec733b603f083745577d0683bc3346bfca",
+      "passed": false
+    }
+  ],
+  "query_file": "initial_range_unknown.smt2",
+  "resolution": "exact root/line/core range and scalar multiplication/addition split; all 5 final queries UNSAT; no additional assumptions"
+}
