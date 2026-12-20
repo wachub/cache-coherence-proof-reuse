@@ -135,3 +135,10 @@ Suggested paper sections: problem and cost model; related work and invalid compo
 - [ ] Confirm submission year and deadline from the official CFP; do not imply a submission has occurred.
 
 **Current research decision:** proceed with isolated theorem/proof-certificate investigation; retain the title provisionally. Novelty remains open and requires discriminating comparisons. No new proof result or implementation change is represented by this WIP.
+
+
+## 2026-12-20 follow-up — C21 conditional mathematical composition
+
+See [target-sliced deadline and credit certificates](../research/target_sliced_progress/RESEARCH_NOTE.md) for precise definitions, proofs, initialized counterexample and standalone experiments. This follow-up supersedes the preceding note's statement that no new mathematical result is yet recorded, **only for the abstract conditional certificate**. It is not a new proof of the actual cache model.
+
+Candidate theorem: charge every exception to local countdown (including migrating/newly useful actors) to actual target-prefix event counts x; prove credit balances z=b+Ax−x≥0 inductively, and find λ≥g+Aᵀλ. Then D+λᵀz decreases at least once per continuing tick and the bound is floor(D_initial+λᵀb). Target slicing permits noncontractive SCCs outside the ancestors of charged events; exactness is only for the real count abstraction. Independent research-only run: 14 expected UNSAT, 8 expected SAT, zero UNKNOWN; 250/250 exact toy checks and initialized lossless-cycle mutant. See [C21](RESEARCH_CONTRIBUTIONS.md#c21--target-sliced-deadlinecredit-composition-2026-12-20-ist). Main outstanding work: actual clock/coverage, request identity and source-derived local service and budget contracts, symbolic extraction, close prior-art comparisons and independent benchmark. Mathematical building blocks are established-style; paper novelty remains open.
