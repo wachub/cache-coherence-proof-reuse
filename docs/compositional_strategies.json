@@ -1233,6 +1233,52 @@
         "research/phase_service_composition/RESEARCH_NOTE.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "external_german_local_service_certificate",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-20 C24",
+      "applies_to": "Pinned German control-only external controller under isolated D/R/C RR scheduler",
+      "reusable_unit": "Parsed local guarded actions, pointwise two-counter work, bounded service blocks and target RR admission budget",
+      "method": "Use local resource potentials indexed by arbitrary cache, prove nonincrease and selected strict progress; charge D/R service windows separately and compose outer RR rank. Exact finite initialized reachability and pending DAG provide independent precision oracle.",
+      "reuse_conditions": [
+        "Fresh source parse/initial/identity and symbolic induction checks",
+        "Finite actor windows with persistent eligibility",
+        "Queued identity persists, work never increases within active episode",
+        "Use same scheduling semantics and matching endpoint for comparisons"
+      ],
+      "results": [
+        {
+          "claim": "64 symbolic checks UNSAT, exact N=2/3/4 bounds 43/82/133, B=123/309/627, N=5 oracle cap and B=1113; N=4 stronger matched uniform-active 1032",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "research/german_benchmark/results.json",
+            "research/german_benchmark/certificate-results.json",
+            "research/german_benchmark/RESEARCH_NOTE.md"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "frozen_receiver_RR_pointer_pending_cycle"
+      ],
+      "does_not_establish": [
+        "Full Murphi semantic equivalence or unconstrained fairness",
+        "Automatic certificate synthesis on external model",
+        "Physical timing or optimized published tool advantage",
+        "Independent SMT proof object replay"
+      ],
+      "implementation": [
+        "research/german_benchmark/benchmark.py",
+        "research/german_benchmark/certificate.py"
+      ],
+      "verification_commands": [
+        "python3 research/german_benchmark/benchmark.py /tmp/german.m --cores 2 3 4 5 --cap 800000 --seconds 45 --mutant --output /tmp/german-results.json",
+        "python3 research/german_benchmark/certificate.py /tmp/german.m --output /tmp/german-certificate.json"
+      ],
+      "documentation": [
+        "research/german_benchmark/RESEARCH_NOTE.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [

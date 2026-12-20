@@ -1,0 +1,81 @@
+{
+  "source_blob": "ef760c46592324d5d31e7095159c24fcf4c4ac9a",
+  "cap": 800000,
+  "wall_cap_seconds": 45.0,
+  "results": [
+    {
+      "n": 2,
+      "freeze": false,
+      "status": "exact",
+      "reachable": 1946,
+      "reachable_edges": 2470,
+      "request_starts": 222,
+      "pending": 1824,
+      "pending_edges": 2218,
+      "maximum": 43,
+      "successful_response": true,
+      "reach_seconds": 0.04450636499996108,
+      "seconds": 0.08648763799999415,
+      "compositional": 123,
+      "uniform": 174
+    },
+    {
+      "n": 3,
+      "freeze": false,
+      "status": "exact",
+      "reachable": 31116,
+      "reachable_edges": 41913,
+      "request_starts": 2297,
+      "pending": 27185,
+      "pending_edges": 35601,
+      "maximum": 82,
+      "successful_response": true,
+      "reach_seconds": 0.3886368520001042,
+      "seconds": 0.8861975720000146,
+      "compositional": 309,
+      "uniform": 495
+    },
+    {
+      "n": 4,
+      "freeze": false,
+      "status": "exact",
+      "reachable": 469464,
+      "reachable_edges": 691604,
+      "request_starts": 25345,
+      "pending": 390102,
+      "pending_edges": 563395,
+      "maximum": 133,
+      "successful_response": true,
+      "reach_seconds": 5.832707736999964,
+      "seconds": 18.527260948999924,
+      "compositional": 627,
+      "uniform": 1068
+    },
+    {
+      "n": 5,
+      "freeze": false,
+      "status": "inconclusive",
+      "phase": "reachable",
+      "reason": "state cap",
+      "reachable": 800001,
+      "pending": 0,
+      "seconds": 15.238693699999999,
+      "compositional": 1113,
+      "uniform": 1965
+    },
+    {
+      "n": 2,
+      "freeze": true,
+      "status": "pending cycle",
+      "reachable": 1266,
+      "reachable_edges": 1579,
+      "request_starts": 147,
+      "pending": 1092,
+      "pending_edges": 1282,
+      "maximum": null,
+      "successful_response": true,
+      "reach_seconds": 0.008003998999924988,
+      "seconds": 0.014811169999916274
+    }
+  ]
+}

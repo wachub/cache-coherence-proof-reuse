@@ -1,0 +1,327 @@
+{
+  "source_blob": "ef760c46592324d5d31e7095159c24fcf4c4ac9a",
+  "solver": "4.13.3.0",
+  "seconds": 0.9415511959999776,
+  "checks": [
+    {
+      "name": "initial",
+      "status": "unsat",
+      "seconds": 0.24244661200009432
+    },
+    {
+      "name": "active_enabled",
+      "status": "unsat",
+      "seconds": 0.08534281499998997
+    },
+    {
+      "name": "weight_range_0",
+      "status": "unsat",
+      "seconds": 0.028892530000007355
+    },
+    {
+      "name": "weight_range_1",
+      "status": "unsat",
+      "seconds": 0.07682518000001437
+    },
+    {
+      "name": "RecvGntE/induction",
+      "status": "unsat",
+      "seconds": 0.014071803000092586
+    },
+    {
+      "name": "RecvGntE/queued_persists",
+      "status": "unsat",
+      "seconds": 0.006817092000005687
+    },
+    {
+      "name": "RecvGntE/active_frame",
+      "status": "unsat",
+      "seconds": 0.004397144999984448
+    },
+    {
+      "name": "RecvGntE/nonincrease",
+      "status": "unsat",
+      "seconds": 0.014684097999975165
+    },
+    {
+      "name": "RecvGntE/local_descent",
+      "status": "unsat",
+      "seconds": 0.004956140999979652
+    },
+    {
+      "name": "RecvGntE/directory_persists",
+      "status": "unsat",
+      "seconds": 0.01224270099999103
+    },
+    {
+      "name": "RecvGntS/induction",
+      "status": "unsat",
+      "seconds": 0.009898416999931214
+    },
+    {
+      "name": "RecvGntS/queued_persists",
+      "status": "unsat",
+      "seconds": 0.005716774000006808
+    },
+    {
+      "name": "RecvGntS/active_frame",
+      "status": "unsat",
+      "seconds": 0.0048663630000191915
+    },
+    {
+      "name": "RecvGntS/nonincrease",
+      "status": "unsat",
+      "seconds": 0.01435090500001479
+    },
+    {
+      "name": "RecvGntS/local_descent",
+      "status": "unsat",
+      "seconds": 0.005388739999943937
+    },
+    {
+      "name": "RecvGntS/directory_persists",
+      "status": "unsat",
+      "seconds": 0.013064538999969955
+    },
+    {
+      "name": "SendGntE/induction",
+      "status": "unsat",
+      "seconds": 0.01147087799995461
+    },
+    {
+      "name": "SendGntE/queued_persists",
+      "status": "unsat",
+      "seconds": 0.004371506999973462
+    },
+    {
+      "name": "SendGntE/grant_identity",
+      "status": "unsat",
+      "seconds": 0.0045197550000466435
+    },
+    {
+      "name": "SendGntS/induction",
+      "status": "unsat",
+      "seconds": 0.008770425999955478
+    },
+    {
+      "name": "SendGntS/queued_persists",
+      "status": "unsat",
+      "seconds": 0.005249509999998736
+    },
+    {
+      "name": "SendGntS/grant_identity",
+      "status": "unsat",
+      "seconds": 0.005314000999987911
+    },
+    {
+      "name": "RecvInvAck1/induction",
+      "status": "unsat",
+      "seconds": 0.01407146200006082
+    },
+    {
+      "name": "RecvInvAck1/queued_persists",
+      "status": "unsat",
+      "seconds": 0.006445027000040682
+    },
+    {
+      "name": "RecvInvAck1/active_frame",
+      "status": "unsat",
+      "seconds": 0.005703338999978769
+    },
+    {
+      "name": "RecvInvAck1/nonincrease",
+      "status": "unsat",
+      "seconds": 0.009738506999951824
+    },
+    {
+      "name": "RecvInvAck1/local_descent",
+      "status": "unsat",
+      "seconds": 0.01129575000004479
+    },
+    {
+      "name": "RecvInvAck2/induction",
+      "status": "unsat",
+      "seconds": 0.01000220100002025
+    },
+    {
+      "name": "RecvInvAck2/queued_persists",
+      "status": "unsat",
+      "seconds": 0.004156033999947795
+    },
+    {
+      "name": "RecvInvAck2/active_frame",
+      "status": "unsat",
+      "seconds": 0.0064950999999382475
+    },
+    {
+      "name": "RecvInvAck2/nonincrease",
+      "status": "unsat",
+      "seconds": 0.00982402700003604
+    },
+    {
+      "name": "RecvInvAck2/local_descent",
+      "status": "unsat",
+      "seconds": 0.007379505000017161
+    },
+    {
+      "name": "SendInvAck/induction",
+      "status": "unsat",
+      "seconds": 0.01240609800004222
+    },
+    {
+      "name": "SendInvAck/queued_persists",
+      "status": "unsat",
+      "seconds": 0.0038701100000935185
+    },
+    {
+      "name": "SendInvAck/active_frame",
+      "status": "unsat",
+      "seconds": 0.0036982379999699333
+    },
+    {
+      "name": "SendInvAck/nonincrease",
+      "status": "unsat",
+      "seconds": 0.010028109000018048
+    },
+    {
+      "name": "SendInvAck/local_descent",
+      "status": "unsat",
+      "seconds": 0.009129887999961284
+    },
+    {
+      "name": "SendInvAck/directory_persists",
+      "status": "unsat",
+      "seconds": 0.010340863999999783
+    },
+    {
+      "name": "SendInv/induction",
+      "status": "unsat",
+      "seconds": 0.012495615000034377
+    },
+    {
+      "name": "SendInv/queued_persists",
+      "status": "unsat",
+      "seconds": 0.0063394190000281014
+    },
+    {
+      "name": "SendInv/active_frame",
+      "status": "unsat",
+      "seconds": 0.004044255000053454
+    },
+    {
+      "name": "SendInv/nonincrease",
+      "status": "unsat",
+      "seconds": 0.012602835000052437
+    },
+    {
+      "name": "SendInv/local_descent",
+      "status": "unsat",
+      "seconds": 0.005099678999954449
+    },
+    {
+      "name": "RecvReqE/induction",
+      "status": "unsat",
+      "seconds": 0.0096520550000605
+    },
+    {
+      "name": "RecvReqE/queued_persists",
+      "status": "unsat",
+      "seconds": 0.012725844999977198
+    },
+    {
+      "name": "RecvReqE/admit_identity",
+      "status": "unsat",
+      "seconds": 0.004316415000062079
+    },
+    {
+      "name": "RecvReqS/induction",
+      "status": "unsat",
+      "seconds": 0.009977372999969703
+    },
+    {
+      "name": "RecvReqS/queued_persists",
+      "status": "unsat",
+      "seconds": 0.010171506999995472
+    },
+    {
+      "name": "RecvReqS/admit_identity",
+      "status": "unsat",
+      "seconds": 0.004271810999966874
+    },
+    {
+      "name": "SendReqE/induction",
+      "status": "unsat",
+      "seconds": 0.011639322999940305
+    },
+    {
+      "name": "SendReqE/queued_persists",
+      "status": "unsat",
+      "seconds": 0.00925832799998716
+    },
+    {
+      "name": "SendReqE/active_frame",
+      "status": "unsat",
+      "seconds": 0.004286178000029395
+    },
+    {
+      "name": "SendReqE/nonincrease",
+      "status": "unsat",
+      "seconds": 0.004377689000079954
+    },
+    {
+      "name": "SendReqE/directory_persists",
+      "status": "unsat",
+      "seconds": 0.004159121000043342
+    },
+    {
+      "name": "SendReqE/directory_no_new",
+      "status": "unsat",
+      "seconds": 0.004544491000046946
+    },
+    {
+      "name": "SendReqE/receiver_persists",
+      "status": "unsat",
+      "seconds": 0.0051735879999341705
+    },
+    {
+      "name": "SendReqS/induction",
+      "status": "unsat",
+      "seconds": 0.011738809000007677
+    },
+    {
+      "name": "SendReqS/queued_persists",
+      "status": "unsat",
+      "seconds": 0.010481106000042928
+    },
+    {
+      "name": "SendReqS/active_frame",
+      "status": "unsat",
+      "seconds": 0.005117672999972456
+    },
+    {
+      "name": "SendReqS/nonincrease",
+      "status": "unsat",
+      "seconds": 0.0045931120000659575
+    },
+    {
+      "name": "SendReqS/directory_persists",
+      "status": "unsat",
+      "seconds": 0.004446196999992935
+    },
+    {
+      "name": "SendReqS/directory_no_new",
+      "status": "unsat",
+      "seconds": 0.0055027939999945374
+    },
+    {
+      "name": "SendReqS/receiver_persists",
+      "status": "unsat",
+      "seconds": 0.004502732999981163
+    },
+    {
+      "name": "rr_credit_descent",
+      "status": "unsat",
+      "seconds": 0.011385117000031642
+    }
+  ]
+}
