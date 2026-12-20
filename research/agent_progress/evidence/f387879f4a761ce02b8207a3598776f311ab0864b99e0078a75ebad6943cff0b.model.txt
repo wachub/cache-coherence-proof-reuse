@@ -1,0 +1,31 @@
+sat
+(
+  (define-fun N () Int
+    3)
+  (define-fun s6 () Bool
+    false)
+  (define-fun s1 () (Array Int Int)
+    (store (store (store ((as const (Array Int Int)) 14) 1 2) 0 1) 2 1))
+  (define-fun s0 () (Array Int Int)
+    (store (store (store ((as const (Array Int Int)) 13) 1 2) 0 2) 2 1))
+  (define-fun s2 () (Array Int Int)
+    (store (store (store ((as const (Array Int Int)) 9) 1 0) 0 5) 2 0))
+  (define-fun u () Int
+    2)
+  (define-fun s7 () Int
+    2)
+  (define-fun s3 () (Array Int Int)
+    (store (store (store ((as const (Array Int Int)) 12) 1 4) 0 0) 2 0))
+  (define-fun s5 () (Array Int Bool)
+    ((as const (Array Int Bool)) true))
+  (define-fun s8 () Int
+    0)
+  (define-fun s4 () (Array Int Bool)
+    (store ((as const (Array Int Bool)) true) 1 false))
+  (define-fun k () Int
+    0)
+  (define-fun rr () Int
+    0)
+  (define-fun c () Int
+    0)
+)

@@ -1279,6 +1279,57 @@
         "research/german_benchmark/RESEARCH_NOTE.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "agent_design_gate_exact_query_replay",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-20 C25",
+      "applies_to": "Existing C22/C23 symbolic backend separately from pinned external German control protocol under its C24 scheduler",
+      "reusable_unit": "Machine-readable scoped design gate, source/AST binding, complete obligation regeneration, exact in-process SMT query reuse and fresh replay",
+      "method": "Reuse prior candidate templates and source/actor contracts only in their scopes. Candidate resource cap must have fresh initialization and transition-preservation obligations. Regenerate all progress and resource queries, reuse UNSAT only for byte-identical query and same solver in the process; select only if both hold and B(N) fits deadline; bypass cache on replay.",
+      "reuse_conditions": [
+        "Pinned source with compatible adapter; fresh gates or exact known source-gate binding",
+        "Full goal set generated from candidate including global enabledness and terminal identity",
+        "Conclusive UNSAT with exact declarations/options/query identity; SAT/UNKNOWN not proofs",
+        "Separate scheduler semantics and endpoints, resource cap not physical capacity"
+      ],
+      "results": [
+        {
+          "claim": "External serial SendInv guard: 63/77 reused, 14 fresh, 77 UNSAT fresh replay; peak 3->1, exact delay 82->100, certified B=309 at N=3; internal C22/C23 fresh 301 checks all expected with 265 archived source premises",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "research/agent_progress/results.json",
+            "research/agent_progress/query_evidence.jsonl",
+            "research/agent_progress/README.md"
+          ],
+          "note": "485 actual solver calls in combined run including diagnostics, 609 total obligation records. Separate replay, deadline/digest/timeout negative tests."
+        }
+      ],
+      "negative_controls": [
+        "disabled_invalidation_pending_cycle",
+        "tampered_AST_digest",
+        "too_strict_deadline",
+        "forced_timeout_inconclusive"
+      ],
+      "does_not_establish": [
+        "Autonomous chips, generic candidate synthesis or full integrated ISA/RTL verification",
+        "Physical buffer capacity or physical latency",
+        "Fresh source bridge replay on changed project source",
+        "Independent solver proof objects or published-tool superiority"
+      ],
+      "implementation": [
+        "research/agent_progress/design.py",
+        "research/agent_progress/test_design.py"
+      ],
+      "verification_commands": [
+        "python3 research/agent_progress/design.py --mode both --german-source /tmp/german.m --cores 3 --lines 2 --deadline 400 --output-dir /tmp/design-iteration",
+        "python3 research/agent_progress/design.py --mode replay --german-source /tmp/german.m --claim /tmp/design-iteration/report.json --output-dir /tmp/design-replay",
+        "python3 research/agent_progress/test_design.py"
+      ],
+      "documentation": [
+        "research/agent_progress/README.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
