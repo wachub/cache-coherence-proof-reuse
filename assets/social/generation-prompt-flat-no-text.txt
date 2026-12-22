@@ -1,0 +1,25 @@
+Generation method: built-in image_gen imagegen tool.
+Current PNG: cache-coherence-proof-reuse-flat-no-text.png
+Current JPEG upload export: cache-coherence-proof-reuse.jpg
+Direction: minimal CPU / shared-memory / GPU interaction, clean flat 2D punk, no text.
+Replaces the prior cache-and-proof-tree composition at the same asset paths.
+The illustration is conceptual, not a claim of an integrated verified CPU/GPU backend.
+Final generation prompt:
+Use case: precise-object-edit / conceptual illustration.
+Edit the attached repository card, replacing its busy cache/proof-tree composition with a much more minimal conceptual illustration of CPU, GPU, and shared memory interaction.
+Output: finished GitHub social preview, landscape 2:1. Full image flat and text-free.
+
+Keep the established clean punk visual identity: uniform warm off-white background, bold near-black outlines, solid electric-cyan and acid-yellow accent fills. Smooth precise edges. Generous negative space. Strong, simple forms readable at thumbnail size.
+
+Composition: ONLY THREE major icons, arranged horizontally across the middle with lots of breathing room:
+LEFT: one compact square CPU chip silhouette, a black outlined square with a few clean short external pin marks; inside are four large cyan core squares in a 2x2 arrangement, and a narrow cache strip.
+CENTER: one clean shared memory bank, visually distinct from the processors: three thin horizontal memory rows, each split into a few rectangular cells, aligned vertically with small even gaps. Black outlines, off-white cells, a few yellow and cyan cells. No isometric stacking, no depth.
+RIGHT: one GPU processor tile, a wider black outlined rectangle with short pin marks, filled with a uniform dense 6x4 array of small acid-yellow compute squares. Its many-core grid should visually contrast strongly with the CPU's four large cores.
+
+Connect CPU and memory with one simple paired horizontal arrow connection showing reads and writes in both directions. Connect GPU and the SAME central memory bank with a matching bidirectional connection. Strong black arrowheads and straight paths, with sparse tiny cyan/yellow square data tokens on the paths. The shared central memory and two-way interactions must be immediately clear. CPU and GPU equal visual importance, memory compact but clear. All connections in the same 2D plane, no crossing arrows.
+
+No additional cache tiles, proof trees, decorative graph branches, diagonal background stripes, banners, patterns, borders, circuit board detail, or large scene elements. Minimal icon-poster aesthetic, clean technical punk, elegant bold geometric balance.
+
+ABSOLUTELY NO TEXT: no CPU/GPU labels, no letters, no numbers, no title, no equation, no logo, no signature or watermark.
+ABSOLUTELY NO gradients, shadows, 3D, perspective, bevels, glass, reflections, glow, textures, grain, dirt, distress, scratches, halftone or noise.
+Keep all main artwork comfortably within a minimum 80px safe margin. Only flat solid color blocks and clean lines.
