@@ -28,3 +28,6 @@ artifacts/handoff_contracts_moesi_integration/
 /proof-output/cav/
 # Full paper replay, including all architecture and independent targets.
 /proof-output/cav-full/
+
+# Timestamped local paper replays.
+/proof-output/cav-local/

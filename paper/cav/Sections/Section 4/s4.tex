@@ -58,10 +58,12 @@ of an inconclusive run, not a protocol failure and not a proof.
 The five-layer base chain was independently replayed on GitHub Actions at
 revision \texttt{9c85483b} and returned 472 UNSAT results and two expected SAT
 initialization witnesses. The artifact retains the solver version, source
-hashes, full queries and raw responses. Its manuscript integration performs
-fresh checks before generating a table, refuses missing or duplicated checks,
-checks query inventory and response consistency and fails on UNKNOWN. A PDF
-produced by the ordinary LaTeX-only build does not claim a fresh solver run.
+hashes, full queries and raw responses. Its manuscript integration validates each replay before generating a table,
+refuses missing or duplicated checks, checks query inventory and response
+consistency, and fails on UNKNOWN. The build reuses successful results only
+for identical proof sources, solver binary and replay inputs; it identifies
+the original proof revision and labels reused outcomes as cached.
+A LaTeX-only build does not claim a fresh solver run.
 \IfFileExists{generated/evidence.tex}{\input{generated/evidence.tex}}{%
 The automatically generated per-layer table is included when the SMT-evidence
 workflow is used; the immutable historical coverage is given in

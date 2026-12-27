@@ -63,6 +63,31 @@ def collect(proof_dir, root):
     return rows, versions.pop()
 
 
+def write_evidence(output_dir, rows, solver, metadata):
+    total = {key: sum(row[key] for row in rows) for key in ("sat", "unsat", "checks")}
+    evidence = {**metadata, "solver": solver, "timeout_ms_per_query": 30000,
+                "scope": "Five parameterized layers; not full system or independent temporal proof",
+                "layers": rows, "total": total}
+    # Fixed labels, integers and validated hexadecimal commit strings only.
+    # Reused evidence must never be presented as a new SMT run.
+    mode = metadata.get("replay_mode", "fresh")
+    require(mode in {"fresh", "reuse"}, "invalid replay mode")
+    commit = metadata["source_commit"]
+    require(bool(re.fullmatch(r"[0-9a-f]{40}", commit)), "invalid source SHA")
+    caption = ("Fresh expected SMT outcomes" if mode == "fresh"
+               else "Validated cached SMT outcomes")
+    lines = [r"\begin{table}", f"\\caption{{{caption} for the five-layer replay (source \\texttt{{{commit[:8]}}}).}}",
+             r"\label{tab:fresh-smt}", r"\centering", r"\begin{tabular}{lrrr}",
+             r"\hline", r"Layer & UNSAT & SAT & Total \\", r"\hline"]
+    for row in rows:
+        lines.append(f"{row['label']} & {row['unsat']} & {row['sat']} & {row['checks']} " + r"\\")
+    lines.extend([r"\hline", f"Total & {total['unsat']} & {total['sat']} & {total['checks']} " + r"\\", r"\hline", r"\end{tabular}", r"\end{table}", ""])
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    (output_dir / "evidence.tex").write_text("\n".join(lines))
+    return evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--proof-dir", type=Path, required=True)
@@ -72,22 +97,8 @@ def main():
     require(bool(re.fullmatch(r"[0-9a-f]{40}", args.commit)), "expected a full source commit SHA")
     root = Path(__file__).resolve().parents[3]
     rows, solver = collect(args.proof_dir, root)
-    total = {key: sum(row[key] for row in rows) for key in ("sat", "unsat", "checks")}
-    evidence = {"source_commit": args.commit, "solver": solver, "timeout_ms_per_query": 30000,
-                "scope": "Five parameterized layers; not full system or independent temporal proof",
-                "layers": rows, "total": total}
-    # Use fixed labels and integer counts in TeX; never interpolate solver
-    # output or arbitrary source text into the manuscript.
-    lines = [r"\begin{table}", r"\caption{Fresh expected SMT outcomes for the five-layer replay.}",
-             r"\label{tab:fresh-smt}", r"\centering", r"\begin{tabular}{lrrr}", r"\hline",
-             r"Layer & UNSAT & SAT & Total \\", r"\hline"]
-    for row in rows:
-        lines.append(f"{row['label']} & {row['unsat']} & {row['sat']} & {row['checks']} " + r"\\")
-    lines.extend([r"\hline", f"Total & {total['unsat']} & {total['sat']} & {total['checks']} " + r"\\", r"\hline", r"\end{tabular}", r"\end{table}", ""])
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    (args.output_dir / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    (args.output_dir / "evidence.tex").write_text("\n".join(lines))
-    print(json.dumps(evidence, indent=2))
+    result = write_evidence(args.output_dir, rows, solver, {"source_commit": args.commit, "replay_mode": "fresh"})
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
