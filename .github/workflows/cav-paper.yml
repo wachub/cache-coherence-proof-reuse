@@ -1,0 +1,46 @@
+name: CAV Paper PDF
+on:
+  push:
+    branches: ['paper/**', 'feature/mesi-moesi-composable']
+    paths:
+      - 'paper/cav/**'
+      - '.github/workflows/cav-paper.yml'
+  pull_request:
+    paths:
+      - 'paper/cav/**'
+      - '.github/workflows/cav-paper.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile LNCS manuscript
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper/cav
+          root_file: main.tex
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+      - name: Upload rendered paper
+        uses: actions/upload-artifact@v4
+        with:
+          name: cav-paper-pdf
+          path: paper/cav/main.pdf
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload LaTeX diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cav-paper-latex-log
+          path: paper/cav/main.log
+          if-no-files-found: warn
+          retention-days: 14
