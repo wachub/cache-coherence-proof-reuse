@@ -1,3 +1,5 @@
+> **CAV public working manuscript:** [View the latest compiled PDF](https://github.com/wachub/cache-coherence-proof-reuse/blob/preview/cav/CAV-Paper.pdf) · [LaTeX source and build instructions](paper/cav/README.md) · [Build status](https://github.com/wachub/cache-coherence-proof-reuse/actions/workflows/cav-paper.yml) · [Evidence and revision](https://github.com/wachub/cache-coherence-proof-reuse/tree/preview/cav). The PDF is updated only by successful paper-branch builds.
+
 > **Verification policy: SAT/SMT first.** The primary method is symbolic transition-system verification, explicit counterexamples, induction and compositional proof obligations. Lean remains an optional supplement for established mathematical lemmas. See [current proof status](docs/MATHEMATICAL_RIGOUR.md) and [AGENTS.md](AGENTS.md).
 
 > **Mathematical proof foundation:** [Kernel-checked quantitative progress and refinement contracts](docs/MATHEMATICAL_RIGOUR.md). Lean 4.19 verifies general trace, rank/obligation, projection, coverage and bounded-response theorems independently of the concrete SMT checks.
