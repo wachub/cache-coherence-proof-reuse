@@ -1,0 +1,38 @@
+\section{Related Work}
+\label{sec:related}
+The distinction between per-location coherence and cross-location memory
+consistency is fundamental~\cite{primer,lamport}. Formal verification of a
+particular cache size cannot itself establish safety at arbitrary sizes.
+McMillan's compositional verification of the FLASH directory protocol already
+addresses safety and liveness with a symbolic number of
+processors~\cite{flash}. More recently, relational rankings have been applied
+to liveness in an industrial memory-system model~\cite{liveness}. These works
+establish that parameterized safety/liveness and modular logical reasoning
+are existing achievements. Our reference architecture exposes a particular
+bounded-coverage service model and explicit numeric response bound alongside
+executable architectural extensions. We do not claim a more general decision
+procedure or superiority over relational-ranking verification.
+
+Controller generation provides a complementary route. ProtoGen derives
+non-atomic controller transactions from stable-state protocol specifications,
+with Murphi checks of the generated controllers~\cite{protogen}. Hemiola
+provides a Coq-embedded DSL, a structural serializability argument and a
+verification/synthesis path for hierarchical MSI/MESI examples~\cite{hemiola}.
+These are substantial synthesis and proof facilities. In contrast, the
+present artifact primarily supplies authored, extensible symbolic protocol
+relations and SMT rechecks. Its integrated target combines architectural
+frontend contracts with the stated directory service model; it is not a
+replacement for Hemiola's structural proof or FPGA synthesis chain. General
+automatic controller generation and verified RTL extraction remain outside
+our implementation.
+
+Predictable-cache research also supplies explicit worst-case response bounds.
+Ditty designs and analyzes a predictable directory coherence system for
+real-time multicore architectures~\cite{ditty}. Its physical-resource and
+architectural latency assumptions differ from our abstract scheduler. The
+quantities in Sect.~\ref{sec:progress} therefore cannot be compared directly
+to Ditty's worst-case latency in cycles or time. A matched resource model,
+independent protocol adaptations and controlled comparisons would be needed
+to establish a new efficiency or predictability result. The contribution
+here is an inspectable reference protocol and a proof/evidence workflow
+for examining such changes, not the first predictable coherence protocol.

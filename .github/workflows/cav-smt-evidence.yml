@@ -4,12 +4,12 @@ on:
     branches: ['paper/**', 'feature/mesi-moesi-composable']
     paths:
       - '.github/workflows/cav-smt-evidence.yml'
-      - 'paper/cav/scripts/**'
+      - 'paper/cav/**'
       - 'tools/parameterized_*.py'
   pull_request:
     paths:
       - '.github/workflows/cav-smt-evidence.yml'
-      - 'paper/cav/scripts/**'
+      - 'paper/cav/**'
       - 'tools/parameterized_*.py'
   workflow_dispatch:
 permissions:

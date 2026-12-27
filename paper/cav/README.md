@@ -1,6 +1,6 @@
 # CAV working paper
 
-**Public development scaffold, not a submission.** This directory adapts the supplied modified LNCS template (class v2.25, 2026-09-03), retaining its class, bibliography style, font choices and three section directories. The sample author names, example affiliations, ORCID placeholders and sample bibliography are not in the active paper. `Sections/Spare/s.tex` is inactive sample syntax; the sample figure and instructional PDFs are retained in the original uploaded archive rather than duplicated here. Add your own authors only after agreement. When adding the first real reference, uncomment the two BibTeX lines in main.tex and add an entry to references.bib. The repository is public: do not commit confidential work or material intended for double-blind review; a private/anonymous artifact is a separate step.
+**Public development manuscript, not a submission.** This directory adapts the supplied modified LNCS template (class v2.25, 2026-09-03) into a substantive protocol and verification paper. It retains the provided class, bibliography style and font choices, with six active section files. The manuscript describes the integrated architecture and independent extension targets, includes two architecture/protocol diagrams, a scoped response theorem, proof coverage and the recorded restricted design-gate experiment. Its title and ACoherence working name are editorial suggestions, not an official project rename. The author placeholders remain anonymous, but the public artifact URL identifies the repository: remove identifying links and review applicable conference anonymity requirements before submission. No license has been added; public availability is not an assertion of open-source licensing rights. See [PROVENANCE.md](PROVENANCE.md) for claim-to-source mapping and evidence scope. Add actual authors only after agreement. The inactive sample in Sections/Spare and the original uploaded archive are separate from the paper.
 
 ## Build
 
@@ -11,7 +11,7 @@ cd paper/cav
 latexmk -pdf -file-line-error -halt-on-error -interaction=nonstopmode main.tex
 ```
 
-GitHub Actions **CAV Paper PDF** compiles the scaffold and uploads `cav-paper-pdf` on paper-source changes. **CAV SMT Evidence** runs the five existing documented SMT layers on paper/automation or relevant verification-source changes, validates each recorded outcome and produces a second PDF with the generated results table. Both use read-only permissions; no automatic commits, releases, deployments or Pages. Artifacts expire after 14 days (subject to repository retention policy). Download from the corresponding Actions run. Manual dispatch becomes available when workflows are present on the repository's default branch.
+GitHub Actions **CAV Paper PDF** compiles the manuscript and uploads `cav-paper-pdf` on paper-source changes. **CAV SMT Evidence** runs the five existing documented SMT layers on paper/automation or relevant verification-source changes, validates each recorded outcome and produces a second PDF with the generated results table. Both use read-only permissions; no automatic commits, releases, deployments or Pages. Artifacts expire after 14 days (subject to repository retention policy). Download from the corresponding Actions run. Manual dispatch becomes available when workflows are present on the repository's default branch.
 
 ## Evidence replay
 
@@ -23,6 +23,10 @@ cd paper/cav && latexmk -pdf -file-line-error -halt-on-error -interaction=nonsto
 ```
 
 The runner refuses an existing output directory, records the source commit, source hashes, solver version, report counts and each query/log. It rejects missing/duplicate checks, unexpected responses, `unknown`, failed queries and missing query exports. The table is produced from fresh runs rather than copied from historical records; the proof-output and generated files remain untracked. The five-layer gate does not replace the existing full hierarchy/weak-memory regression, generic theorem checks, mutation experiments or artifact evaluation. Do not describe check counts as counts of theorems or use them alone as evidence of novelty or performance. See `docs/CAV_BOUNDED_PROGRESS_WIP.md` for the research plan and exact historical scope.
+
+## Complete architectural replay
+
+Run `bash paper/cav/scripts/run_full_replay.sh` from a clean checked-out revision for the complete 17-module sweep. The manuscript records 3,202 final expected answers, 27 separately derived conclusions and one initial UNKNOWN that passed upon retry at a larger timeout. See the [compact provenance manifest](evidence/full-replay-2026-12-27.json). The external design experiment is recorded separately, not newly replayed.
 
 ## Branches and rollback
 

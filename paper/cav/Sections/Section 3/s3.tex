@@ -1,12 +1,242 @@
-\section{Evaluation and Limitations}
-\label{sec:evaluation}
-% TODO: add independent benchmark protocols, baselines, negative controls,
-% resource assumptions, measured costs and a claim-by-claim comparison.
-\IfFileExists{generated/evidence.tex}{\input{generated/evidence.tex}}{%
-No fresh SMT results are embedded in this PDF. Run the separate CAV SMT
-Evidence workflow to generate a checked evidence table from the current source.}
+\section{Verification Method}
+\label{sec:verification}
+The Python implementation constructs SMT-LIB transition formulas and invokes
+Z3~\cite{z3}. The proof obligation, rather than a simulator run, is the unit
+of evidence. Let $\theta$ denote legal model parameters, $X$ the symbolic
+state, $I$ an invariant and $T_a$ the transition relation for an action
+schema $a$ with arbitrary acting indices. The checker asks whether
+\begin{align*}
+ &\mathsf{Legal}(\theta)\wedge\mathsf{Init}(X)\wedge\neg I(X),\\
+ &\mathsf{Legal}(\theta)\wedge I(X)\wedge T_a(X,X')\wedge\neg I(X')
+\end{align*}
+are satisfiable. An UNSAT answer establishes the stated implication for those
+parameters and that schema. A separate SAT initialization witness rules out
+one elementary vacuity. Safety is inductive, not bounded execution-depth
+search; witness checks and finite counterexample exploration are reported
+separately. A SAT counterexample to an inductive implication need not be
+reachable from initialization. UNKNOWN and timeouts do not establish validity.
 
-The automated table, when present, covers five existing parameterized
-symbolic proof layers only. Successful checks are local obligations or
-nonvacuity witnesses, not an independent end-to-end hardware or temporal
-refinement proof.
+\subsection{Safety contracts}
+The base invariant includes owner and sharer consistency, unique response
+responsibility, permission and version constraints, well-formed transaction
+phases and pending/grant state. With $W_c$ and $R_c$ denoting writable and
+readable modes on a fixed line, representative consequences are
+\begin{align*}
+  &W_i\Longrightarrow \bigwedge_{j\in\mathcal C,\ j\ne i}\neg R_j,\\
+  &R_i\Longrightarrow v_i=v_{\mathrm{latest}}.
+\end{align*}
+Transient owner, response and grant conditions are part of the actual
+invariant: a mode-only proof would not suffice. At the payload layer a ghost
+map and the published reference memory relate the coherent version to actual
+return data. Store-buffer and mini-ISA checks additionally distinguish
+publication, forwarding, retirement, and a trap from speculative candidate
+computation. The ordinary fixed-size SC experiments remain a separate proof
+target; they do not make the TSO/PSO model sequentially consistent.
+
+\subsection{Pointwise composition and actor-preserving projection}
+The line controller has a symbolic integer $N$ and arrays indexed by core.
+The composed state has nested arrays for fields of each line. Write $\pi_\ell$
+for the projection onto an arbitrary valid line. The global invariant is CPU
+well-formedness together with $I_{\rm line}(\pi_\ell(X))$ for every valid
+$\ell$. For action on line $x$, the checker splits the preservation proof:
+\begin{itemize}
+\item $x=\ell$: check that the concrete action projects to the corresponding
+      legal line action under the invariant;
+\item $x\ne\ell$: check that the observed line is framed; when the action is
+      a shared CPU tick, check a legitimate CPU-idle guard rather than hiding
+      the tick as arbitrary stutter.
+\end{itemize}
+The already checked single-line induction establishes preservation of the
+projected invariant in the first case, while frame equality suffices in the
+second. Since $\ell$ was arbitrary, this establishes the conjunction over
+lines. The argument does not use a fixed cutoff on $N$ or $L$.
+
+A second projection maps the line state to a smaller control model for
+progress. It retains queue, busy, revoke/ack state, owner response state,
+transaction recipient, round-robin pointer and abstract phase. The
+implementation checks equality of pending status, rank, phase and actor-need
+predicates, initial-state correspondence, and that projected steps (including
+idle steps) obey the intended control relation. The actor name is part of
+the projection; untimed simulation alone would not justify a response bound.
+For architectural extensions, projection additionally frames or preserves
+architectural event identity. The proof of a generic lifting from the original
+finite generator to the symbolic schema remains manually audited, not a
+mechanically checked compiler theorem. The symbolic relation itself is the
+specified reference protocol.
+
+\subsection{Proof reuse as a design discipline}
+Modular checking localizes changed premises. For example, replacing single
+acknowledgement acceptance by a batch macro changes the directory transition
+but can retain a client read/store/CAS lemma after proving the new backend's
+invariant and its actual-step correspondence to the same client interface.
+The implementation retains a historical experiment with twelve local client
+lemmas (three operations for each of four cores) reused 84 times across
+seven other accepted configurations, with fresh applicability checks. This is
+not a transfer of arbitrary concrete proofs to a changed transition system.
+
+This discipline also applies to idle-boundary replacement: the prelude must
+preserve the old line invariant and progress projection before the ordinary
+directory action proceeds. Omitting the prelude from the model or assuming
+rank transparency would silently understate interference. For the separate
+multi-TBE target, early monolithic line-induction obligations returned
+UNKNOWN. The implemented fallback checks the raw guard implication,
+same-line projection, off-line frame and original line induction, and records
+the resulting 27 pointwise induction conclusions separately. It does not
+report those derived conclusions as new solver calls. Such decompositions
+are a practical engineering pattern, not a new universal proof calculus.
+
+\section{Parameterized Bounded Response}
+\label{sec:progress}
+\subsection{Ranking and service obligations}
+We analyze an issued command in the reference version-token controller,
+under the bounded-round actor scheduler of Sect.~\ref{sec:model}. Let $c$
+be a target with a pending coherence request, $r$ the directory's
+round-robin pointer, and $d(r,c)=(c-r)\bmod N$. In the control model,
+$P_s\in\{0,\ldots,7\}$ denotes the current phase level:
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+Level & Control situation & Needed service \\
+\midrule
+7 & Revocations/recall in flight & Affected receivers\\
+6 & Both ack and owner response ready & Directory\\
+5 & One response class ready & Directory\\
+4 & Grant ready to send & Directory\\
+3 & Grant in flight & Receiving lane\\
+2 & Protected received grant & Receiving CPU\\
+1 & Directory release due & Directory\\
+0 & Idle, queued work eligible & Directory\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a pending target the checked rank is
+\[
+\rho_c(X)=P_s(X)+\begin{cases}
+ 8(d(r,c)+1), & c\text{ is queued},\\
+ 0, & \text{otherwise}.
+\end{cases}
+\qquad 0\leq\rho_c\leq8N+7.
+\]
+The queue-distance credit pays for transactions ahead of the target; the
+phase credit pays for service of a transaction. Bulk acceptance of ready
+acks is essential to the eight-level abstraction: accepting only one in a
+large ready set can leave the same actor's obligation outstanding at equal
+rank. The abstract service predicate $\Need_a(X)$ identifies an actor whose
+work can discharge the current phase. The solver verifies for all
+pending-to-pending steps and legal actor choices:
+\begin{enumerate}
+\item $\rho_c$ is nonnegative and never increases; some actor is needed while
+      the target remains pending.
+\item When $\rho_c$ stays equal, a previously unneeded actor cannot become
+      needed (stability of discharged obligations).
+\item When $\rho_c$ stays equal, a selected needed actor becomes unneeded
+      after its tick (discharge).
+\end{enumerate}
+Separate formulas establish pending identity, protected departure, prompt
+ask/completion on the busy CPU's selected tick, and legal actor choice. The
+finite minimum-distance lemma and the coverage lifting are explicit
+mathematical premises, not assumptions that a desired request eventually
+wins arbitration.
+
+\begin{lemma}[Round descent]\label{lem:round}
+Suppose a target remains pending through a full actor-coverage round, the
+rank and service properties above hold, and every actor receives a legal
+tick in the round. Its rank decreases by at least one.
+\end{lemma}
+\begin{proof}
+If it did not decrease, nonincrease would make the rank constant throughout.
+When each actor ticks, either it was unneeded, and remains so by stability,
+or its need is discharged by the tick. Stability preserves this absence
+until the end of the round. Every actor has ticked, so none is needed.
+This contradicts the nonempty-need property for a still-pending request.
+The rank is integral, hence a strict decrease is at least one.
+\end{proof}
+
+\begin{theorem}[Response bound in the modeled base controller]
+For arbitrary positive $N,L$, any issued architectural command in the
+symbolic version-token MESI/MOESI model completes within $8N+13$ modeled
+round lengths, provided the stated bounded-coverage scheduler, bulk
+acknowledgement macro, single outstanding command per core, and checked
+identity/protected-grant premises hold. A pending coherence request receives
+its grant within $8N+9$ modeled round lengths.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:round}, each full round in which the same coherence request
+stays pending strictly decreases its rank. If $B=8N+7$, at most $B$ full
+still-pending rounds can occur before the next such round would imply a
+negative rank. An arbitrary start may occur after some actors have already
+ticked; allowing the initial partial round and the grant successor gives
+$B+2=8N+9$. Pending departure is the matching protected grant, not arbitrary
+cancellation. Before a miss is queued, the scheduled busy CPU must ask or
+complete, allowing at most two round lengths. After grant delivery the held
+acknowledgement prevents a competitor revoking the grant before the matching
+CPU completion; allow at most two further round lengths. A hit can finish
+without queueing. The result is $8N+13$. Multi-line projection preserves the
+needed actors and does not suppress their ticks, so the same reasoning
+applies to an arbitrary line independently of $L$ in this round metric.
+\end{proof}
+
+The theorem combines SMT-checked concrete premises and a mathematical trace
+lifting. The supplementary Lean modules machine-check generic rank/need,
+coverage, partial-window and response-composition lemmas, but the complete
+SMT-to-Lean instantiation of the protocol is not present. The result is
+therefore not a native end-to-end Lean certificate for the full architecture.
+
+\paragraph{Metric and assumptions.}
+Uniform bounded coverage is stronger than qualitative fairness. Weak or
+strong fairness alone can allow arbitrarily long finite postponements. With
+$M=N+L+NL$ ticks in a base round, the corresponding serialized upper bound is
+\[
+  (8N+13)(N+L+NL).
+\]
+For example, $N=4,L=3$ gives 45 round lengths, or at most 855 abstract actor
+ticks, not 45 or 855 hardware cycles. The apparent independence of $L$ in
+rounds depends on per-line directories and dedicated receiver lanes;
+a shared physical interconnect or finite buffer network could invalidate the
+service assumption. No bound is asserted for requests before admission.
+
+\subsection{Bounded progress above the controller}
+The hierarchy and memory-ordering layers preserve the original issued-command
+projection, but store-buffer waiting must be included in architectural
+bounds. Let $H=8N+13$. For a tracked live buffered store at position $p$,
+with head-bypass counter $b$, the documented rank $(K+1)p+K-b$ is at most
+$Q(K+1)-1$. Each other publication decreases it strictly; non-publication
+steps preserve the tracked store. An interval before the next publication
+may contain an existing busy command, one optional action and the mandatory
+store dispatch, giving the conservative allowance $3H+6$. Thus the accepted
+store's publication budget is $Q(K+1)(3H+6)$ round lengths. The captured-offer
+latch bounds pre-acceptance as well: an earlier busy command consumes at most
+$H$, at most $Q$ old stores can drain, and each service opportunity costs a
+bounded CPU wait. The common bound is $(Q+1)(H+2)$ from capture; persistent
+external presentation incurs additional capture/earlier-offer waiting. These
+are mathematical liftings of checked local premises, not independent
+mechanized end-to-end temporal proofs or measured workload latencies.
+
+\begin{table}[t]
+\caption{Representative derived bounds, with their start event and scope.
+All entries use abstract round lengths, not physical cycles.}
+\label{tab:bounds}
+\centering\small
+\begin{tabular}{@{}p{0.39\textwidth}p{0.27\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Event to matching completion & Upper bound & Model scope \\
+\midrule
+Pending request to grant & $8N+9$ & Base controller\\
+Issued command to completion & $H=8N+13$ & Base / hierarchy projection\\
+Captured offer to acceptance & $(Q+1)(H+2)$ & Persistent offer frontend\\
+Accepted store to publication & $Q(K+1)(3H+6)$ & TSO/PSO; $K=0$ for TSO\\
+Captured requested eviction to service & $12$ & Idle-boundary prelude\\
+Dispatch including replacement and backend completion & $H+16$ & Capacity model, conditional lifting\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:bounds} records these and two eviction-related budgets. For
+capacity replacement the additional allowance covers the residual active
+transaction, mandatory victim prelude and dispatch tick. The earlier
+$8N+13$ bound starts only after the command issues; using it as the complete
+replacement-inclusive latency would omit a real wait. For the multi-TBE
+backend, reserved-credit and active-command obligations are checked with a
+different coverage clock; the analogous response lifting is conditional and
+pre-credit allocation is not bounded. The VM wrapper has a safety and
+identity check suite but no complete quantitative translation theorem.

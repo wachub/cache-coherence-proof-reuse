@@ -1,29 +1,53 @@
-% Based on the user-supplied modified Springer LLNCS 2.25 template.
+% Based on the supplied modified Springer LLNCS 2.25 template.
 \documentclass[runningheads]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext}
 \usepackage[varvw]{newtxmath}
 \usepackage{graphicx}
-
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\toolname}{\textsc{ACoherence}}
+\newcommand{\codepath}[1]{\texttt{#1}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\Need}{\mathsf{Need}}
 \begin{document}
-\title{Compositional Certificates for Parameterized Bounded Progress in Cache Coherence Protocols}
-\titlerunning{Parameterized Bounded Progress in Cache Coherence}
+\title{An Open Reference Cache-Coherence Protocol with Parameterized SMT Verification}
+\titlerunning{An Open Reference Cache-Coherence Protocol}
 \author{Anonymous Authors}
 \authorrunning{Anonymous Authors}
 \institute{Anonymous affiliation}
 \maketitle
 \begin{abstract}
-Work in progress. This manuscript scaffold is for investigating compositional
-SMT-checkable certificates for bounded progress in parameterized coherence
-controllers. The eventual abstract will state the established results,
-assumptions and evaluation rather than planned results.
-\keywords{Cache coherence \and SMT \and Bounded progress \and Compositional verification}
+Developing cache-coherence controllers requires reasoning about concurrent
+transactions, data consistency, memory ordering and the progress of individual
+requests. We present \toolname, a publicly available reference protocol family
+and verification framework based on executable symbolic transition systems.
+The integrated model supports directory-based MESI/MOESI, arbitrary positive
+core and line counts, configurable write-back/write-through backing levels,
+bounded TSO/PSO store buffers, an explicitly defined instruction set,
+dependency-aware speculative execution, and finite direct-mapped private
+caches. Independent extensions model credit-reserved multiple transactions
+and a virtual-memory frontend with a finite TLB and protection. Verification
+uses SMT-checked symbolic induction, actor-preserving projection and a bounded
+rank with stable service obligations. Under the reference controller's
+bounded-round scheduler and dedicated logical receiver lanes, an issued
+command completes within $8N+13$ modeled round lengths for $N$ cores,
+independent of the number of cache lines. We report the verification coverage,
+reproducible solver evidence, and a restricted policy-selection experiment
+illustrating proof reuse and rejection of a starvation-inducing design.
+The results concern the stated abstract models; they do not establish full
+instruction-set or RTL refinement, or physical latency guarantees.
+\keywords{Cache coherence \and SMT \and Parameterized verification \and Bounded progress \and Memory ordering}
 \end{abstract}
 
 \input{Sections/Section 1/s1.tex}
 \input{Sections/Section 2/s2.tex}
 \input{Sections/Section 3/s3.tex}
-% Uncomment together after adding the first real citation.
-% \bibliographystyle{splncs04}
-% \bibliography{references}
+\input{Sections/Section 4/s4.tex}
+\input{Sections/Section 5/s5.tex}
+\input{Sections/Section 6/s6.tex}
+\bibliographystyle{splncs04}
+\bibliography{references}
 \end{document}
