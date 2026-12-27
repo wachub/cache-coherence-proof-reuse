@@ -1,0 +1,97 @@
+{
+  "source_commit": "b9e8ca55b87bc63c7ccee626c298b70f7ac78cf3",
+  "render_commit": "b9e8ca55b87bc63c7ccee626c298b70f7ac78cf3",
+  "replay_mode": "fresh",
+  "source_run_url": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/52103187167",
+  "proved_at_utc": "2026-12-27T11:42:06.047257+00:00",
+  "cache_key": "f1703b950751796f30f7bd3e576b61bfe2c991227f957d14e470334c399cc5fb",
+  "input_fingerprint": {
+    "schema": 1,
+    "sources": {
+      ".github/workflows/cav-paper.yml": "a6246922f6e065794f8c676caa775fc41430c220fc19cad98c9412d7cd5ea669",
+      "paper/cav/scripts/collect_evidence.py": "d6c87043de9bd91ee7e134be2cdc89f51059053a84bdd8496400acc1ef6a9c04",
+      "paper/cav/scripts/evidence_cache.py": "6bde0b6d9b9c7e8a2c586e4070ae636431129c8ba2f3b820ae976915ce584e6b",
+      "paper/cav/scripts/run_evidence.sh": "59b9e8ead855abf6542c2d1d4eec6f07e1d3d6ec7815e82ea20c28a3d9a0ed70",
+      "tools/parameterized_bridge.py": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8",
+      "tools/parameterized_capacity.py": "e404475132db0e7733c743fd4802ff7f45f325dcc91d151b5e50fd929be7307c",
+      "tools/parameterized_eviction.py": "6f8d3088086fe88f470e74047d9d63e6fe56f815c932d3c1a90b967debe5ac8e",
+      "tools/parameterized_eviction_service.py": "0904cd66ffb68a77912aa4a3824e52b30e38e732dafeef681e294ab7ae382869",
+      "tools/parameterized_hierarchy.py": "e72b9f735627c8cd130490816d79a861832b06728daa1bc53d58ee400d12ff7d",
+      "tools/parameterized_instruction.py": "0d0055ad77026e1a52ee9638f692a1a56ee3d2a866ab63dfdc16e262ea43e114",
+      "tools/parameterized_line.py": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972",
+      "tools/parameterized_miniisa.py": "1b3c1f3fdaa3b3e12383ddb4f9cec2b2ed7571355bd271ff392d74e5c6f47b56",
+      "tools/parameterized_multiline.py": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df",
+      "tools/parameterized_progress.py": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e",
+      "tools/parameterized_refinement.py": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3",
+      "tools/parameterized_rob.py": "a1d9f27df4ce0ecf72e81c06b3f9ede12aea182950894ec4c7e97bc280d4db81",
+      "tools/parameterized_speculative_backend.py": "a906eb6e037f182903e22eea857862587dedcdbc952bd406e75218f713f815a0",
+      "tools/parameterized_tbe.py": "a7e2eb4262860a1ec3fa017f1fb6c4c7c82fc743f0d0d4602938db35ae4405b8",
+      "tools/parameterized_tbe_clock.py": "4e1c55aa25a27a9f709e009a9f6facffcdcb078d560e807fb85a5d462f492126",
+      "tools/parameterized_virtual_memory.py": "b51abe1c3055ab668b591632d095c0f352758621dfe604ef881be96350a8ace2",
+      "tools/parameterized_weak_memory.py": "30327a85b2b9499eb81b8b85b0b689facf4ba2ab772f4f5b3a58b3a8eebc3745"
+    },
+    "solver": {
+      "version": "4.8.12.0",
+      "sha256": "730694c87a99a1e512562bd36d005c121610531c146e4317be0e1a8d53882b18"
+    },
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "system": "Linux",
+    "timeout_ms_per_query": 30000
+  },
+  "solver": "4.8.12.0",
+  "timeout_ms_per_query": 30000,
+  "scope": "Five parameterized layers; not full system or independent temporal proof",
+  "layers": [
+    {
+      "layer": "progress",
+      "label": "Control rank",
+      "sat": 1,
+      "unsat": 195,
+      "checks": 196,
+      "source": "tools/parameterized_progress.py",
+      "source_sha256": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e"
+    },
+    {
+      "layer": "bridge",
+      "label": "Guard bridge",
+      "sat": 0,
+      "unsat": 13,
+      "checks": 13,
+      "source": "tools/parameterized_bridge.py",
+      "source_sha256": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8"
+    },
+    {
+      "layer": "line",
+      "label": "Line induction",
+      "sat": 0,
+      "unsat": 26,
+      "checks": 26,
+      "source": "tools/parameterized_line.py",
+      "source_sha256": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972"
+    },
+    {
+      "layer": "refinement",
+      "label": "Actor projection",
+      "sat": 0,
+      "unsat": 35,
+      "checks": 35,
+      "source": "tools/parameterized_refinement.py",
+      "source_sha256": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3"
+    },
+    {
+      "layer": "multiline",
+      "label": "Multi-line and clock",
+      "sat": 1,
+      "unsat": 203,
+      "checks": 204,
+      "source": "tools/parameterized_multiline.py",
+      "source_sha256": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df"
+    }
+  ],
+  "total": {
+    "sat": 2,
+    "unsat": 472,
+    "checks": 474
+  }
+}
