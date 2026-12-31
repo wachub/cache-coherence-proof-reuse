@@ -116,3 +116,5 @@ proof gate for the same frozen architecture is constructive totality of the
 actual scheduled outer transition followed by tagged architectural
 completion with explicit bounds and endpoints. Do not expand the controller
 to address that proof gap.
+
+**Follow-up (2026-12-31, C27):** [constructive scheduled actor-totality](FROZEN_CONSTRUCTIVE_TOTALITY.md) is now closed on the same frozen controller. The end-to-end tagged architectural bounded-response theorem remains open.
