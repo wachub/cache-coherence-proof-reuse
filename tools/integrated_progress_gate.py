@@ -122,7 +122,7 @@ def main():
     p.add_argument('--check-existing',action='store_true');p.add_argument('--jobs',type=int,default=5);p.add_argument('--timeout-ms',type=int,default=10000)
     a=p.parse_args();root=a.work_dir.resolve();root.mkdir(parents=True,exist_ok=True)
     if a.check_existing:
-        dirs=['progress-bridge-final','progress-episode','progress-episode2','progress-head-id','progress-enqueue-final','progress-publication','progress-clock']
+        dirs=['progress-all'] if (root/'progress-all'/'summary.json').exists() else ['progress-bridge-final','progress-episode','progress-episode2','progress-head-id','progress-enqueue-final','progress-publication','progress-clock']
     else:
         dirs=['progress-all'];src=Path(__file__).parent
         def run(script,d,extra=(),timeout=None):
