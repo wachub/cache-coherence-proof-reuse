@@ -77,10 +77,12 @@ required service opportunity.
 The scheduler implements bounded coverage using visitation masks: each
 of $N$ CPU actors, $L$ directory actors and $NL$ receiver-lane actors ticks
 once in a complete modeled round, in arbitrary order. Each tick executes a
-permitted transition or a legal idle action. A mask is reset after all actors
-have ticked. Optional fresh issues may be delayed by the environment; a
-mandatory service action cannot be bypassed by such optional work. A round
-is not a processor clock cycle.
+permitted transition or a legal idle action; repeated visits within a round
+are forbidden. A mask is reset after all actors have ticked. The integrated
+totality theorem in Sect.~\ref{sec:verification} proves that every unseen
+actor has a successor. Optional fresh issues in the offer frontend may be
+delayed; the architectural mini-ISA decodes the next head internally and
+mandatory service cannot be bypassed. A round is not a processor clock cycle.
 
 The hierarchy adds $D$ resident shared backing levels and one memory level.
 Individual backing links have WB/WT policies; dirty private WB ownership may
@@ -135,7 +137,8 @@ computed values depending on a mispredicted result are invalidated.
 Speculative read misses use the actual coherence backend: issue, directory
 service, delivery and protected completion. The result is delivered privately
 to the original ROB entry and is validated again at architectural retirement.
-Speculative stores and CAS do not publish before retirement. To bound
+Speculative stores and CAS do not issue speculative writes to the backend;
+store publication follows architectural acceptance. To bound
 interference the model permits one outstanding coherence command per core,
 at most one speculative miss per architectural head, and speculative miss
 issue only with an empty committed store buffer and no pending architectural

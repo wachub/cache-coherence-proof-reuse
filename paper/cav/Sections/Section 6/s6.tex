@@ -2,25 +2,29 @@
 \label{sec:conclusion}
 The reference architecture intentionally chooses tractable service contracts:
 per-line serialization, bounded actor coverage, dedicated logical lanes and
-atomic aggregate directory/backing operations. The scheduler supplies an
-explicit progress assumption but is not derived from a fabricated or
-physically timed interconnect. Shared finite network buffers, arbitrary
+atomic aggregate directory/backing operations. The scheduler is part of the transition semantics, with constructive
+actor totality checked on the integrated model; its coverage is not
+derived from a physically timed interconnect. Shared finite network buffers, arbitrary
 backpressure, transaction cancellation, finite-width data/version arithmetic,
 set-associative/finite shared-cache capacity and dynamic page-table revocation
 need fresh specification and verification. The integrated mini-ISA is not a
 commercial ISA; the VM and multi-TBE branches are separately verified
 extensions, not features of one fully checked processor. The checker
-validates SMT obligations under its emitted model semantics. Solver results,
-source/schema correspondence, model adequacy, and mathematical lifting
-are different parts of the trust argument. Neither a successful regression
-nor generic Lean lemmas establish fully mechanized source-to-RTL refinement.
+validates SMT obligations under the emitted model semantics. The concrete
+SMT premises and budget inductions are checked; the end-to-end trace
+composition is mathematical rather than a single independently kernel-checked
+theorem. Solver UNSAT certificates are not independently checked. Generic
+Lean lemmas do not instantiate the entire architecture. Neither the older
+fixed-core payload/speculative-write model nor full SC/TSO/PSO trace
+refinement, commercial ISA or source-to-RTL refinement follows.
 No claim of an open-source license, hardware timing closure, side-channel
 security, or quantitative advantage over existing tools is established by
 this study alone.
 
-\toolname\ nonetheless provides a concrete protocol family with explicit
-state and scheduling semantics, an integrated architecture of substantial
-scope, and reproducible parameterized safety and progress obligations. A
+\toolname\ provides one frozen integrated architecture with explicit
+state and scheduling semantics, inductive safety, constructive deadlock
+freedom, and worst-case architectural head and coherent store-publication
+bounds for arbitrary legal finite sizes. A
 central design principle is that permission/data invariants, architectural
 identity and progress service assumptions must all survive a protocol change.
 Actor-preserving projections and local obligation replay make that principle

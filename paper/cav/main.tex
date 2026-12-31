@@ -13,32 +13,33 @@
 \newcommand{\Nat}{\mathbb{N}}
 \newcommand{\Need}{\mathsf{Need}}
 \begin{document}
-\title{An Open Reference Cache-Coherence Protocol with Parameterized SMT Verification}
-\titlerunning{An Open Reference Cache-Coherence Protocol}
+\title{An Open Reference Cache-Coherence Architecture with Parameterized Bounded Progress}
+\titlerunning{Parameterized Bounded Progress in a Cache-Coherence Architecture}
 \author{Anonymous Authors}
 \authorrunning{Anonymous Authors}
 \institute{Anonymous affiliation}
 \maketitle
 \begin{abstract}
-Developing cache-coherence controllers requires reasoning about concurrent
-transactions, data consistency, memory ordering and the progress of individual
-requests. We present \toolname, a publicly available reference protocol family
-and verification framework based on executable symbolic transition systems.
-The integrated model supports directory-based MESI/MOESI, arbitrary positive
-core and line counts, configurable write-back/write-through backing levels,
-bounded TSO/PSO store buffers, an explicitly defined instruction set,
-dependency-aware speculative execution, and finite direct-mapped private
-caches. Independent extensions model credit-reserved multiple transactions
-and a virtual-memory frontend with a finite TLB and protection. Verification
-uses SMT-checked symbolic induction, actor-preserving projection and a bounded
-rank with stable service obligations. Under the reference controller's
-bounded-round scheduler and dedicated logical receiver lanes, an issued
-command completes within $8N+13$ modeled round lengths for $N$ cores,
-independent of the number of cache lines. We report the verification coverage,
-reproducible solver evidence, and a restricted policy-selection experiment
-illustrating proof reuse and rejection of a starvation-inducing design.
-The results concern the stated abstract models; they do not establish full
-instruction-set or RTL refinement, or physical latency guarantees.
+We present \toolname, an executable symbolic reference architecture integrating
+directory-based MESI/MOESI, a resident WB/WT hierarchy, bounded TSO/PSO
+store buffers, a mini-ISA, a finite reorder buffer, actual speculative reads
+and finite direct-mapped private L1 caches. For arbitrary legal finite
+configuration sizes, we establish an inductive invariant over all 87 actual
+scheduled transition variants and constructive successor existence for every
+unseen scheduler actor. Together with actor-preserving rank refinement
+and checked episode budgets, these yield end-to-end bounded progress:
+every nonhalted architectural head retires or synchronously traps within
+$H=(Q+3)(8N+13)+17Q+75$ round lengths, and every accepted buffered store
+publishes its matching payload within $V=Q(K+1)(24N+110)$ round lengths,
+where $N$ is the core count, $Q$ the buffer capacity and $K$ the PSO bypass cap.
+A round has $N+L+NL+LD$ abstract actor ticks for $L$ lines and $D$ backing
+levels. The evidence comprises source-bound SMT checks of the concrete
+premises and arithmetic/ghost induction, composed by explicit mathematical
+trace arguments, not a single independently kernel-checked theorem.
+Separate VM and multi-transaction extensions and a restricted policy-selection
+experiment illustrate the scope and reuse of the verification framework.
+The bounds are for the frozen abstract architecture, not physical cycles,
+full ISA or memory-model refinement, or RTL.
 \keywords{Cache coherence \and SMT \and Parameterized verification \and Bounded progress \and Memory ordering}
 \end{abstract}
 

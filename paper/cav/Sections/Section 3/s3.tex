@@ -33,6 +33,60 @@ publication, forwarding, retirement, and a trap from speculative candidate
 computation. The ordinary fixed-size SC experiments remain a separate proof
 target; they do not make the TSO/PSO model sequentially consistent.
 
+\subsection{Integrated induction and constructive totality}
+\label{sec:integrated}
+Fix the executable relation \codepath{parameterized\_capacity.py}:
+its \texttt{full\_initial()} and scheduled \texttt{transition()} at controller
+revision \texttt{f1f324d4}. Let $A$ be the legal static context of
+Table~\ref{tab:params} restricted to the integrated model. Let $I$ conjoin
+eleven families: CPU well-formedness, store buffer, architectural
+instruction/ticket/speculation, ROB, private capacity, retained replacement
+plan, coherence, backing/WT currency, reference payload, eviction interface,
+and the non-full scheduler mask. Pointwise families quantify over all valid
+core or line indices.
+
+\begin{theorem}[Integrated invariant induction]\label{thm:induction}
+For every legal configuration, $A\land\mathsf{Init}(X)\Rightarrow I(X)$
+and $A\land I(X)\land T(X,a,X')\Rightarrow I(X')$ for all legal actors
+and successors. Thus $I$ holds in every reachable state.
+\end{theorem}
+\begin{proof}
+The verifier reconstructs the exact disjunction of 87 cases: 77 normal
+variants, one speculative issue, three speculative backend cases, four
+replacement start-wait cases, wait and flush. It checks equality with
+the actual scheduled relation, 11 initial implications and all
+$87\cdot11=957$ case/family implications at arbitrary valid observed
+indices. Difficult retained-plan goals use only globally implied
+invariant instances. Five directory goals are discharged by factorization
+into the capacity prelude, requested-eviction prelude and ordinary
+backend step, with checked intermediate invariants, wiring and off-line
+frames. The final coverage gate rejects any uncovered goal. Induction on
+finite trace length yields the claim.
+\end{proof}
+
+\begin{theorem}[Constructive scheduled totality]\label{thm:totality}
+For every $X$ satisfying $A\land I(X)$ and every valid unseen actor $a$,
+there exist legal inputs, auxiliary arrays and a successor $X'$ with
+$T(X,a,X')$. In particular, every reachable state has a successor.
+\end{theorem}
+\begin{proof}
+For each of the 87 actual disjuncts the gate extracts assignments for every
+next-state field and applicable intermediate array. Acyclic dependencies
+give explicit witnesses; 60 remaining post-dependent constraints are
+checked under these assignments. Guard-coverage implications check all
+actor classes, including the two nested directory preludes and actual
+CPU waiting/resumption and speculative cases. Finite-prefix induction
+with checked base/step implications gives the youngest eligible forwarding
+index when one exists. The non-full mask ensures at least one unseen actor.
+Theorem~\ref{thm:induction} preserves $I$ after all selected steps, so this
+argument applies at every reachable state.
+\end{proof}
+
+This is transition-system deadlock freedom, with legal idle ticks counted.
+It also ensures that no choice of unseen actor can prevent a round from
+finishing. It does not in itself exclude a pending request that never
+completes; the response theorem below supplies that stronger guarantee.
+
 \subsection{Pointwise composition and actor-preserving projection}
 The line controller has a symbolic integer $N$ and arrays indexed by core.
 The composed state has nested arrays for fields of each line. Write $\pi_\ell$
@@ -59,10 +113,9 @@ predicates, initial-state correspondence, and that projected steps (including
 idle steps) obey the intended control relation. The actor name is part of
 the projection; untimed simulation alone would not justify a response bound.
 For architectural extensions, projection additionally frames or preserves
-architectural event identity. The proof of a generic lifting from the original
-finite generator to the symbolic schema remains manually audited, not a
-mechanically checked compiler theorem. The symbolic relation itself is the
-specified reference protocol.
+architectural event identity. Correspondence to the historical fixed-core payload/speculative-write
+Python model has not been mechanically established. The symbolic relation
+itself is the specified reference architecture.
 
 \subsection{Proof reuse as a design discipline}
 Modular checking localizes changed premises. For example, replacing single
@@ -135,9 +188,10 @@ pending-to-pending steps and legal actor choices:
 \end{enumerate}
 Separate formulas establish pending identity, protected departure, prompt
 ask/completion on the busy CPU's selected tick, and legal actor choice. The
-finite minimum-distance lemma and the coverage lifting are explicit
-mathematical premises, not assumptions that a desired request eventually
-wins arbitration.
+finite minimum-distance lemma follows by finite-prefix induction
+with checked base/step obligations and an actual start-guard implication.
+Coverage follows from the scheduler and Theorem~\ref{thm:totality}; neither
+assumes that a desired request eventually wins arbitration.
 
 \begin{lemma}[Round descent]\label{lem:round}
 Suppose a target remains pending through a full actor-coverage round, the
@@ -177,66 +231,165 @@ needed actors and does not suppress their ticks, so the same reasoning
 applies to an arbitrary line independently of $L$ in this round metric.
 \end{proof}
 
-The theorem combines SMT-checked concrete premises and a mathematical trace
-lifting. The supplementary Lean modules machine-check generic rank/need,
-coverage, partial-window and response-composition lemmas, but the complete
-SMT-to-Lean instantiation of the protocol is not present. The result is
-therefore not a native end-to-end Lean certificate for the full architecture.
-
-\paragraph{Metric and assumptions.}
-Uniform bounded coverage is stronger than qualitative fairness. Weak or
-strong fairness alone can allow arbitrarily long finite postponements. With
-$M=N+L+NL$ ticks in a base round, the corresponding serialized upper bound is
+\subsection{Lifting to the actual integrated scheduler}
+The integrated clock has
 \[
-  (8N+13)(N+L+NL).
+  M=N+L+NL+LD
 \]
-For example, $N=4,L=3$ gives 45 round lengths, or at most 855 abstract actor
-ticks, not 45 or 855 hardware cycles. The apparent independence of $L$ in
-rounds depends on per-line directories and dedicated receiver lanes;
-a shared physical interconnect or finite buffer network could invalidate the
-service assumption. No bound is asserted for requests before admission.
+abstract ticks per round (denoted $T$ in the replay report).
+The mask permits exactly one visit of every actor per round and resets
+only at full visitation. Theorem~\ref{thm:totality} supplies actual legal
+successors for all those choices. Hence a maximal initialized trace is
+infinite, a round boundary is at most $M$ ticks away, and any specified
+actor ticks within $2M$ ticks of an arbitrary observation. No additional
+external fairness hypothesis is needed. The model itself restricts
+schedules more strongly than weak or strong fairness.
 
-\subsection{Bounded progress above the controller}
-The hierarchy and memory-ordering layers preserve the original issued-command
-projection, but store-buffer waiting must be included in architectural
-bounds. Let $H=8N+13$. For a tracked live buffered store at position $p$,
-with head-bypass counter $b$, the documented rank $(K+1)p+K-b$ is at most
-$Q(K+1)-1$. Each other publication decreases it strictly; non-publication
-steps preserve the tracked store. An interval before the next publication
-may contain an existing busy command, one optional action and the mandatory
-store dispatch, giving the conservative allowance $3H+6$. Thus the accepted
-store's publication budget is $Q(K+1)(3H+6)$ round lengths. The captured-offer
-latch bounds pre-acceptance as well: an earlier busy command consumes at most
-$H$, at most $Q$ old stores can drain, and each service opportunity costs a
-bounded CPU wait. The common bound is $(Q+1)(H+2)$ from capture; persistent
-external presentation incurs additional capture/earlier-offer waiting. These
-are mathematical liftings of checked local premises, not independent
-mechanized end-to-end temporal proofs or measured workload latencies.
+For all 87 outer cases, checked implications establish actual-to-backend
+and actor/clock correspondence. Both atomic eviction preludes preserve the
+rank projection and its intermediate invariants. Off-line CPU steps project
+to legal CPU ticks, while unrelated directory, receiver and backing ticks
+frame the observed line. The projected pending identity and busy-command
+opcode/target are preserved. The base theorem therefore bounds an already
+busy backend command by $B=8N+13$ round lengths in the integrated model,
+including speculative reads and buffer drains.
+
+A retained replacement plan incurs a separate wait. The victim line's
+active transaction has residual rank at most seven; the round-descent
+argument with partial-window slack bounds release by nine round lengths.
+Only a directory start makes an idle line active; the next directory tick
+($\leq 2M$) invalidates the conflicting victim in the capacity prelude
+before such a start. The victim cannot become resident again while the
+plan persists. The next selected CPU tick ($\leq 2M$) issues the exact
+retained target. Thus any already waiting plan exits within
+$W=9+2+2=13$ round lengths. A drain may retire a head at this exit;
+only persistent waiting is required to frame the head.
+
+\subsection{End-to-end architectural bounded progress}
+Define
+\begin{align*}
+ H &=(Q+3)(8N+13)+17Q+75,\\
+ U &=24N+110,\qquad V=Q(K+1)U .
+\end{align*}
+All quantification below is over legal finite configurations of
+Theorem~\ref{thm:induction} and maximal legal initialized traces of the
+same frozen architecture.
+
+\begin{theorem}[Bounded architectural head retirement/trap]
+\label{thm:head}
+At any reachable observation $t$, for any nonhalted core $c$, its current
+architectural head retires or takes its synchronous trap by $t+HM$.
+Writing $e_c$ for the sum of its retirement and trap counters, there is
+$1\leq d\leq HM$ with $e_c(X_{t+d})>e_c(X_t)$. Until the first event,
+the head's dynamic ID, PC, registers and event counters are unchanged;
+the first event advances exactly one counter for that head.
+\end{theorem}
+\begin{proof}
+Consider a finite prefix in which the selected head does not advance.
+Partition its core's states into idle, replacement-waiting, drain-busy,
+architectural-busy and speculative-busy episodes. Actual-case contracts
+preserve head identity, make the committed-buffer length nonincreasing,
+decrement it on each completed drain, and prevent replenishment of the
+one-per-head speculation credit. A busy architectural completion advances
+the head. Exiting a wait issues the retained backend command. At an
+interior idle CPU tick with no head event or new wait/issue, a nonnegative
+stage rank initially at most three strictly decreases.
+
+The checked ghost-counter base/step induction bounds the number of
+drain-busy episodes by $Q+1$ (at most $Q$ completions and one possibly
+unfinished), architectural-busy episodes by one and speculative-busy
+episodes by one. There are at most $Q+4$ waits (each exited wait accounts
+for a busy episode), at most $2Q+8$ idle episodes (at most the sum of
+busy and waiting episodes plus one), and at most three interior idle
+CPU stage drops. Each busy or waiting episode, even one already underway
+at $t$, costs at most $BM$ or $WM$. Every idle piece until its next CPU
+tick or category exit costs at most $2M$. Including the final partial
+episode, a prefix without the event has length bounded by
+\[
+  [(Q+3)B+(Q+4)W+2(2Q+11)]M .
+\]
+Adding $M$ strict endpoint slack and substituting $B,W$ gives $HM$.
+The arithmetic and actual-case-to-ghost-step implications are checked;
+finite induction on the prefix establishes the episode counts. Since
+maximal traces cannot end before this deadline, the same head has the
+specified event.
+\end{proof}
+
+\begin{theorem}[Bounded tagged coherent publication]\label{thm:store}
+Every accepted store live in the buffer at reachable observation $t$
+publishes its same ticket, address and payload to coherent reference
+memory by $t+VM$, even if its core halts. If the head in
+Theorem~\ref{thm:head} retires by enqueueing a store, that store publishes
+within $(H+V)M$ ticks of the head observation.
+\end{theorem}
+\begin{proof}
+While a buffer stays nonempty without publication, the optional-service
+credit cannot replenish; a new non-drain issue consumes it. A drain
+completion is a publication. The checked episode budget is consequently
+at most three busy episodes (one drain, one initially busy non-drain,
+one further optional non-drain), four waits, eight idle episodes and
+one interior idle credit spend. The argument includes halted cores.
+The no-publication prefix is at most $(3B+4W+18)M$; with endpoint slack,
+$U=3B+4W+19=24N+110$.
+
+For the live observed store at position $p$ with bypass counter $b$,
+the rank $(K+1)p+K-b$ lies in $[0,Q(K+1)-1]$. Every other publication
+strictly lowers it and non-publication steps preserve the rank. Checked
+compaction obligations track the exact ticket, address and data at
+the adjusted live position; the matching publication removes the
+ticket and writes its authoritative payload to the reference line.
+While that ticket remains live, the buffer is nonempty, so a publication
+occurs within every $UM$ window. Rank descent implies at most
+$Q(K+1)$ publications, including its own. This gives $VM$.
+The checked enqueue contract links the retiring store to precisely that
+ticket, yielding $(H+V)M$ for a head that retires by enqueue.
+\end{proof}
 
 \begin{table}[t]
-\caption{Representative derived bounds, with their start event and scope.
-All entries use abstract round lengths, not physical cycles.}
+\caption{Guaranteed endpoints on the frozen integrated architecture.
+Round lengths are abstract; multiply by $M=N+L+NL+LD$ for actor ticks.}
 \label{tab:bounds}
 \centering\small
-\begin{tabular}{@{}p{0.39\textwidth}p{0.27\textwidth}p{0.24\textwidth}@{}}
+\begin{tabular}{@{}p{0.51\textwidth}p{0.39\textwidth}@{}}
 \toprule
-Event to matching completion & Upper bound & Model scope \\
+Start to matching event & Round-length bound\\
 \midrule
-Pending request to grant & $8N+9$ & Base controller\\
-Issued command to completion & $H=8N+13$ & Base / hierarchy projection\\
-Captured offer to acceptance & $(Q+1)(H+2)$ & Persistent offer frontend\\
-Accepted store to publication & $Q(K+1)(3H+6)$ & TSO/PSO; $K=0$ for TSO\\
-Captured requested eviction to service & $12$ & Idle-boundary prelude\\
-Dispatch including replacement and backend completion & $H+16$ & Capacity model, conditional lifting\\
+Pending request to grant & $8N+9$\\
+Already-busy backend command to completion & $B=8N+13$\\
+Retained replacement wait to issue & $W=13$\\
+Nonhalted architectural head to retire/trap & $H=(Q+3)B+17Q+75$\\
+Nonempty buffer to next publication & $U=24N+110$\\
+Live accepted store to coherent publication & $V=Q(K+1)U$\\
+Head retiring by enqueue to coherent publication & $H+V$\\
 \bottomrule
 \end{tabular}
 \end{table}
-Table~\ref{tab:bounds} records these and two eviction-related budgets. For
-capacity replacement the additional allowance covers the residual active
-transaction, mandatory victim prelude and dispatch tick. The earlier
-$8N+13$ bound starts only after the command issues; using it as the complete
-replacement-inclusive latency would omit a real wait. For the multi-TBE
-backend, reserved-credit and active-command obligations are checked with a
-different coverage clock; the analogous response lifting is conditional and
-pre-credit allocation is not bounded. The VM wrapper has a safety and
-identity check suite but no complete quantitative translation theorem.
+
+Table~\ref{tab:bounds} distinguishes the two architectural endpoints.
+HALT itself retires; an already halted core has no next head, but a
+live store still has a publication guarantee. A faulting store may trap
+instead of publishing. CAS may fail its comparison; fences and CAS
+wait for the specified buffer drainage, not DRAM persistence.
+The guarantees neither require program termination nor promise completion
+of optional younger wrong-path operations. The bounds are conservative
+worst-case counts, not measured or tight latencies. Even when the round
+bound is independent of $L,D$, the tick bound scales with them.
+Earlier captured-offer bounds belong to the separate intermediate
+frontend; the independent multi-TBE and VM targets do not inherit these
+integrated deadlines.
+
+\paragraph{Verification and trust boundary.}
+Theorems~\ref{thm:induction}--\ref{thm:store} combine source-bound Z3 results
+for the actual transition obligations, checked intermediate implications
+and arithmetic/ghost induction with explicit mathematical reasoning
+about finite traces and bounded intervals. The verifier checks exact
+query identity, result and source fingerprints, and fails closed on
+uncovered obligations. No unchecked architecture-specific response
+premise or extra scheduler fairness assumption is introduced. However,
+the temporal composition is not independently kernel checked for this
+concrete model, the SMT encoding/source correspondence is trusted
+software, and Z3 UNSAT proof objects are not independently replayed.
+The supplementary Lean library checks generic rank/Need and response
+composition lemmas, not the entire concrete theorem. Merely importing
+solver results as axioms into Lean would check composition conditional on
+those premises, not independently certify their validity.

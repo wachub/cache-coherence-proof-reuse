@@ -15,11 +15,10 @@ expected solver answers, including SAT nonvacuity and policy controls, and
 27 separately derived multi-TBE induction conclusions. Subsequent repository
 changes before the paper baseline did not modify these parameterized proof
 runners. The table groups queries by the module that generated them; rows
-are not independent end-to-end theorems. The capacity audit specifically
-checks three capacity properties across all 77 normal action variants (346
-checks), rather than only representative backend actions. This closes that
-coverage gap but does not prove general successor completeness or complete
-architectural refinement.
+are not independent end-to-end theorems. The historical capacity audit checked three properties across all 77
+normal variants (346 checks); it is superseded for integrated induction
+and totality by the stronger exact-transition gates below, not by an
+assumption of complete architectural refinement.
 
 \begin{table}[t]
 \caption{Recorded complete regression. Independent targets share some
@@ -55,6 +54,13 @@ timeouts, counts and initial failure are recorded in the paper's replay
 manifest. This illustrates solver sensitivity: the failed attempt is evidence
 of an inconclusive run, not a protocol failure and not a proof.
 
+A fresh 17-module regression on the identical frozen source during the
+integrated-induction task again passed 3,181 UNSAT and 21 expected SAT
+checks, plus 27 derived TBE conclusions. Two legacy plan queries initially
+timed out and passed exact retries at 60 s. The later totality and bounded
+progress tasks reused this source-identical regression rather than claiming
+another full run.
+
 The five-layer base chain was independently replayed on GitHub Actions at
 revision \texttt{9c85483b} and returned 472 UNSAT results and two expected SAT
 initialization witnesses. The artifact retains the solver version, source
@@ -65,9 +71,51 @@ for identical proof sources, solver binary and replay inputs; it identifies
 the original proof revision and labels reused outcomes as cached.
 A LaTeX-only build does not claim a fresh solver run.
 \IfFileExists{generated/evidence.tex}{\input{generated/evidence.tex}}{%
-The automatically generated per-layer table is included when the SMT-evidence
-workflow is used; the immutable historical coverage is given in
+The automatically generated five-layer table is included when the original
+SMT-evidence workflow is used; the recorded regression appears in
 Table~\ref{tab:coverage}.}
+This paper-build replay covers the five-layer base chain, not the new
+integrated theorem premises.
+
+\subsection{Frozen integrated proof coverage}
+The three new gates (C26--C28) were executed on the unchanged symbolic
+architecture using Z3 4.13.3.0. The proof/evidence revision
+\texttt{3f94860e} is separate from the manuscript branch and changes no
+\codepath{parameterized\_*.py} model source relative to
+\texttt{f1f324d4}. Table~\ref{tab:frozen} reports the primary obligation
+inventory, not a sum of distinct solver invocations or theorems.
+
+\begin{table}[t]
+\caption{Recorded integrated gates on the frozen source. Supporting checks
+are reported separately; all primary obligations have a closed route.}
+\label{tab:frozen}
+\centering\small
+\begin{tabular}{@{}p{0.29\textwidth}rp{0.52\textwidth}@{}}
+\toprule
+Gate & Primary & Final coverage\\
+\midrule
+C26: invariant induction & 969 & 11 init, 957 preservation, 1 expected SAT
+witness; 37 decomposition checks\\
+C27: constructive totality & 108 & 106 UNSAT, 2 expected SAT controls;
+87 acyclic successor witnesses\\
+C28: bounded progress & 2,492 & 2,475 direct UNSAT, 17 closed by
+decomposition; 29 resolution/bridge and 19 budget/ghost checks\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For C26, all 20 initial UNKNOWN results were resolved: 12 exact retries,
+three reduced plan obligations under the proved invariant and five
+directory factorizations. C27 covers every actor guard and explicit
+post-state witness; expected SAT controls are an initialized HALT successor
+and a mutant omitting its variant. C28 additionally replayed the abstract
+rank (196 expected results), active eviction module (126, including
+66 active-rank checks) and local refinement (35, with one exact
+60-second retry). The primary progress inventory includes fresh clock
+checks. Initial SAT failures in weakened contexts and UNKNOWN attempts
+are retained; no SAT/UNKNOWN is accepted as proving a final validity goal.
+The stronger conclusions are theorems about symbolic parameters, not
+extrapolations from the SAT witness sizes.
 
 \subsection{A restricted external policy-selection experiment}
 The artifact also includes a small design gate for an independently sourced
@@ -127,8 +175,9 @@ protocols. The core reference protocol was not modified by this experiment.
 The public artifact is organized around executable proof generators rather
 than a monolithic binary. Table~\ref{tab:commands} gives the entrypoints;
 individual parameterized tools accept an output directory and a solver
-timeout. A complete replay is defined by the existing hierarchy/weak-memory
-workflow; the paper workflow independently regenerates the core table.
+timeout. The original hierarchy/weak-memory workflow replays the 17 modules.
+The paper workflow regenerates the core table; the new integrated gates
+are separate entrypoints at the pinned proof revision below.
 
 \begin{table}[t]
 \caption{Selected executable entrypoints. Paths are relative to the repository
@@ -145,6 +194,9 @@ Path & Purpose\\
 \codepath{tools/parameterized\_capacity.py} & Integrated mini-ISA/ROB/L1 target\\
 \codepath{tools/parameterized\_tbe.py} & Separate multi-transaction target\\
 \codepath{tools/parameterized\_virtual\_memory.py} & Separate VM target\\
+\codepath{tools/integrated\_induction\_gate.py} & Integrated invariant gate\\
+\codepath{tools/verify\_integrated\_totality.py} & Constructive totality gate\\
+\codepath{tools/integrated\_progress\_gate.py} & Architectural progress gate\\
 \codepath{research/agent\_progress/design.py} & Restricted policy gate\\
 \codepath{paper/cav/scripts/run\_evidence.sh} & Core paper evidence replay\\
 \bottomrule
@@ -153,7 +205,11 @@ Path & Purpose\\
 The runnable protocol models, proof obligation generators, design-gate
 source, recorded evidence and documentation are available at
 \url{https://github.com/wachub/cache-coherence-proof-reuse}. This is a public
-development manuscript rather than a double-blind submission artifact. The
+development manuscript rather than a double-blind submission artifact.
+For the three integrated gates, checkout proof revision \texttt{3f94860e}
+and follow the recorded commands and immutable evidence links in
+\codepath{paper/cav/PROVENANCE.md} on the manuscript branch. The exact
+controller revision is shared by both branches. The
 term \emph{open reference} here denotes publicly inspectable specifications and
 source; no software-licensing rights beyond the repository's actual license
 terms are asserted. The paper supplements source-level specifications; it

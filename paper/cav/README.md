@@ -6,7 +6,7 @@
 
 The dedicated `preview/cav` branch contains only the rendered PDF, compact evidence JSON and a generated index. Its history preserves earlier successful PDFs. It is public like the source repository. A failed or superseded build does not overwrite the last successful preview. No Pages site, release, or source-branch commit is created by the build.
 
-**Public development manuscript, not a submission.** This directory adapts the supplied modified LNCS template (class v2.25, 2026-09-03) into a substantive protocol and verification paper. It retains the provided class, bibliography style and font choices, with six active section files. The manuscript describes the integrated architecture and independent extension targets, includes two architecture/protocol diagrams, a scoped response theorem, proof coverage and the recorded restricted design-gate experiment. Its title and ACoherence working name are editorial suggestions, not an official project rename. The author placeholders remain anonymous, but the public artifact URL identifies the repository: remove identifying links and review applicable conference anonymity requirements before submission. No license has been added; public availability is not an assertion of open-source licensing rights. See [PROVENANCE.md](PROVENANCE.md) for claim-to-source mapping and evidence scope. Add actual authors only after agreement. The inactive sample in Sections/Spare and the original uploaded archive are separate from the paper.
+**Public development manuscript, not a submission.** This directory adapts the supplied modified LNCS template (class v2.25, 2026-09-03) into a substantive protocol and verification paper. It retains the provided class, bibliography style and font choices, with six active section files. The manuscript describes the integrated architecture and independent extension targets, includes two architecture/protocol diagrams, integrated invariant induction, constructive actor-totality and end-to-end architectural response theorems, proof coverage and the recorded restricted design-gate experiment. Its title and ACoherence working name are editorial suggestions, not an official project rename. The author placeholders remain anonymous, but the public artifact URL identifies the repository: remove identifying links and review applicable conference anonymity requirements before submission. No license has been added; public availability is not an assertion of open-source licensing rights. See [PROVENANCE.md](PROVENANCE.md) for claim-to-source mapping and evidence scope. Add actual authors only after agreement. The inactive sample in Sections/Spare and the original uploaded archive are separate from the paper.
 
 ## Edit and build
 
@@ -43,6 +43,23 @@ The five-layer gate does not replace the complete architecture regression, gener
 ## Complete architectural replay
 
 Run `bash paper/cav/scripts/run_full_replay.sh` at the repository root for the complete 17-module sweep. The historical manuscript baseline records 3,202 final expected answers, 27 separately derived conclusions and one initial UNKNOWN that passed upon retry at a larger timeout. See the [compact provenance manifest](evidence/full-replay-2026-12-27.json). The external design experiment is recorded separately, not newly replayed. On code changes these historical numbers are not silently refreshed; update the manuscript only after reviewing new full results.
+
+## Frozen integrated architecture (2026-12-31)
+
+The revised manuscript states two bounded-progress endpoints for the
+unchanged parameterized mini-ISA/ROB/L1 architecture: current
+architectural-head retirement or synchronous trap, and publication of the
+same live accepted store ticket and payload (including on halted cores).
+The three recorded source-bound SMT gates close integrated invariant
+induction, constructive scheduled totality and the concrete progress
+premises plus ghost/arithmetic induction. Temporal composition is explicit
+mathematics, not an independent concrete kernel replay. The frozen
+proof files and exact reproducibility commands are pinned in
+[PROVENANCE.md](PROVENANCE.md#frozen-integrated-proof-revision-2026-12-31).
+The automatic PDF workflow still validates the five-layer original
+evidence; it does not claim a fresh run of the three integrated gates.
+The controller and the proof branch have not been merged into this
+paper-only worktree.
 
 ## Branches and rollback
 

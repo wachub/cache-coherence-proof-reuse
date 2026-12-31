@@ -36,18 +36,22 @@ fixed-size MSI and MESI/MOESI proof experiments.
       WB/WT policies, TSO/PSO buffering, instruction retirement, speculative
       reads and replacement. We distinguish integrated models from independent
       extensions rather than assuming that separately verified features compose.
-\item A parameterized verification structure using explicit SMT transition
-      schemas, pointwise invariant preservation, actor-labelled simulation and
-      frame conditions. The reference controller admits a conditional numeric
-      response bound derived from locally checked progress premises.
-\item A reproducible implementation and evidence interface: individual
-      solver queries, expected answers, source correspondence and negative
-      controls. We illustrate how existing verification tools support a
-      restricted protocol-policy selection and certificate-reuse experiment.
+\item Integrated symbolic induction and constructive deadlock freedom for
+      the exact frozen controller, followed by end-to-end worst-case bounds
+      for the same architectural head and store ticket. A rank/Need certificate,
+      actor-labelled refinement and ghost episode-count induction connect
+      the coherence backend to retirement, traps and publication. All sizes
+      remain symbolic; the scheduler is part of the transition relation.
+\item A reproducible evidence interface: exact transition coverage, checked
+      decomposition of difficult obligations, query digests and negative
+      controls. We distinguish SMT verification and mathematical trace
+      composition from independent kernel proof checking. A restricted
+      external policy experiment illustrates certificate reuse.
 \end{enumerate}
-The central contribution of this paper is the reference implementation and
-its scoped verification evidence, not a claim that parameterized coherence,
-ranking functions, or bounded cache latency are new in isolation. Related
+The central result concerns one frozen nontrivial architecture rather than
+a collection of separately checked features. We do not claim that
+parameterized coherence, ranking functions or bounded cache latency
+are new in isolation. Related
 verification and controller-generation frameworks have achieved important
 results on these problems~\cite{flash,hemiola,protogen,liveness,ditty}.
 
@@ -97,7 +101,7 @@ Symbol & Meaning \\
 $N,L\geq1$ & Cores and modeled physical cache-line addresses.\\
 $D\geq1$ & Always-resident shared backing levels.\\
 $Q\geq1$, $K\geq0$ & Store-buffer capacity and maximum non-head publications
-between head removals; $K=0$ for TSO.\\
+between head removals; TSO selects only the head.\\
 $P,G,R,C\geq1$ & Program length, register count, ROB entries and direct-mapped
 private L1 slots.\\
 $T\geq1$ & Credit slots per core in the independent multi-TBE backend.\\
@@ -108,7 +112,8 @@ page-table region in the independent VM model (with its geometry constraints).\\
 \end{table}
 Table~\ref{tab:params} summarizes the symbolic configuration. MESI/MOESI
 selection, TSO/PSO selection and backing write policy are also symbolic
-inputs. Parameterization means verification formulas quantify over legal
+inputs. The integrated static context additionally requires valid trap
+vectors. Parameterization means verification formulas quantify over legal
 indices and integer sizes, rather than merely executing the same finite
 checker for a chosen list of sizes. Independent targets have their own
 parameter domains; no claim is made for arbitrary combinations of all rows.
