@@ -1,13 +1,13 @@
 {
   "passed": true,
-  "queries": 28,
+  "queries": 29,
   "results": [
     {
       "name": "publication_scalar/source_bounds",
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.55784,
+      "seconds": 0.16376,
       "sha256": "f8228301cc8fc2d0b9e76799b553389f66f34323a5f965d33db0989676c06744",
       "solver": "4.13.3.0"
     },
@@ -16,7 +16,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.46253,
+      "seconds": 0.83385,
       "sha256": "fb98894f045cd9f8a47282d570ac29f933c36d6db445d4619c679b471f293dd5",
       "solver": "4.13.3.0"
     },
@@ -25,7 +25,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.95504,
+      "seconds": 0.76688,
       "sha256": "0c8a91b2dbe2f7237e2ba825cf9541ade3099dc3a776e0ae7ef1d23794bda74f",
       "solver": "4.13.3.0"
     },
@@ -34,7 +34,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.90687,
+      "seconds": 0.82884,
       "sha256": "9a9e84ae384b0c4a67ef3314ac164e7b8b96ea2e6c888892a4bee132c2f4207b",
       "solver": "4.13.3.0"
     },
@@ -43,7 +43,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.90218,
+      "seconds": 0.77072,
       "sha256": "b3f9df50892ad61026d750696a6148a0e33b2e913b2516e504c93a27b8ed2b50",
       "solver": "4.13.3.0"
     },
@@ -52,7 +52,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.05342,
+      "seconds": 0.02356,
       "sha256": "795cff153ba25bad5b0da123d80522e99b3758ceea1db17b719b318f5f5ae0fb",
       "solver": "4.13.3.0"
     },
@@ -61,7 +61,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.05316,
+      "seconds": 0.01706,
       "sha256": "cbc9c864780147020223d5a1033b2a597b0325ab2c357d407aeea7bec9733c77",
       "solver": "4.13.3.0"
     },
@@ -70,7 +70,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.04379,
+      "seconds": 0.01969,
       "sha256": "e0f61aeb7cc61bc3fedd959ff0970223763255c24008b4369d6d89cc07d4125d",
       "solver": "4.13.3.0"
     },
@@ -79,7 +79,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.07996,
+      "seconds": 0.01541,
       "sha256": "8d57293ec84259338545a309a45eaa4079fcb48123db6792fa0a306d9242fa9b",
       "solver": "4.13.3.0"
     },
@@ -88,7 +88,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.05255,
+      "seconds": 0.01715,
       "sha256": "7d57c0d824a5eecadf7c7e807d5878ef0e0403e0143b88207bc2b053825e99c9",
       "solver": "4.13.3.0"
     },
@@ -97,7 +97,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.04542,
+      "seconds": 0.01938,
       "sha256": "00861522d642364c55427cb547bb3abcc32a813fc10c779caab917beff468ea7",
       "solver": "4.13.3.0"
     },
@@ -106,7 +106,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.14185,
+      "seconds": 0.01972,
       "sha256": "da9626a4bd14c54a2a4786173a4df08c386e298105727eaed0e2b71ee24e3b25",
       "solver": "4.13.3.0"
     },
@@ -115,7 +115,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.06454,
+      "seconds": 0.01565,
       "sha256": "b34051b2e3ea6d46a2fb659d741ca6172e905abb191112b4f73bf0c311d001da",
       "solver": "4.13.3.0"
     },
@@ -124,7 +124,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.02946,
+      "seconds": 0.02233,
       "sha256": "48e63bfa48596ee49b8d61cb2a1fd175a3bca7b3e0945317807003e65907cc3f",
       "solver": "4.13.3.0"
     },
@@ -133,7 +133,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.06269,
+      "seconds": 0.01677,
       "sha256": "a9f77704cef207c8bfbd36aaa6856875d0baec7c3cf0c82834701f3db39b83d7",
       "solver": "4.13.3.0"
     },
@@ -142,8 +142,17 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.05028,
+      "seconds": 0.01625,
       "sha256": "f3d6926a7eaa5ca89a924d15322b6added50cb1c8cc0e3283319416d258a49eb",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "store_effect/coherent_publication",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.01628,
+      "sha256": "2b2bde9e58a3d425bc14a23437cd21132593d33b76497f0c911fff8aac1f082f",
       "solver": "4.13.3.0"
     },
     {
@@ -151,7 +160,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.19204,
+      "seconds": 0.01676,
       "sha256": "1023b41ed7a976ee490fbdb8b8d9aa18d0027abde202715c2c16588b63e959fd",
       "solver": "4.13.3.0"
     },
@@ -160,7 +169,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.06715,
+      "seconds": 0.01068,
       "sha256": "af2adfc0f06df2198034f7510f60a26f55b8624fbd1215eb0f87a3099616b81b",
       "solver": "4.13.3.0"
     },
@@ -169,7 +178,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.21284,
+      "seconds": 0.01163,
       "sha256": "7b7db9c04a99d28667aaae8610c2b1d6dd8935021914f6c66ff1fd18a489abef",
       "solver": "4.13.3.0"
     },
@@ -178,7 +187,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.14673,
+      "seconds": 0.01082,
       "sha256": "c9e65390e4f13fa7dc2a3a77df009d5ccc96db3fa9aedf4d10f1023a89f41c06",
       "solver": "4.13.3.0"
     },
@@ -187,7 +196,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.02268,
+      "seconds": 0.01204,
       "sha256": "b180d7e40772dc9daf0ee3d1b0776fbdf71e06290d82cfb12f2b82e9df6a823b",
       "solver": "4.13.3.0"
     },
@@ -196,7 +205,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.18824,
+      "seconds": 0.00813,
       "sha256": "cf7346407a2d583198b7868f1d4990daf9ca977a5b4a9b6179e48ca8c8eb933d",
       "solver": "4.13.3.0"
     },
@@ -205,7 +214,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.09201,
+      "seconds": 0.0117,
       "sha256": "d005cf08a75d5f0dff7eda936a98f5b0d9eeb2c753278f152096dbaf8199d0ac",
       "solver": "4.13.3.0"
     },
@@ -214,7 +223,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.10093,
+      "seconds": 0.01506,
       "sha256": "098d7aeb4b84626559069f8c8b44eb28d72f59748369b4a187fe386bc127540a",
       "solver": "4.13.3.0"
     },
@@ -223,7 +232,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.13811,
+      "seconds": 0.01077,
       "sha256": "1b3bcb54eb6fc10bd6908a1677af7558e88faf649049199afc2dbd212d1e5ab9",
       "solver": "4.13.3.0"
     },
@@ -232,7 +241,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.06765,
+      "seconds": 0.01123,
       "sha256": "d87a7953f57527fce94b5ec9239d571fb134a73d716cf9682d403632d38e0b36",
       "solver": "4.13.3.0"
     },
@@ -241,7 +250,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.14196,
+      "seconds": 0.04889,
       "sha256": "a2288a9c14edc813ac1604efce0b3fc4143e75d7f1de9b84ef917d53a22ed67e",
       "solver": "4.13.3.0"
     },
@@ -250,7 +259,7 @@
       "status": "unsat",
       "expected": "unsat",
       "passed": true,
-      "seconds": 0.13564,
+      "seconds": 0.03897,
       "sha256": "87c31c855a8fcfbcf5afbf56146c1465be78fc4de88d2ae427871870ebea37ee",
       "solver": "4.13.3.0"
     }
