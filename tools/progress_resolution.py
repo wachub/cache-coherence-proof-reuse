@@ -37,6 +37,12 @@ def goals():
     # completes a busy op=2, with W.cpuinv ensuring live slot.
     live_slot=W.live(W.f('slot'),'u')
     yield 'store_effect/live_slot',A(G.pre(),W.cpuinv(),effects,neg(live_slot)),'unsat'
+    # Completion of the exact selected ticket publishes its authoritative
+    # payload to coherent reference memory, not merely removing a slot.
+    addr=W.at('addr',W.f('slot'),'u');data=W.at('data',W.f('slot'),'u')
+    yield 'store_effect/coherent_publication',A(G.pre(),W.cpuinv(),effects,
+       neg(A(eq('x',addr),eq(G.sel(W.w('ref',True),addr),data)))),'unsat'
+
     for tag,part in [('self',eq('u','c')),('remote',neg(eq('u','c')))]:
         ctx=A(G.pre(),effects,part,W.live(pos,'c'),neg(done),live_slot)
         # Split the compaction proof into live bound and individual fields,
