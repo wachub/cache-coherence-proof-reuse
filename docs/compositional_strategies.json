@@ -1376,6 +1376,48 @@
         "docs/FROZEN_INTEGRATED_INDUCTION.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "frozen_integrated_constructive_actor_totality",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-31 C27",
+      "applies_to": "Frozen actual scheduled capacity relation at f1f324d47c56a7033fe4af4b0539eb23ff3805f1 plus C26 invariant",
+      "reusable_unit": "Acyclic successor-definition certificates, exact actual guard coverage, finite-index witness induction",
+      "method": "Extract assignment DAG directly from exact transition disjuncts, choose actual ROB alternative, check residual clauses with dependency cones, cover pre-guards for every valid unseen actual actor. Directory recipient existential by source guard complement and checked individual implications; store-forward witness via finite-prefix induction.",
+      "reuse_conditions": [
+        "Exact transition catalogue and all state-next fields assigned",
+        "No cyclic successor dependencies",
+        "Every residual clause and guard coverage obligation conclusive",
+        "C26 invariant source hashes and coverage binding, existing clock semantics and static parameter context"
+      ],
+      "results": [
+        {
+          "claim": "87 acyclic successor definitions; 106 UNSAT + 2 expected SAT; all 108 final expected checks; every valid unseen scheduler actor constructively enabled on C26-invariant states",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/frozen-integrated-induction/constructive-totality.json",
+            "proofs/evidence/frozen-integrated-induction/constructive-totality-direct-attempt.json"
+          ],
+          "note": "Initial 93 UNSAT and one directory UNKNOWN closed with checked factorization. Unchanged controller, idle ticks count, Z3 4.13.3.0."
+        }
+      ],
+      "negative_controls": [
+        "omit_frontend_idle_halt_variant"
+      ],
+      "does_not_establish": [
+        "Tagged instruction or request bounded response, useful-progress deadlock when only idle ticks continue, full trace refinement, RTL or physical latency",
+        "Independent solver proof-object replay"
+      ],
+      "implementation": [
+        "tools/verify_integrated_totality.py"
+      ],
+      "verification_commands": [
+        "python3 tools/verify_integrated_totality.py --output-dir /tmp/frozen-totality --jobs 4"
+      ],
+      "documentation": [
+        "docs/FROZEN_CONSTRUCTIVE_TOTALITY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
@@ -1407,7 +1449,7 @@
     {
       "id": "integrated_outer_transition_coverage",
       "status": "unproved",
-      "description": "Frozen integrated invariant induction now closed on proof/frozen-integrated-induction (C26): all 87 actual scheduled variants and 11 invariant families, nested-prelude compatibility checked. Full constructive scheduled-successor totality and independently mechanized complete temporal lifting remain unproved. See docs/FROZEN_INTEGRATED_INDUCTION.md."
+      "description": "C26 integrated invariant induction and C27 constructive per-unseen-actor scheduled successor totality closed on proof/frozen-integrated-induction for the same frozen 87-case model. Tagged architectural bounded-response/complete temporal lifting remains unproved; idle transitions count in totality. See docs/FROZEN_CONSTRUCTIVE_TOTALITY.md."
     }
   ]
 }
