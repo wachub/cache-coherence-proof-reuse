@@ -1,3 +1,5 @@
+> **Immediate TODOs (2027-01-01):** [Ordered roadmap and acceptance criteria](docs/RESEARCH_EXTENSION_ROADMAP.md#0-immediate-todos--user-selected-priorities-2027-01-01-ist) — (1) complete architectural memory-consistency refinement, (2) multiple concurrent outstanding transactions per core, (3) finite interconnect resources, credits and backpressure. The [frozen C26–C28 proof](https://github.com/wachub/cache-coherence-proof-reuse/blob/3f94860eecb2577645654b9204a5e3bb015dd5b9/docs/FROZEN_BOUNDED_PROGRESS.md) remains the baseline; all three items are open.
+
 > **Verification policy: SAT/SMT first.** The primary method is symbolic transition-system verification, explicit counterexamples, induction and compositional proof obligations. Lean remains an optional supplement for established mathematical lemmas. See [current proof status](docs/MATHEMATICAL_RIGOUR.md) and [AGENTS.md](AGENTS.md).
 
 > **Mathematical proof foundation:** [Kernel-checked quantitative progress and refinement contracts](docs/MATHEMATICAL_RIGOUR.md). Lean 4.19 verifies general trace, rank/obligation, projection, coverage and bounded-response theorems independently of the concrete SMT checks.
