@@ -118,3 +118,5 @@ completion with explicit bounds and endpoints. Do not expand the controller
 to address that proof gap.
 
 **Follow-up (2026-12-31, C27):** [constructive scheduled actor-totality](FROZEN_CONSTRUCTIVE_TOTALITY.md) is now closed on the same frozen controller. The end-to-end tagged architectural bounded-response theorem remains open.
+
+**C28 follow-up (2026-12-31):** [End-to-end bounded progress for the unchanged frozen model](FROZEN_BOUNDED_PROGRESS.md) is now verified at the SMT-premise and arithmetic/ghost-induction level, with explicit mathematical temporal composition. It gives symbolic head-retirement/trap and tagged coherent-publication bounds. It is not independent kernel replay.
