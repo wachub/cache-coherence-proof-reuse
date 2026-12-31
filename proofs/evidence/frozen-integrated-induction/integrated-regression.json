@@ -1,0 +1,214 @@
+{
+  "passed_after_exact_query_replay": true,
+  "solver": "4.13.3.0",
+  "checks": 3202,
+  "status_counts": {
+    "unsat": 3181,
+    "unknown": 0,
+    "sat": 21
+  },
+  "derived_conclusions": 27,
+  "modules": {
+    "bridge": {
+      "queries": 13,
+      "final_status_counts": {
+        "unsat": 13
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "capacity": {
+      "queries": 346,
+      "final_status_counts": {
+        "unsat": 345,
+        "unknown": 0,
+        "sat": 1
+      },
+      "first_pass": false,
+      "exact_query_replays": [
+        {
+          "name": "backend_ask_rqW/eret/plan_induction",
+          "initial_status": "unknown",
+          "replay_status": "unsat",
+          "replay_sha256": "85aa25e012357f006f1eb20ec55bb92c0ba8a541c59995515c8ec9960701dd04",
+          "timeout_ms": 60000
+        },
+        {
+          "name": "store_publish/halt/plan_induction",
+          "initial_status": "unknown",
+          "replay_status": "unsat",
+          "replay_sha256": "5dd3064302e7ad75d734aaf046589a0aa0136306605964431683185a9244625a",
+          "timeout_ms": 60000
+        }
+      ],
+      "derived": 0
+    },
+    "eviction": {
+      "queries": 19,
+      "final_status_counts": {
+        "unsat": 18,
+        "sat": 1
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "eviction_service": {
+      "queries": 126,
+      "final_status_counts": {
+        "unsat": 125,
+        "sat": 1
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "hierarchy": {
+      "queries": 224,
+      "final_status_counts": {
+        "unsat": 223,
+        "sat": 1
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "instruction": {
+      "queries": 358,
+      "final_status_counts": {
+        "unsat": 355,
+        "sat": 3
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "line": {
+      "queries": 26,
+      "final_status_counts": {
+        "unsat": 26
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "miniisa": {
+      "queries": 442,
+      "final_status_counts": {
+        "unsat": 439,
+        "sat": 3
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "multiline": {
+      "queries": 204,
+      "final_status_counts": {
+        "unsat": 203,
+        "sat": 1
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "progress": {
+      "queries": 196,
+      "final_status_counts": {
+        "unsat": 195,
+        "sat": 1
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "refinement": {
+      "queries": 35,
+      "final_status_counts": {
+        "unsat": 35
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "rob": {
+      "queries": 161,
+      "final_status_counts": {
+        "unsat": 159,
+        "sat": 2
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "speculative_backend": {
+      "queries": 301,
+      "final_status_counts": {
+        "unsat": 301
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "tbe": {
+      "queries": 207,
+      "final_status_counts": {
+        "unsat": 205,
+        "sat": 2
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 27
+    },
+    "tbe_clock": {
+      "queries": 63,
+      "final_status_counts": {
+        "unsat": 63
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "virtual_memory": {
+      "queries": 210,
+      "final_status_counts": {
+        "unsat": 207,
+        "sat": 3
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    },
+    "weak_memory": {
+      "queries": 271,
+      "final_status_counts": {
+        "unsat": 269,
+        "sat": 2
+      },
+      "first_pass": true,
+      "exact_query_replays": [],
+      "derived": 0
+    }
+  },
+  "source_sha256": {
+    "parameterized_bridge.py": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8",
+    "parameterized_capacity.py": "e404475132db0e7733c743fd4802ff7f45f325dcc91d151b5e50fd929be7307c",
+    "parameterized_eviction.py": "6f8d3088086fe88f470e74047d9d63e6fe56f815c932d3c1a90b967debe5ac8e",
+    "parameterized_eviction_service.py": "0904cd66ffb68a77912aa4a3824e52b30e38e732dafeef681e294ab7ae382869",
+    "parameterized_hierarchy.py": "e72b9f735627c8cd130490816d79a861832b06728daa1bc53d58ee400d12ff7d",
+    "parameterized_instruction.py": "0d0055ad77026e1a52ee9638f692a1a56ee3d2a866ab63dfdc16e262ea43e114",
+    "parameterized_line.py": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972",
+    "parameterized_miniisa.py": "1b3c1f3fdaa3b3e12383ddb4f9cec2b2ed7571355bd271ff392d74e5c6f47b56",
+    "parameterized_multiline.py": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df",
+    "parameterized_progress.py": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e",
+    "parameterized_refinement.py": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3",
+    "parameterized_rob.py": "a1d9f27df4ce0ecf72e81c06b3f9ede12aea182950894ec4c7e97bc280d4db81",
+    "parameterized_speculative_backend.py": "a906eb6e037f182903e22eea857862587dedcdbc952bd406e75218f713f815a0",
+    "parameterized_tbe.py": "a7e2eb4262860a1ec3fa017f1fb6c4c7c82fc743f0d0d4602938db35ae4405b8",
+    "parameterized_tbe_clock.py": "4e1c55aa25a27a9f709e009a9f6facffcdcb078d560e807fb85a5d462f492126",
+    "parameterized_virtual_memory.py": "b51abe1c3055ab668b591632d095c0f352758621dfe604ef881be96350a8ace2",
+    "parameterized_weak_memory.py": "30327a85b2b9499eb81b8b85b0b689facf4ba2ab772f4f5b3a58b3a8eebc3745"
+  },
+  "scope": "Fresh rerun of all 17 module commands from hierarchy-weak-memory.yml; two UNKNOWN capacity results exactly replayed with 60s timeout. Independent TBE and VM are not integrated."
+}
