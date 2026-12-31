@@ -182,7 +182,7 @@ retirement is a store enqueue.
 
 The final fail-closed coverage gate covers all **2,492 primary SMT
 obligations: 2,475 directly UNSAT, 17 closed by checked decomposition**.
-28+ separate resolution/ghost-bridge checks and 19 scalar arithmetic/
+29 separate resolution/ghost-bridge checks and 19 scalar arithmetic/
 ghost-count induction checks; fresh abstract rank module 196 expected
 results, active-eviction module 126 expected results (66 active-rank
 checks), local rank refinement 35 expected results after an exact
