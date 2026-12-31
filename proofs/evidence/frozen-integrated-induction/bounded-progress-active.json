@@ -1,0 +1,889 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "local/idle_boundary_eviction_inductive",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7dbb3583b17e4d8a1dc27abd8ed4bba67fd3d55cf72ed5de421f8670163f9966"
+    },
+    {
+      "name": "local/progress_projection_unchanged",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1734d4a446a7ab33fb656092e6b44a5176af34e9f5e83ca2f1ea61d385418eb3"
+    },
+    {
+      "name": "local/owner_writeback",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "ca6bac285b30b3175bca8ce39d48800ca8024210987c488897376c34e94ceecb"
+    },
+    {
+      "name": "local/invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7b137f5c84c7fc455f403d6c254723f2cd20b93f2f449200ed98b90e6d593bc2"
+    },
+    {
+      "name": "local/memory_monotone",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e4b110a03f2eb9d21ccb3cc4448d2ee753c1efbb49906d22355b959cf8bfe021"
+    },
+    {
+      "name": "local/wt_currency",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "29911dceada0f179954f3997d03463e6ae647ec2052c8da1cbb6660f2be85990"
+    },
+    {
+      "name": "local/queued_demand_and_eviction_coexist",
+      "status": "sat",
+      "expected": "sat",
+      "passed": true,
+      "sha256": "a59bb0e9621e426e50b6bd821fe3710eeb8ec644423c84a118f3ab92aff49998"
+    },
+    {
+      "name": "initial_eviction_interface",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3d0318d3cc642bad82e3bbf45a84c644f3522e71356b1bea16f49b0706c1b074"
+    },
+    {
+      "name": "mid_projection_other_line",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "a4034a2d4e71fffd7a3b93b705bdc90f4921ad0cad27344ddf3c412e07641969"
+    },
+    {
+      "name": "mid_projection_affected_line",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "31affbefeaae7a038c3cc1bec1c6cc51ba62233dbdc343c9780f936b86508262"
+    },
+    {
+      "name": "mid_no_service_frames",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "bbcb5a3d4a2b747232b1f122ef590a03bc1a6f5e316aab8aa4bfea2103918faa"
+    },
+    {
+      "name": "mid_core_fields_unchanged",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d3a1a8fa536076c82159c114e8d67020350a77f3e1501d2a05f20f503ff8ad0e"
+    },
+    {
+      "name": "mid_memory_monotone",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "c2161f0bb92cf21aa1a539ca7d9b3c45a79713e1f7cb8fa02fca6a7b3a0d434d"
+    },
+    {
+      "name": "mid_hierarchy_row_update",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "2b108e947e4ee937bc470a19b7f7a00370f90759b3207b7de51af77f80f8a8a3"
+    },
+    {
+      "name": "mid_hierarchy_other_line",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e3e73ebebe9ae8ec7aecf5ff0b99dba2c23fe68293f42e682f94c58635f5e27a"
+    },
+    {
+      "name": "mid_payload_reference_preserved",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3f66f1871c514c4cec9d1e8532a1c1fc071dfe585919603acca318957694d639"
+    },
+    {
+      "name": "mid_frontend_invariant_preserved",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "32b8dd2075b40565d9ecebe61b46cf03a360bdbf09241a27872d8e578b5cd2e1"
+    },
+    {
+      "name": "mid_progress_projection_global",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "93123aea2f1787d7bba90d0573aff891f76a019ba4d846f682d2957bd587328a"
+    },
+    {
+      "name": "other_actor/interface_induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "5e0e6f45ac17c35eefc0d48bd319549f5837f92fd7491c9d53fd6e1480e4e04c"
+    },
+    {
+      "name": "other_actor/other_line_interface_frames",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "f8ec52ffbd39601492ae83d74bbfdd1978ed33f260406d1ebc17f396521f78f2"
+    },
+    {
+      "name": "other_actor/pending_offer_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0a308edae985d9506cd83043718475044a8d4ecd16967303adc0dad61f7c5c6b"
+    },
+    {
+      "name": "directory/interface_induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "5283f9d90bf2846f5353983fd4a4a8a74b350b61c07bb83b3e727501662874e0"
+    },
+    {
+      "name": "directory/other_line_interface_frames",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b7ff9adb4d626184afc9c02c596682f7ebbd703b5f5decdb2805eb30e2d3f094"
+    },
+    {
+      "name": "directory/pending_offer_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "2ac524155151dcce85265fa13fd9ffb23ab3585e85d8a75c6ee4c35f86e8b8de"
+    },
+    {
+      "name": "directory/persistent_offer_captured",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "4b3c47febe5d6e8d85b702d572329e26124f4d933d027fe729573cdec85eeb3d"
+    },
+    {
+      "name": "directory/idle_offer_must_finish",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "c92ae1bf6389b61e4d13b1d35a2d7e7fa8dcacb86d39242f7ea8daef24d0b855"
+    },
+    {
+      "name": "backend_start_rqR/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "8270b532b1f35192b495a15487eabd48c7650f9bb6a248f7ed7fb278e36def57"
+    },
+    {
+      "name": "backend_start_rqR/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e3f2816c1507163067714fc5f8e47457f5585f1a6f3ce4cb19f0e12fc8a52848"
+    },
+    {
+      "name": "backend_start_rqR/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "bf82bd131b55c8c85ae8b8fd515b534f89228dca9d3c831661aca95c3a748461"
+    },
+    {
+      "name": "backend_start_rqW/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1a7a26a66d4b0f37df45283d0154035a589f4d7f2effcfd26e2ee6783b54c8aa"
+    },
+    {
+      "name": "backend_start_rqW/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "6ee620f09c6a81065a90c9528506e6f82a85e30c88678c5d520982142f1b47b7"
+    },
+    {
+      "name": "backend_start_rqW/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7350b31313fb04a8c559eabad7d50584c20e28379ac7e7cfa8ed920c8a182100"
+    },
+    {
+      "name": "backend_grant_E/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "ece03a79a95e75c974baf4a8aace14d66d2f4617876baff61e8d3cba0f658aad"
+    },
+    {
+      "name": "backend_grant_E/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7f6e6165ae46695fac9445a4a8253a9d4d9bc886c061238a691668fc61e53eda"
+    },
+    {
+      "name": "backend_grant_E/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "12c358449e5726ee29b79cc31cc044559c79e5e32dd827e5df9a7662cb9e6855"
+    },
+    {
+      "name": "backend_grant_S/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "830566a35970317a17ef5ca46b58a9ee969b1e17d33b143453fd6e6ce86bdb60"
+    },
+    {
+      "name": "backend_grant_S/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "475617d487e941901714a2f354c0125e5271ed839f4211f52489afd75ef3b70d"
+    },
+    {
+      "name": "backend_grant_S/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "21af1a756f5bd9478d3a3d28547d59fb8bb83c207c132c4712328d353ec71090"
+    },
+    {
+      "name": "backend_grant_M/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "cf73d0ea1c10484cef302fc8a9297aacfb9f969f2bfb1526fda012af25f3fdcb"
+    },
+    {
+      "name": "backend_grant_M/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "effc0995f1614145a6b3af975b465e716b331cc93135e7af1654fbca736f5920"
+    },
+    {
+      "name": "backend_grant_M/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e5f2c9ac8f44eb981b40643c718b35a0808bf31bbdb380b87fb7dc59b46b2862"
+    },
+    {
+      "name": "backend_bulk_ack/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d234ac8ebde2c15d70441a2d3689b205e9bf7179d086ff668d7bfe3297d51adf"
+    },
+    {
+      "name": "backend_bulk_ack/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "caa99aa2fe2e74f2dcceb7cb95571c9c9fd14cc7914d0ba44c53cb0736b5b902"
+    },
+    {
+      "name": "backend_bulk_ack/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "5c9b40bde7c43d508f2e66540afedbddc66f1e55e492c80ad45dcb37d08bfa31"
+    },
+    {
+      "name": "backend_accept_wb_E/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1c87681a0e482ae6bf353101fe39efc1c2402631c244f3abf8845c630a1270c7"
+    },
+    {
+      "name": "backend_accept_wb_E/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "dc51104993be6c63f01d481b0eecacd26ee7266e3b8c3b8b2b69cca0020dbd66"
+    },
+    {
+      "name": "backend_accept_wb_E/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d829e69d5377b34050a5d9d116af1f41203e06b9678bb78ce423aa84d1cd216d"
+    },
+    {
+      "name": "backend_accept_wb_O/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0223985721e77bc9c39b3e58fafd3eda3c75a931ae42b64296989be5e21ef71f"
+    },
+    {
+      "name": "backend_accept_wb_O/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3ff46d84dc855e592761cf0570afdcf803d05ba9589666142ba5fc85e081f5d0"
+    },
+    {
+      "name": "backend_accept_wb_O/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0f0271f6c50f4ca7488e0ae9073fe5c41fd7e37d5f4e95b76c5c1b3022b9f461"
+    },
+    {
+      "name": "backend_accept_wb_drop/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "353b90cc754981d81c006a5f7cc96bb6c416ff7894f8b061f9ae3e3df20bae8e"
+    },
+    {
+      "name": "backend_accept_wb_drop/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "25fa75aca42f2d7ae26d2b4bdc7d117b927d13ab974d9072a524fb2804a92beb"
+    },
+    {
+      "name": "backend_accept_wb_drop/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "959c1f87e2bc3ac17ca570d11e22b4ffaf316264a1364994609c791fbda4aad0"
+    },
+    {
+      "name": "backend_accept_gack/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "5422c3017c7f0db639f7b3d54319554198095c4c00dc2ddd6b0819a128eb9ca4"
+    },
+    {
+      "name": "backend_accept_gack/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "6d233ae9f642df4cf79a2f0cf6e5ac41f86174218ea748eb007c97ff0b776145"
+    },
+    {
+      "name": "backend_accept_gack/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "8b4763aca227a0fd25e178106a239f7b451535f74eb5d0e9c44aa9361d9a0127"
+    },
+    {
+      "name": "backend_dir_idle/service_invalidates_requested_copy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "08dedeffad6c12f28598ae0ac6ccef96ff796037fc47c57524494d37c4a8d7ca"
+    },
+    {
+      "name": "backend_dir_idle/service_does_not_consume_extra_actor_tick",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d64f08f31ee1a14b91555ac555e76b0755c60d366f5d0161591381dd62f83200"
+    },
+    {
+      "name": "backend_dir_idle/service_actor_was_unseen",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "c9d85349f19823ca20996b5852592b94a1e6ce4834f8cd526890db3969a29c24"
+    },
+    {
+      "name": "hierarchy_frames_eviction_offers",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "5c800f87e80b01d03ea1eb887449410d892b35485511436e8f03b7057b069024"
+    },
+    {
+      "name": "active/range",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "addadd1a1b8ac797b38e67782e4861500c9715291fd3e370479d8f4330d99318"
+    },
+    {
+      "name": "active/some_actor_needed",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "694bd523080df9279e1db4d8195bf4229cfe0228e4d8dc1657c752ebe4aa946a"
+    },
+    {
+      "name": "active/start/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b5199b5921b506967bedf98f1a40b983302f416c887e8c41ee9be915191b92a4"
+    },
+    {
+      "name": "active/start/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3423e5e0631d497434577780b10fa898d245a79019b28ba17f5f6093b3c8d6ee"
+    },
+    {
+      "name": "active/start/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7a301299fb066ac2acba4fe2a782c2b8f29344c3c5759cbd64d0a210711c6908"
+    },
+    {
+      "name": "active/start/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "993c17ec0d5ae848f7537bf14b51abba048f2841b5a593d37b1f76ee53cc8ee7"
+    },
+    {
+      "name": "active/bulk_ack/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "f4e667b6e7982a3e0a13c11fac299bf61ba43f51908c8cd6f97127f056af5aa6"
+    },
+    {
+      "name": "active/bulk_ack/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "76da2d3568cba2d5fd1ce36c99206fc0fc6e1d33ae64f245188dd006f44c9b1e"
+    },
+    {
+      "name": "active/bulk_ack/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "4962d52aba1ab9cd7051a53447e54589da18612aa2397e86417120c181df8964"
+    },
+    {
+      "name": "active/bulk_ack/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "a23510e3502e90e5e5d56451387a4aa7e34cde3a4cd3f234744468faabbaf537"
+    },
+    {
+      "name": "active/response/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "40c6242fc3b460dcc26cb654d1ef834bd30e9cc0ac4d78bcf66d7e7909bc7a49"
+    },
+    {
+      "name": "active/response/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0ddfdc98984f7a1165e18c475b3957cf98ffb87d49fd70fcd73fd8ae921d1f9a"
+    },
+    {
+      "name": "active/response/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "cc295bf8698555fa57de5fa70d9dd827b87e44f9f46eeab9e10525b8228913ea"
+    },
+    {
+      "name": "active/response/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7ff4a92d085fc59661956725939b2d2757ff0b9266aa2834d26d19fc903e0375"
+    },
+    {
+      "name": "active/grant/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "c1050b26b99948d068b5ca03d820f0ba4ba8b2de34331a7a367ab451b260c762"
+    },
+    {
+      "name": "active/grant/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "06519af0e0046190fb6e92be056b98b52899775464e7eafbfe99c8e3a1f38f93"
+    },
+    {
+      "name": "active/grant/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "13339c4537f216dd5083965ea1ae7816688565e6c63e55d98cfda1a4706604b6"
+    },
+    {
+      "name": "active/grant/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "788d1066c86912a6d6abaa2b8a2695bb8855393642f707dfacdedea90d62a947"
+    },
+    {
+      "name": "active/release/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "060081825994fe742738a755bc8aa1cf860f829cebfaf38c46f57532410b6d1a"
+    },
+    {
+      "name": "active/release/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3973a0b87dc8e2f3af69046750d8a3f423fc35065afa12910dad5124ac7aa8d7"
+    },
+    {
+      "name": "active/release/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "6c5e88ad7116e70041790772c771695b1c7fe1790ef0812570abfce3eb2f724e"
+    },
+    {
+      "name": "active/release/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "19a0b2924582d69a18013c6d34f5c87470a80b17ea26e495d7706d666259ed74"
+    },
+    {
+      "name": "active/dir_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "3a2136d647c8f32ef427b874e7ad9d708b090e78555f649bdf96656fc41527a7"
+    },
+    {
+      "name": "active/dir_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "09651b932835ff8144ec0fef50f48a9d536de30e0559d23894cbe5a90f162743"
+    },
+    {
+      "name": "active/dir_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "49c80279d82a24702470ad1eb11027a889452a49d89c0a86fe813b89d11af72e"
+    },
+    {
+      "name": "active/dir_idle/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0bbb5bb57e197c1b2e0c936948c452b9ae9ead389774fa02c4b88af379afb70a"
+    },
+    {
+      "name": "active/deliver_inv/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e9ef5a29b3af1ceae477991681ba7781830f52c4c8a29325028d2637eb158827"
+    },
+    {
+      "name": "active/deliver_inv/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0a33b96eb4aa540d19881c507ca243d57bc33f369d0039a485156f43b10b78d2"
+    },
+    {
+      "name": "active/deliver_inv/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b0044029d57c89669cc21ec3c141ed97cb2ee6a1669359abee43e9a7dec02222"
+    },
+    {
+      "name": "active/deliver_inv/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d539077862bdf20b5ba8c4dc9b33f4d08a1fb30d3776d5e3870bed24e6a8f4ca"
+    },
+    {
+      "name": "active/deliver_recall/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "fdb5e1ce0b90be75e200de0d2c7917189b97b4ff4020d3ef94fd6c56246dd407"
+    },
+    {
+      "name": "active/deliver_recall/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "27ca5f3e9568edef9ab3a168a1fa9f242574fad349f3bf0390f514de828dd4fe"
+    },
+    {
+      "name": "active/deliver_recall/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e3824ab26b4dbb44f700a40cc070e9f1ff99aa5791e77cbef59c05e2ea39c23a"
+    },
+    {
+      "name": "active/deliver_recall/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e85d6a2e827da45e809e93a71b1f74d920b09bdacc67acf4a1c67b2f218bd201"
+    },
+    {
+      "name": "active/deliver_grant/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "da2960e87aa8ee88c817d2c86d18f0ec2cb163dd51cf22794375393da93cab1a"
+    },
+    {
+      "name": "active/deliver_grant/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "d560028627cf0544cabfe93dcbc0052cf016b378b99406d72c9b712e0f01ac2b"
+    },
+    {
+      "name": "active/deliver_grant/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "03870a01c99ade90042aadb8770f63a055940ae6e2ec2afc5fd6e0e5e0a132a4"
+    },
+    {
+      "name": "active/deliver_grant/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7681d54c2e269b6e6fefbe53eb74e15c3344e7094592b721de09cad9c107010d"
+    },
+    {
+      "name": "active/net_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "293aa2d9207e163571fc3249a7f3ea5b93bdc7833f94086f99876a0133a87867"
+    },
+    {
+      "name": "active/net_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "46735b18d5ae4aa05f156b7af788d865aa1865b1ab30cc03a6fc34d6474bc557"
+    },
+    {
+      "name": "active/net_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "58d0e8d9c02284cae5f3e1291bd00ba6eb7eab54e75b303fd4f70f6cc87d8fc2"
+    },
+    {
+      "name": "active/net_idle/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1bb0f7712a6ec41326de6fba183bef8bf63e6ecc3ff299dc0bd101d6b6844eed"
+    },
+    {
+      "name": "active/held_complete/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "bcaca0ac12ca6581a722d9ba070776b3f4f74134fa1cbe5ff21b152e3c1df7ec"
+    },
+    {
+      "name": "active/held_complete/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "bc47053550e0a8c1f586a0c749db7568e5e50b5f7590443dd77c44289936bd92"
+    },
+    {
+      "name": "active/held_complete/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "359668a1f9e695aab35974b7afc2a05ec9b6a48b669d7a25c63fdf6aa06b2646"
+    },
+    {
+      "name": "active/held_complete/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "81bd53f9af278c1bebbf0130f9840f808f330c6873f5345f0220753698f8a26c"
+    },
+    {
+      "name": "active/ask/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "10afdf7d932a08605f3ad4e9d9a3b7db77665167b9b448c8d7e7b5871aafba3b"
+    },
+    {
+      "name": "active/ask/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b233d688ebbf5da3d38e1046887092c3f45a3e0e30d67daf4f71c9ad4bc58ac4"
+    },
+    {
+      "name": "active/ask/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b2228c9998cc9d96e46c679cce08e2e4577358860cf55668ce6a9f5e4d09eaea"
+    },
+    {
+      "name": "active/ask/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "6e54fef2bbfc9d348f32288e1027d48b8d8e9d68c1d10396ec56b1b7cea2899c"
+    },
+    {
+      "name": "active/hit_complete/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "b58fb8d05633b43318a0614f35d16cfb347bdb6ec662c2987d607e005954a99b"
+    },
+    {
+      "name": "active/hit_complete/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "181bf12eefc6cb67ac2ee6e622c7ca9b8e63d2a6985037a0907127f19887b9f1"
+    },
+    {
+      "name": "active/hit_complete/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "c554c19bf3e85081fdbda4d9df43088dce1c610159afabac6819a8f0dcf0bba5"
+    },
+    {
+      "name": "active/hit_complete/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "e1dab105bf747a761cddd69001d44b1f1aa1dc381a62a47c931b1a73384c31e2"
+    },
+    {
+      "name": "active/issue/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "f2c0d9f498e2568554bd518534ad821d35bba8e72748d9b6a460c2c2ba2001e0"
+    },
+    {
+      "name": "active/issue/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "fc656d4f47ed2b48f184260d6657db8baad1cc15525ff1fcbda412e38d6658f2"
+    },
+    {
+      "name": "active/issue/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "49f16828aec079b486697665fde70384d70a7ca653ff9ff97da1dd1ce0e5f700"
+    },
+    {
+      "name": "active/issue/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1e9584a4068487e62b3244a7f503b6766f33fbefe8e460f7f7157ec2c16cddbc"
+    },
+    {
+      "name": "active/cpu_other_or_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "7c9ce83e6ba9b5ea1c28fb223682da2b3ac5c441107c44bd74a4a840dcf1a62a"
+    },
+    {
+      "name": "active/cpu_other_or_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "0a3c4ab48bc5f6d63076d0c1f357b9354d3cf9ce94f38878f102ce5d60d23b0c"
+    },
+    {
+      "name": "active/cpu_other_or_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "1cebec19ef504c99733386345c345ef9887d757a6d9f1be166a4d3663fa722ef"
+    },
+    {
+      "name": "active/cpu_other_or_idle/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "340ab831145be276882c319606ad88fb70298876c16aa903e086faf505066849"
+    },
+    {
+      "name": "active/other_line/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "f9d0372387e4a8259c781f69a3678b17554573ea4ee24ab244cb9ce698d052b3"
+    },
+    {
+      "name": "active/other_line/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "165b140b37f2b6344992e631727dae16c1c0b2b08915ad05bcdec6acd8d396c7"
+    },
+    {
+      "name": "active/other_line/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "2c4a729133037cc2ffd666fbd5254e6d9f791b8cadcb717535d2984405a870db"
+    },
+    {
+      "name": "active/other_line/departure_is_release",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "sha256": "9c6084f67ed4217a260c9951a9df7768261b746bff39c314427f380b3746fc13"
+    }
+  ],
+  "solver": "4.13.3.0",
+  "scope": "Persistent eviction service at idle transaction boundary, atomic directory prelude, residual active transaction rank"
+}
