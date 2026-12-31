@@ -186,9 +186,9 @@ pending-to-pending steps and legal actor choices:
 \item When $\rho_c$ stays equal, a selected needed actor becomes unneeded
       after its tick (discharge).
 \end{enumerate}
-Separate formulas establish pending identity, protected departure, prompt
-ask/completion on the busy CPU's selected tick, and legal actor choice. The
-finite minimum-distance lemma follows by finite-prefix induction
+Separate formulas establish pending identity, protected departure and
+prompt request or completion on the selected busy CPU tick. They also
+check legal actor choices. The finite minimum-distance lemma follows by finite-prefix induction
 with checked base/step obligations and an actual start-guard implication.
 Coverage follows from the scheduler and Theorem~\ref{thm:totality}; neither
 assumes that a desired request eventually wins arbitration.
