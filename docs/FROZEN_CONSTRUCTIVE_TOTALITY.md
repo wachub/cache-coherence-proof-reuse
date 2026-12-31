@@ -105,3 +105,5 @@ claimed as another execution in this task. No changes to any model module.
 The remaining architectural bounded-progress theorem must compose actual
 request/transaction service and replacement delay, buffer drainage and
 architectural retirement/trap handling with this total scheduler.
+
+**C28 follow-up (2026-12-31):** [End-to-end architectural bounded progress](FROZEN_BOUNDED_PROGRESS.md) now establishes bounded head retirement/trap and coherent publication of each accepted buffered store from the exact C26/C27 proofs. This is distinct from the C27 totality theorem itself, with explicit mathematical temporal composition and checked premises.
