@@ -1418,6 +1418,51 @@
         "docs/FROZEN_CONSTRUCTIVE_TOTALITY.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "frozen_end_to_end_bounded_architectural_progress",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-31 C28",
+      "applies_to": "Frozen scheduled parameterized_capacity at f1f324d47c56a7033fe4af4b0539eb23ff3805f1 with C26 and C27",
+      "reusable_unit": "Actual outer-step rank projection, bounded replacement service, proof-only episode tally induction and tagged store publication rank",
+      "method": "Bind C26/C27 source and evidence; prove every actual case implies backend+clock, preludes frame rank, local simulation with finite RR minimum. Verify head event/identity and busy/wait/idle episodes; check actual-to-ghost bridges, count induction and arithmetic. Separately verify buffer publication interval and ticket/PSO rank across every actual case.",
+      "reuse_conditions": [
+        "Identical frozen source and C26/C27 proofs or full fresh replay",
+        "Conclusive actual case wiring and rank/clock premises",
+        "Exact core/line/actor/event identities and source-valid invariants",
+        "Explicit temporal induction and interval accounting, no external fairness"
+      ],
+      "results": [
+        {
+          "claim": "Head retirement/trap <= T*((Q+3)(8N+13)+17Q+75); accepted store ticket publication <= T*Q(K+1)(24N+110), T=N+L+NL+LD; symbolic parameter domains and frozen modes",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-coverage.json",
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-resolution.json",
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-budget.json"
+          ],
+          "note": "2492 primary records all covered (2475 direct, 17 decomposed), 29 resolution/bridge, 19 arithmetic/ghost induction queries; fresh abstract/eviction/refinement replays. No model edits. Explicit mathematical temporal assembly, not kernel SMT-to-Lean replay."
+        }
+      ],
+      "negative_controls": [],
+      "does_not_establish": [
+        "Tight bound, physical timing or RTL",
+        "Full architectural memory-model trace refinement, optional wrong-path instruction progress, speculative writes, integrated VM/TBE",
+        "Independent kernel-checking of SMT results or whole-proof-object replay"
+      ],
+      "implementation": [
+        "tools/integrated_progress_gate.py",
+        "tools/verify_integrated_progress.py",
+        "tools/progress_resolution.py",
+        "tools/progress_budget.py"
+      ],
+      "verification_commands": [
+        "python3 tools/integrated_progress_gate.py --work-dir /tmp/frozen-progress --jobs 5"
+      ],
+      "documentation": [
+        "docs/FROZEN_BOUNDED_PROGRESS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
@@ -1434,7 +1479,7 @@
     {
       "id": "speculative_preissue_progress",
       "status": "unproved",
-      "description": "Persistent offered architectural instructions have derived bounds under the documented scheduler; latest integrated ROB/capacity temporal lifting is not independently mechanized. Fairness of optional or wrong-path speculation is not claimed."
+      "description": "C28 supplies a source-bound SMT-premise plus mathematical temporal architectural head bound including one-per-head actual speculative read interference and retained replacement plans; independent kernel mechanization and fairness of optional wrong-path speculation remain unproved/out of scope."
     },
     {
       "id": "independently_checked_smt_certificates",
@@ -1449,7 +1494,7 @@
     {
       "id": "integrated_outer_transition_coverage",
       "status": "unproved",
-      "description": "C26 integrated invariant induction and C27 constructive per-unseen-actor scheduled successor totality closed on proof/frozen-integrated-induction for the same frozen 87-case model. Tagged architectural bounded-response/complete temporal lifting remains unproved; idle transitions count in totality. See docs/FROZEN_CONSTRUCTIVE_TOTALITY.md."
+      "description": "C26 invariant induction, C27 constructive scheduled totality and C28 tagged head-retirement/trap and store-publication bounds closed on proof/frozen-integrated-induction by source-bound SMT premises and explicit mathematical temporal composition; independent kernel-certified temporal/SMT proof-object replay remains open. See docs/FROZEN_BOUNDED_PROGRESS.md."
     }
   ]
 }
