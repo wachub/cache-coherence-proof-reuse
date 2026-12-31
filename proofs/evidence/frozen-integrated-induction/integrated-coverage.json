@@ -1,0 +1,137 @@
+{
+  "passed": true,
+  "primary_obligations": 969,
+  "initialization": 11,
+  "preservation": 957,
+  "nonvacuity": 1,
+  "actual_scheduled_transition_cases": 87,
+  "invariant_families": [
+    "cpu_wellformedness",
+    "store_buffer",
+    "architectural_speculation",
+    "rob",
+    "capacity",
+    "replacement_plan",
+    "coherence",
+    "hierarchy",
+    "payload_reference",
+    "eviction_interface",
+    "clock"
+  ],
+  "coverage_counts": {
+    "direct": 949,
+    "directory_decomposition": 5,
+    "retry": 12,
+    "reduced_plan": 3
+  },
+  "resolved_unknowns": {
+    "backend_start_rqR/coherence": "directory_decomposition",
+    "backend_start_rqW/coherence": "directory_decomposition",
+    "backend_bulk_ack/coherence": "directory_decomposition",
+    "backend_accept_wb_E/coherence": "directory_decomposition",
+    "backend_accept_wb_drop/coherence": "directory_decomposition",
+    "backend_ask_rqR/wait_result/replacement_plan": "retry",
+    "backend_ask_rqW/trap/replacement_plan": "retry",
+    "backend_ask_rqW/eret/replacement_plan": "retry",
+    "backend_ask_rqW/wait_accept/replacement_plan": "retry",
+    "backend_ask_rqW/wait_result/replacement_plan": "retry",
+    "backend_dir_idle/coherence": "retry",
+    "drain_issue/halt/replacement_plan": "retry",
+    "store_publish/trap/replacement_plan": "reduced_plan",
+    "store_publish/halted/replacement_plan": "reduced_plan",
+    "frontend_idle/halt/replacement_plan": "retry",
+    "frontend_idle/eret/replacement_plan": "retry",
+    "frontend_idle/wait_result/replacement_plan": "reduced_plan",
+    "frontend_idle/halted/replacement_plan": "retry",
+    "spec_ask_rqR/replacement_plan": "retry",
+    "spec_cpu_idle/replacement_plan": "retry"
+  },
+  "stages": {
+    "induction": {
+      "queries": 969,
+      "status_counts": {
+        "unsat": 948,
+        "sat": 1,
+        "unknown": 20
+      }
+    },
+    "retry": {
+      "queries": 20,
+      "status_counts": {
+        "unknown": 8,
+        "unsat": 12
+      }
+    },
+    "reduced": {
+      "queries": 26,
+      "status_counts": {
+        "unsat": 21,
+        "unknown": 5
+      }
+    },
+    "decomposed": {
+      "queries": 37,
+      "status_counts": {
+        "unsat": 37
+      }
+    }
+  },
+  "source_sha256": {
+    "parameterized_bridge.py": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8",
+    "parameterized_capacity.py": "e404475132db0e7733c743fd4802ff7f45f325dcc91d151b5e50fd929be7307c",
+    "parameterized_eviction.py": "6f8d3088086fe88f470e74047d9d63e6fe56f815c932d3c1a90b967debe5ac8e",
+    "parameterized_eviction_service.py": "0904cd66ffb68a77912aa4a3824e52b30e38e732dafeef681e294ab7ae382869",
+    "parameterized_hierarchy.py": "e72b9f735627c8cd130490816d79a861832b06728daa1bc53d58ee400d12ff7d",
+    "parameterized_instruction.py": "0d0055ad77026e1a52ee9638f692a1a56ee3d2a866ab63dfdc16e262ea43e114",
+    "parameterized_line.py": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972",
+    "parameterized_miniisa.py": "1b3c1f3fdaa3b3e12383ddb4f9cec2b2ed7571355bd271ff392d74e5c6f47b56",
+    "parameterized_multiline.py": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df",
+    "parameterized_progress.py": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e",
+    "parameterized_refinement.py": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3",
+    "parameterized_rob.py": "a1d9f27df4ce0ecf72e81c06b3f9ede12aea182950894ec4c7e97bc280d4db81",
+    "parameterized_speculative_backend.py": "a906eb6e037f182903e22eea857862587dedcdbc952bd406e75218f713f815a0",
+    "parameterized_weak_memory.py": "30327a85b2b9499eb81b8b85b0b689facf4ba2ab772f4f5b3a58b3a8eebc3745"
+  },
+  "tested_copy_source_sha256": {
+    "parameterized_bridge.py": "f34e6ff8007c719d515b4fa0b02b8c1f9bb44414ce920402dbc86dab466b6805",
+    "parameterized_capacity.py": "bb6771e94a20c9e69367492ec4c9b1e8419e6d613c6d0c6022e2562c90687492",
+    "parameterized_eviction.py": "65bd3a8360d68ee3c70d152082fbe8b304c7089215b544aac68dea1d1352f658",
+    "parameterized_eviction_service.py": "921ea6ab8453995b825aca74688a746fa3dc14ad59e5834984bc385b6e98b790",
+    "parameterized_hierarchy.py": "290e165943af9ccfde018cbc85b4bee3c2a9c41bbb6b9b23d5ad29c78eb32df5",
+    "parameterized_instruction.py": "eb0f54f1811171db614953051b9c54957746be946560916ae5c664c323184141",
+    "parameterized_line.py": "0c97609292186b898941846f8e3611579f2d26de31ceea9b2a8852b7ce650b7c",
+    "parameterized_miniisa.py": "61c4a890c56a050aa2f7a6661d02ecee10e9a3177eabe322cd8f156fa7bd98b7",
+    "parameterized_multiline.py": "0484e1214edfeebca6f40e1e7b72b4e085604446a1d58072e99a691efff68ed5",
+    "parameterized_progress.py": "cb05c926c52dae7c59cfc264fad9ba8db4028857e4da6a96593db3d5cc6b6661",
+    "parameterized_refinement.py": "eb0dbd042cdaa4e4dd2d5bf2f0f993dca6147fa7f144b30f05fce29efdebfd20",
+    "parameterized_rob.py": "dca5d520af4902d07d46ad6f9181459ad327a925b00579c30f918d070d59428a",
+    "parameterized_speculative_backend.py": "685543acd296d38690a84c94601af59a1633bcda58b815e4dd804d440d8d9492",
+    "parameterized_weak_memory.py": "8ae0c81b00e01979ce7c22ece144b990ebb0f573c0330d16b8abe5565e7a228e"
+  },
+  "export_extra_final_lf": [
+    "parameterized_bridge.py",
+    "parameterized_capacity.py",
+    "parameterized_eviction.py",
+    "parameterized_eviction_service.py",
+    "parameterized_hierarchy.py",
+    "parameterized_instruction.py",
+    "parameterized_line.py",
+    "parameterized_miniisa.py",
+    "parameterized_multiline.py",
+    "parameterized_progress.py",
+    "parameterized_refinement.py",
+    "parameterized_rob.py",
+    "parameterized_speculative_backend.py",
+    "parameterized_weak_memory.py"
+  ],
+  "proof_sha256": {
+    "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+    "replay_integrated_unknown.py": "d7e5875f13bd498a8c9f2a59a3b0f086c352ca46a36c8a1e95c2ec8ccdb58987",
+    "resolve_integrated_induction.py": "4618e670b6d00c5fa5c1396d251f13339ad8b2ab1ef5fabde50a9c81a2853b66",
+    "decompose_integrated_coherence.py": "b33e6f215a4511f49e3c9e9e91e54ce3db278bbcbb8489330fdc7b90275f9365",
+    "integrated_induction_gate.py": "9af286b015ce72d69a4f110afc5591ace5fcebbb4d95e8e938c12287e0129a11"
+  },
+  "solver_versions": [
+    "4.13.3.0"
+  ]
+}
