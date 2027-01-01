@@ -1650,6 +1650,131 @@
         "docs/OVERLAPPING_ALLOCATING_REQUESTS.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "mandatory_effect_quotient",
+      "kind": "proof_obligation_reuse",
+      "applies_to": "Large actual transition catalogues with small property footprints",
+      "reusable_unit": "Mandatory positive assignment and guard consequences",
+      "method": "Extract AND union / OR intersection of positive atoms; keep negative, implication and quantifier opaque. Group exact projected assignments and common guard consequences, fail closed on missing/conflicting fields. Prove on weaker common effect.",
+      "reuse_conditions": [
+        "All labels covered by actual catalogue equality",
+        "Exact mandatory assignments and guards, no representative heuristic",
+        "Properties restricted to selected footprint and stated preconditions"
+      ],
+      "negative_controls": [
+        "Assignment on only one OR branch",
+        "Implication or negation does not establish frame"
+      ],
+      "does_not_establish": [
+        "Whole-tool measured speedup",
+        "Properties outside footprint"
+      ],
+      "introduced": "2027-01-02 IST P2 audit",
+      "results": [
+        {
+          "claim": "C34 127 labels → three ticket effect classes; 508 → 12 obligations for four generic ticket properties",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-completion-contract/p2-completion-contract-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_completion_contract.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_completion_contract.py --output-dir /tmp/p2-contract --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_COMPLETION_CONTRACT.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "stable_ticket_physical_receipt",
+      "kind": "compositional_refinement",
+      "applies_to": "Concurrent allocating demand completion and ordered architectural consumption",
+      "reusable_unit": "Persistent ticket, inverse compaction, current physical cache-version receipt check",
+      "method": "Separate coherence reply from architectural retire/publish. Carry stable identity and immutable payload; validate exact ROB identity/address, local coherent tag/mode/version and no buffer alias; fallback otherwise. Resolve current store position/PSO eligibility at publication. Use old reference and retirement patches.",
+      "reuse_conditions": [
+        "Fresh capture/storage/history proof",
+        "Current physical validation and exact consumer identity",
+        "Fallback and optional store-service credit",
+        "Complete integrated actual case and progress interface"
+      ],
+      "negative_controls": [
+        "Compaction changes slot identity",
+        "PSO eligibility expires",
+        "Stale version can differ in value"
+      ],
+      "does_not_establish": [
+        "Installed consume macro",
+        "Full P2 progress"
+      ],
+      "introduced": "2027-01-02 IST P2 audit",
+      "results": [
+        {
+          "claim": "Actual C34 read-completion identity/version, physical validation, local proposed retirement macro/reference proof and stable ticket rank",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-completion-contract/p2-completion-contract-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_completion_contract.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_completion_contract.py --output-dir /tmp/p2-contract --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_COMPLETION_CONTRACT.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "individual_admitted_tbe_progress",
+      "kind": "quantitative_composition",
+      "applies_to": "Online multiple outstanding credit allocation",
+      "reusable_unit": "Persistent occupied slot identity and line-local rank/Need under actual actor clock",
+      "method": "Prove a credit frames line rank and cannot steal an occupied line/core actor. At that actor a credited request must issue; exact identity until own completion. Bound individual request instead of whole-pool drain.",
+      "reuse_conditions": [
+        "Actual complete round actor clock",
+        "Local line rank/Need and guard coverage",
+        "Fresh credit noninterference",
+        "Separate finite physical reservations and admission fairness if integrated"
+      ],
+      "negative_controls": [
+        "Credit at occupied line/core actor",
+        "Non-issue on credited actor",
+        "Release other occupied slot"
+      ],
+      "does_not_establish": [
+        "Online C34 resource handoff",
+        "Uncredited admission latency",
+        "General P2 end-to-end bound"
+      ],
+      "introduced": "2027-01-02 IST P2 audit",
+      "results": [
+        {
+          "claim": "60 fresh actual independent scheduled TBE credit/issue/identity checks; online backend supporting premises",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-completion-contract/p2-completion-contract-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_completion_contract.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_completion_contract.py --output-dir /tmp/p2-contract --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_COMPLETION_CONTRACT.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
