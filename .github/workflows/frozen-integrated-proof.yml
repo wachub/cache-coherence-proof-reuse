@@ -1,3 +1,4 @@
+# Recorded checks are cheap; fresh SMT replays are deliberately opt-in.
 name: Frozen integrated proof
 on:
   push:

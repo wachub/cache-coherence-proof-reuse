@@ -88,3 +88,9 @@ main-authored PDF is published. After that, retire the redundant branches
 without touching their archival tags. The one-time retirement workflow
 checks these prerequisites and refuses to delete any branch that moved
 since consolidation. If the old branches advanced, stop and review changes.
+
+After changing the default branch to main in repository Settings, wait for
+the successful **CAV Paper** and **Frozen integrated proof** main runs. Then
+open **Repository migration (one-time)** under Actions, select **Run workflow**
+on main with operation **retire**. It validates the main PDF and archived refs
+before removing only the redundant unchanged branches.

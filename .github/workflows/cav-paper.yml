@@ -1,3 +1,4 @@
+# Canonical main publishes; non-main builds only produce review artifacts.
 name: CAV Paper
 on:
   push:
