@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "scope": "C30 stuttering refinement, batch FIFO transport with reserved endpoint lanes; arbitrary positive N,L and arbitrary nonnegative capacities",
+  "source_cases": 87,
+  "transport_cases": 5,
+  "symbolic_queries": 86,
+  "symbolic_status_counts": {
+    "unsat": 81,
+    "sat": 5
+  },
+  "trace_queries": 291,
+  "trace_status_counts": {
+    "unsat": 147,
+    "sat": 144
+  },
+  "total_queries": 377,
+  "status_counts": {
+    "unsat": 228,
+    "sat": 149
+  },
+  "uncovered": [],
+  "trace_controls": [
+    {
+      "capacity": 1,
+      "steps": 48,
+      "full_backpressure": 2,
+      "peak_occupancy": 1,
+      "delivered": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "capacity": 2,
+      "steps": 48,
+      "full_backpressure": 1,
+      "peak_occupancy": 2,
+      "delivered": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "capacity": 0,
+      "steps": 48,
+      "full_backpressure": 0,
+      "peak_occupancy": 3,
+      "delivered": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "bound_multiplier": "1 in abstract mode; 18*N*L+19 in explicit mode",
+  "preceding_evidence_sha256": "8debbc5f53683fed3d0561d12a217903f10a4258b6ae505581195225ee1dfbcf",
+  "proof_sha256": {
+    "configurable_transport.py": "b2a38211a8b3130c6c74b9c6096102ab508eaa7e4cd06aa883d3381cde4d7bfd",
+    "verify_configurable_transport.py": "c59141e9e123b3dae7a4d184b745ea31f0384b69fa39cc4a7007a5b40c0e06af",
+    "trace_configurable_transport.py": "8a6f010f261013a731da3ca7051702ea29a83b0b4f2dc6249f95e5d5b1a94680",
+    "configurable_transport_gate.py": "8dfbc038497d98e590c15070553a77e5aa92831b220de97e0400e0eac1da0633"
+  },
+  "solver": "4.13.3.0"
+}
