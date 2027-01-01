@@ -1,0 +1,101 @@
+{
+  "passed": true,
+  "ticks": 862,
+  "checks": 919,
+  "status_counts": {
+    "unsat": 919
+  },
+  "dimensions": {
+    "N": 1,
+    "L": 5,
+    "D": 2,
+    "P": 8,
+    "shared_capacities": [
+      2,
+      4
+    ],
+    "private_capacity": 1,
+    "ROB": 1
+  },
+  "program": [
+    0,
+    1,
+    0,
+    2,
+    0,
+    4,
+    0
+  ],
+  "grant_events": [
+    {
+      "tick": 64,
+      "case": "backend_grant_E",
+      "line": 0,
+      "backing_read": true,
+      "hit_level": 2,
+      "reply_value": 0,
+      "pc": 0,
+      "halted": false
+    },
+    {
+      "tick": 192,
+      "case": "backend_grant_E",
+      "line": 1,
+      "backing_read": true,
+      "hit_level": 2,
+      "reply_value": 0,
+      "pc": 1,
+      "halted": false
+    },
+    {
+      "tick": 316,
+      "case": "backend_grant_E",
+      "line": 0,
+      "backing_read": true,
+      "hit_level": 0,
+      "reply_value": 0,
+      "pc": 2,
+      "halted": false
+    },
+    {
+      "tick": 446,
+      "case": "backend_grant_E",
+      "line": 2,
+      "backing_read": true,
+      "hit_level": 2,
+      "reply_value": 0,
+      "pc": 3,
+      "halted": false
+    },
+    {
+      "tick": 568,
+      "case": "backend_grant_E",
+      "line": 0,
+      "backing_read": true,
+      "hit_level": 1,
+      "reply_value": 0,
+      "pc": 4,
+      "halted": false
+    },
+    {
+      "tick": 702,
+      "case": "backend_grant_E",
+      "line": 4,
+      "backing_read": true,
+      "hit_level": 2,
+      "reply_value": 0,
+      "pc": 5,
+      "halted": false
+    },
+    {
+      "tick": 820,
+      "case": "backend_grant_E",
+      "line": 0,
+      "backing_read": true,
+      "hit_level": 2,
+      "reply_value": 0,
+      "pc": 6,
+      "halted": false
+    }
+  ]
+}
