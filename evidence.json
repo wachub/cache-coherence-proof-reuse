@@ -1,14 +1,14 @@
 {
-  "source_commit": "b9e8ca55b87bc63c7ccee626c298b70f7ac78cf3",
-  "render_commit": "c0a5791622b5fec69e698c827014210e47ca079d",
-  "replay_mode": "reuse",
-  "source_run_url": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/52103187167",
-  "proved_at_utc": "2026-12-27T11:42:06.047257+00:00",
-  "cache_key": "f1703b950751796f30f7bd3e576b61bfe2c991227f957d14e470334c399cc5fb",
+  "source_commit": "6413632c1849726c6e19ce0e532adf0864eb4420",
+  "render_commit": "6413632c1849726c6e19ce0e532adf0864eb4420",
+  "replay_mode": "fresh",
+  "source_run_url": "https://github.com/wachub/cache-coherence-proof-reuse/actions/runs/53141626887",
+  "proved_at_utc": "2027-01-01T12:57:33.138211+00:00",
+  "cache_key": "8440b33ef2bb8904774df570f92ce153533bbd749745a6fbb4abad0a0c95d315",
   "input_fingerprint": {
     "schema": 1,
     "sources": {
-      ".github/workflows/cav-paper.yml": "a6246922f6e065794f8c676caa775fc41430c220fc19cad98c9412d7cd5ea669",
+      ".github/workflows/cav-paper.yml": "d2761cab332ee9fa3acc777e6d1e9e9bb61be735bf43b4c18d1569f66f153c6e",
       "paper/cav/scripts/collect_evidence.py": "d6c87043de9bd91ee7e134be2cdc89f51059053a84bdd8496400acc1ef6a9c04",
       "paper/cav/scripts/evidence_cache.py": "6bde0b6d9b9c7e8a2c586e4070ae636431129c8ba2f3b820ae976915ce584e6b",
       "paper/cav/scripts/run_evidence.sh": "59b9e8ead855abf6542c2d1d4eec6f07e1d3d6ec7815e82ea20c28a3d9a0ed70",
