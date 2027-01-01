@@ -1554,6 +1554,54 @@
         "docs/MULTI_REQUEST_WINDOW.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "quiescent_cut_allocating_permission_batch",
+      "kind": "compositional_refinement",
+      "introduced": "2027-01-02 IST C33",
+      "applies_to": "Actual allocating TBE integration at architectural quiescent cuts",
+      "reusable_unit": "Permission preparation / ordered publication separation; physical residency and inverse-reservation bridge",
+      "method": "Map actual TBE rules to the same directory/cache/RAM state, check tag-domain and inverse slot reservations before issue, exclude data-publishing completion, check exact architectural reference stutter and C28 resource frames, drain requests/acks before restoring the old cut. Use old pointwise line induction; not physical trace erasure.",
+      "reuse_conditions": [
+        "No original busy, replacement, eviction or probe episode at entry",
+        "All added requests are permission-only and exact slot identity persists",
+        "Every new case entails actual local TBE step or frame",
+        "No admission during service, finite complete actor coverage",
+        "Shared-cache writeback preserves actual RAM/WT slot authority"
+      ],
+      "results": [
+        {
+          "claim": "Concurrent symbolic allocating read/RFO batches with finite L1 reservations, C29 reference stutter and derived admitted batch budget; 3395 fresh SMT outcomes",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/allocating-request-batch/allocating-request-batch-coverage.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "Overwriting conflicting reserved invalid tag",
+        "Permission-only op3 accidentally publishes via complete_write"
+      ],
+      "does_not_establish": [
+        "Full unrestricted allocating demand/publication concurrency",
+        "Late allocating replies across flush",
+        "Overlapping finite shared NoC",
+        "Physical cycle timing or independent kernel proof"
+      ],
+      "implementation": [
+        "tools/allocating_request_batch.py",
+        "tools/verify_allocating_request_batch.py",
+        "tools/verify_allocating_batch_interface.py",
+        "tools/allocating_request_batch_gate.py",
+        "tools/trace_allocating_request_batch.py"
+      ],
+      "verification_commands": [
+        "python3 tools/allocating_request_batch_gate.py --work-dir /tmp/c33 --jobs 8"
+      ],
+      "documentation": [
+        "docs/ALLOCATING_REQUEST_BATCH.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
