@@ -1,15 +1,28 @@
 name: CAV Paper
 on:
   push:
-    branches: ['paper/**', 'feature/mesi-moesi-composable']
+    branches: [main, 'integration/**', 'research/**', 'paper/**']
     paths:
       - 'paper/cav/**'
       - 'tools/parameterized_*.py'
+      - 'tools/check_frozen_evidence.py'
+      - 'tools/*integrated*.py'
+      - 'tools/progress_budget.py'
+      - 'tools/progress_resolution.py'
+      - 'proofs/evidence/frozen-integrated-induction/**'
+      - 'docs/frozen-evidence-manifest.json'
       - '.github/workflows/cav-paper.yml'
   pull_request:
+    branches: [main]
     paths:
       - 'paper/cav/**'
       - 'tools/parameterized_*.py'
+      - 'tools/check_frozen_evidence.py'
+      - 'tools/*integrated*.py'
+      - 'tools/progress_budget.py'
+      - 'tools/progress_resolution.py'
+      - 'proofs/evidence/frozen-integrated-induction/**'
+      - 'docs/frozen-evidence-manifest.json'
       - '.github/workflows/cav-paper.yml'
   workflow_dispatch:
     inputs:
@@ -36,6 +49,8 @@ jobs:
           persist-credentials: false
       - name: Test evidence validation and cache invalidation
         run: python3 -m unittest discover -s paper/cav/scripts -p 'test_*.py' -v
+      - name: Validate recorded frozen C26-C28 evidence (not a fresh replay)
+        run: python3 tools/check_frozen_evidence.py
       - name: Ensure Z3 runtime is available
         run: |
           if ! python3 -c 'import ctypes; ctypes.CDLL("libz3.so.4")'; then
@@ -92,7 +107,7 @@ jobs:
               f.write(f"- Solver: {e['solver']}\n")
               if e["source_run_url"]:
                   f.write(f"- [Original SMT replay]({e['source_run_url']})\n")
-              if os.environ["GITHUB_REF"] == "refs/heads/paper/cav-automation":
+              if os.environ["GITHUB_REF"] == "refs/heads/main":
                   f.write(f"- [Latest successful paper](https://github.com/{os.environ['GITHUB_REPOSITORY']}/blob/preview/cav/CAV-Paper.pdf) (updated by the publish job)\n")
           PY
       - name: Upload paper and compact evidence
@@ -126,7 +141,7 @@ jobs:
 
   publish-preview:
     # Untrusted PRs and other branches never receive repository write access.
-    if: github.ref == 'refs/heads/paper/cav-automation' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -162,7 +177,7 @@ jobs:
               f"- [Build and artifacts](https://github.com/{repo}/actions/runs/{run})\n\n"
               "Generated public working draft; this is not a conference submission.\n")
           PY
-          if [[ "$(git ls-remote origin refs/heads/paper/cav-automation | cut -f1)" != "$GITHUB_SHA" ]]; then
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
             echo "Source branch moved; skipping superseded preview."
             exit 0
           fi
@@ -184,9 +199,10 @@ jobs:
           fi
           git commit -m "Render CAV paper from ${GITHUB_SHA:0:12}"
           # Check again immediately before publication; never force-push.
-          if [[ "$(git ls-remote origin refs/heads/paper/cav-automation | cut -f1)" != "$GITHUB_SHA" ]]; then
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
             echo "Source branch moved; skipping superseded preview."
             exit 0
           fi
           git push origin HEAD:refs/heads/preview/cav
           echo "[View latest PDF](https://github.com/$GITHUB_REPOSITORY/blob/preview/cav/CAV-Paper.pdf)" >> "$GITHUB_STEP_SUMMARY"
+

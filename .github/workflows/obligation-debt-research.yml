@@ -2,7 +2,12 @@ name: Isolated obligation-debt theory experiments
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'research/obligation_debt/experiments.py'
+      - '.github/workflows/obligation-debt-research.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'research/obligation_debt/experiments.py'
       - '.github/workflows/obligation-debt-research.yml'
@@ -22,3 +27,4 @@ jobs:
         with:
           name: obligation-debt-SMT
           path: theory-output/
+

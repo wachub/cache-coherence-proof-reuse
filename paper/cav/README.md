@@ -10,7 +10,7 @@ The dedicated `preview/cav` branch contains only the rendered PDF, compact evide
 
 ## Edit and build
 
-Edit `main.tex`, the active section files, figures or bibliography on `paper/cav-automation`, then push once. The consolidated **CAV Paper** workflow runs the evidence validation gate and compiles LaTeX exactly once. It publishes the preview only after a successful build on that exact branch. Pull requests receive build artifacts but never write permission. Each run has a compact `cav-paper` artifact (PDF and provenance); fresh and failed replays retain raw results for 30 days, and LaTeX failure logs for 14 days (repository retention limits apply). Superseded runs are cancelled.
+Edit `main.tex`, the active section files, figures or bibliography on a short-lived branch from `main`, then open a pull request (or edit `main` for a small approved change). The consolidated **CAV Paper** workflow runs the evidence validation gate and compiles LaTeX exactly once. It publishes the preview only after a successful build on `main`. Pull requests receive build artifacts but never write permission. Each run has a compact `cav-paper` artifact (PDF and provenance); fresh and failed replays retain raw results for 30 days, and LaTeX failure logs for 14 days (repository retention limits apply). Superseded runs are cancelled.
 
 With a full TeX Live distribution (including `newtx`), Python 3, and Linux `libz3.so.4` for verification:
 
@@ -27,7 +27,7 @@ A LaTeX-only build includes an existing generated table if present, labelled wit
 
 - Ordinary prose edits reuse an exact-key successful replay if available; first builds, cache evictions and changes to proof sources, replay logic, solver binary or Python version trigger fresh checks. No partial-key fallbacks. The key includes all `tools/parameterized_*.py` files, the runner/collector/cache scripts, workflow, solver binary digest/version, Python version, architecture and timeout.
 - Cached raw queries/responses and metadata are validated again, including the complete recorded file inventory and hashes. Corrupt caches fail closed. The PDF distinguishes fresh checks from validated cached outcomes; JSON records both original proof commit and current render commit, original run, solver and fingerprint. The cache is a build optimization, not proof transfer to changed models.
-- To force the core replay, include `[replay]` in the head commit message; to force the full 17-module replay use `[full-replay]`. The full mode runs the five core layers once and the remaining 12 independently in the same build. When this workflow is available on the default branch, the Actions **Run workflow** menu also offers `cached`, `fresh`, and `full` choices. A marker must accompany a commit changing an eligible paper/proof file because empty commits do not match the push path filter. For an on-demand replay without editing the paper, change [replay-request.txt](replay-request.txt) and commit using the chosen marker. For example, from the repository root:
+- To force the core replay, include `[replay]` in the head commit message; to force the full 17-module replay use `[full-replay]`. The full mode runs the five core layers once and the remaining 12 independently in the same build. The Actions **Run workflow** menu also offers `cached`, `fresh`, and `full` choices. A marker must accompany a commit changing an eligible paper/proof file because empty commits do not match the push path filter. For an on-demand replay without editing the paper, change [replay-request.txt](replay-request.txt) and commit using the chosen marker. For example, from the repository root:
 
 ```sh
 date -u +%FT%TZ > paper/cav/replay-request.txt
@@ -56,27 +56,31 @@ premises plus ghost/arithmetic induction. Temporal composition is explicit
 mathematics, not an independent concrete kernel replay. The frozen
 proof files and exact reproducibility commands are pinned in
 [PROVENANCE.md](PROVENANCE.md#frozen-integrated-proof-revision-2026-12-31).
-The automatic PDF workflow still validates the five-layer original
-evidence; it does not claim a fresh run of the three integrated gates.
-The controller and the proof branch have not been merged into this
-paper-only worktree.
+The PDF workflow validates the original five-layer evidence and runs the
+recorded frozen-evidence source-binding gate. A successful PDF build is not
+a fresh replay of C26–C28; use the dedicated **Frozen integrated proof**
+workflow for fresh C27 or full C26–C28 replay.
 
 ## Branches and rollback
 
-- Existing default `feature/mesi-moesi-composable` is unchanged.
-- `backup/pre-cav-automation-2026-12-27` holds the exact pre-change commit `f1f324d47c56a7033fe4af4b0539eb23ff3805f1`.
-- `backup/pre-cav-streamline-2026-12-27` preserves the previous 16-page manuscript and two-workflow setup at `52cb4dacbc93a5651c20e1796b8f68dcd5f40ea8`.
-- `preview/cav` is generated output only; never edit paper source there.
-- `paper/cav-automation` is the isolated working branch. Use it for paper automation and review. Do not merge until checks and anonymity/publication implications have been reviewed.
+- `main` is the canonical source for the controller, proofs, evidence, and this manuscript.
+- `preview/cav` is generated output only; never edit the LaTeX source there.
+- Start temporary `paper/<topic>` branches from `main` for manuscript changes.
+  Pull requests produce unpublished PDF artifacts; only main publishes the stable link.
+- Historical paper, proof and backup commits are preserved by immutable archive
+  and milestone tags, detailed in [the repository workflow](../../docs/REPOSITORY_WORKFLOW.md).
+- A public working draft is not an anonymized submission. Review the venue's
+  submission policy and export the correct source revision separately.
 
-To recover without rewriting history, make a fresh branch from the backup:
+To recover a prior source revision without rewriting history:
 
 ```sh
-git fetch origin
-git switch -c recovery/pre-cav origin/backup/pre-cav-automation-2026-12-27
+git fetch origin --tags
+git switch -c recovery/pre-cav archive/pre-cav-automation-2026-12-27
 ```
 
-To undo a merged automation commit, prefer `git revert <commit>` on a new branch and review it normally. Never force-push the default branch to roll back paper automation.
+To undo a merged automation change, prefer `git revert <commit>` on a new
+branch and review it normally. Do not force-push main or retarget milestones.
 
 ## Initial replay check (2026-12-27)
 

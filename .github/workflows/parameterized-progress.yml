@@ -2,7 +2,12 @@ name: Parameterized progress verification
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'tools/parameterized_*.py'
+      - '.github/workflows/parameterized-progress.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'tools/parameterized_*.py'
       - '.github/workflows/parameterized-progress.yml'
@@ -31,3 +36,4 @@ jobs:
           name: parameterized-progress-SMT
           path: proof-output/
           if-no-files-found: warn
+

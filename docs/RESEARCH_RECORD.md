@@ -316,3 +316,23 @@ Updated [the progress literature survey, §10](PROGRESS_LITERATURE_SURVEY.md#10-
 ### 2027-01-01 — Immediate research priorities selected by user
 
 Designated three very-high-priority open objectives in [the extension roadmap](RESEARCH_EXTENSION_ROADMAP.md#0-immediate-todos--user-selected-priorities-2027-01-01-ist): full architectural TSO/PSO memory-consistency trace refinement on the unchanged frozen mini-ISA; integration of multiple concurrent outstanding transactions per core using the separately checked TBE extension; finite interconnect buffers/credits/backpressure and derived resource-aware progress. Prioritize refinement first; isolate subsequent architecture changes and re-establish invariants, exact refinement, constructive deadlock freedom and tagged end-to-end bounded progress. Preserve [C26–C28's frozen evidence](https://github.com/wachub/cache-coherence-proof-reuse/blob/3f94860eecb2577645654b9204a5e3bb015dd5b9/docs/FROZEN_BOUNDED_PROGRESS.md) and assumptions. These are roadmap decisions, not new technical contributions or proof results. No controller, proof source, manuscript or evidence was changed or rerun.
+
+
+## 2027-01-01 IST — Repository consolidation and evidence-validation CI
+
+Administrative consolidation only: preserve the full source, proof, and
+paper branch histories; keep paper sources beside their proof evidence;
+use main as canonical source, a generated PDF-only branch, temporary
+research branches, and immutable checkpoint tags. No controller edits
+or new theorem. Pre-consolidation model, verifier and evidence files were
+retrieved byte-exact from `f820171da170d16534d14c78b6f0f2392ac438e6`.
+The recorded C26–C28 manifest and source-binding validation passed.
+Negative controls rejected a one-byte change in the frozen controller
+and evidence. A fresh C27 replay using Z3 4.13.3.0 with 10 s/query
+passed 108/108 (106 UNSAT and two expected SAT); all 14 existing paper
+evidence/cache unit tests passed. Neither C26 nor C28 was freshly
+replayed during this consolidation. The manual fresh replay workflow
+offers C27 alone or sequential C26–C28; the regular checker validates
+recorded source bindings and results, not independent proof objects.
+The original 17-module workflow remains available. See
+[repository workflow](REPOSITORY_WORKFLOW.md) for exact recovery refs.

@@ -2,7 +2,12 @@ name: Kernel-checked quantitative proof foundations
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'proofs/*.lean'
+      - '.github/workflows/quantitative-lean.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'proofs/*.lean'
       - '.github/workflows/quantitative-lean.yml'
@@ -52,3 +57,4 @@ jobs:
         with:
           name: lean-kernel-evidence
           path: proof-output/lean/
+

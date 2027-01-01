@@ -2,7 +2,23 @@ name: Hierarchy and weak memory verification
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'tools/parameterized_hierarchy.py'
+      - 'tools/parameterized_weak_memory.py'
+      - 'tools/parameterized_instruction.py'
+      - 'tools/parameterized_eviction.py'
+      - 'tools/parameterized_miniisa.py'
+      - 'tools/parameterized_eviction_service.py'
+      - 'tools/parameterized_rob.py'
+      - 'tools/parameterized_speculative_backend.py'
+      - 'tools/parameterized_capacity.py'
+      - 'tools/parameterized_tbe.py'
+      - 'tools/parameterized_tbe_clock.py'
+      - 'tools/parameterized_virtual_memory.py'
+      - '.github/workflows/hierarchy-weak-memory.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'tools/parameterized_hierarchy.py'
       - 'tools/parameterized_weak_memory.py'
@@ -59,3 +75,4 @@ jobs:
           name: hierarchy-weak-memory-SMT
           path: proof-output/
           if-no-files-found: warn
+

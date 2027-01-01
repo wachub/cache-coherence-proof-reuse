@@ -1,0 +1,89 @@
+name: Frozen integrated proof
+on:
+  push:
+    branches: [main, 'integration/**', 'research/**']
+    paths:
+      - 'tools/**'
+      - 'proofs/evidence/frozen-integrated-induction/**'
+      - 'docs/frozen-evidence-manifest.json'
+      - '.github/workflows/frozen-integrated-proof.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: 'Recorded evidence validation, fresh C27, or fresh C26-C28'
+        type: choice
+        options: [recorded, totality, full]
+        default: recorded
+permissions:
+  contents: read
+concurrency:
+  group: frozen-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recorded-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check recorded evidence and source correspondence (no solver calls)
+        run: python3 tools/check_frozen_evidence.py
+  fresh-replay:
+    if: github.event_name == 'workflow_dispatch' && inputs.replay != 'recorded'
+    needs: recorded-evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and verify exact recorded Z3 version
+        shell: bash
+        run: |
+          python3 -m pip install z3-solver==4.13.3.0
+          mkdir -p "$RUNNER_TEMP/z3"
+          python3 - <<'PY'
+          import pathlib, os, z3
+          lib = pathlib.Path(z3.__file__).parent / "lib" / "libz3.so"
+          assert lib.is_file(), lib
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "z3" / "libz3.so.4").symlink_to(lib)
+          PY
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/z3"
+          python3 - <<'PY'
+          import ctypes
+          lib = ctypes.CDLL("libz3.so.4")
+          lib.Z3_get_full_version.restype = ctypes.c_char_p
+          assert lib.Z3_get_full_version() == b"4.13.3.0"
+          PY
+          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+      - name: Fresh C26 integrated induction
+        if: inputs.replay == 'full'
+        run: python3 tools/integrated_induction_gate.py --work-dir proof-output/c26 --jobs 4
+      - name: Fresh C27 constructive totality
+        shell: bash
+        run: |
+          induction=proofs/evidence/frozen-integrated-induction/integrated-coverage.json
+          if [[ "${{ inputs.replay }}" == "full" ]]; then
+            induction=proof-output/c26/integrated-coverage.json
+          fi
+          python3 tools/verify_integrated_totality.py --output-dir proof-output/c27 --induction-evidence "$induction" --jobs 4 --timeout-ms 10000
+      - name: Fresh C28 bounded progress
+        if: inputs.replay == 'full'
+        run: |
+          python3 tools/integrated_progress_gate.py --work-dir proof-output/c28 \
+            --induction-evidence proof-output/c26/integrated-coverage.json \
+            --totality-evidence proof-output/c27/summary.json --jobs 4
+      - name: Preserve raw SMT queries, results, and diagnostics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-integrated-replay
+          path: proof-output/
+          if-no-files-found: warn
+          retention-days: 30

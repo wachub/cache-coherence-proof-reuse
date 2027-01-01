@@ -2,7 +2,12 @@ name: Credit admission theory experiments
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'research/credit_admission/experiments.py'
+      - '.github/workflows/credit-admission-research.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'research/credit_admission/experiments.py'
       - '.github/workflows/credit-admission-research.yml'
@@ -21,3 +26,4 @@ jobs:
         with:
           name: credit-admission-SMT
           path: theory-output/
+

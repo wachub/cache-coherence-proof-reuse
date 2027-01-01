@@ -2,7 +2,12 @@ name: Isolated credit and composition theory
 on:
   workflow_dispatch:
   push:
-    branches: [feature/mesi-moesi-composable]
+    branches: [main, 'research/**']
+    paths:
+      - 'research/credit_composition/experiments.py'
+      - '.github/workflows/credit-composition-research.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'research/credit_composition/experiments.py'
       - '.github/workflows/credit-composition-research.yml'
@@ -21,3 +26,4 @@ jobs:
         with:
           name: credit-composition-SMT
           path: theory-output/
+

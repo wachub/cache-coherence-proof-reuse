@@ -1,0 +1,117 @@
+name: Repository migration (one-time)
+on:
+  push:
+    branches: [integration/consolidate-2027-01-01]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Archive old refs, or retire archived branches after main becomes default'
+        type: choice
+        options: [archive, retire]
+        default: archive
+permissions:
+  contents: read
+concurrency:
+  group: repository-migration
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event_name == 'push' || inputs.operation == 'archive'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check frozen evidence first
+        run: python3 tools/check_frozen_evidence.py
+      - name: Create exact immutable archive and proof milestone tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          refs=()
+          tag() {
+            local name="$1" sha="$2" description="$3" actual
+            git cat-file -e "$sha^{commit}"
+            if git show-ref --verify --quiet "refs/tags/$name"; then
+              actual="$(git rev-parse "refs/tags/$name^{commit}")"
+              [[ "$actual" == "$sha" ]] || { echo "Tag collision: $name"; exit 1; }
+            else
+              git tag -a "$name" "$sha" -m "$description"
+              refs+=("refs/tags/$name")
+            fi
+            printf '%s %s\n' "$name" "$sha" >> "$GITHUB_STEP_SUMMARY"
+          }
+          tag archive/pre-cav-automation-2026-12-27 f1f324d47c56a7033fe4af4b0539eb23ff3805f1 'Exact pre-paper automation controller revision'
+          tag archive/pre-cav-streamline-2026-12-27 52cb4dacbc93a5651c20e1796b8f68dcd5f40ea8 'Exact pre-streamline paper revision'
+          tag archive/pre-consolidation-source-2027-01-01 895e10bfe31210dee906b6f38653eb285fb1d099 'Original canonical source tip before consolidation'
+          tag archive/pre-consolidation-proof-2027-01-01 f820171da170d16534d14c78b6f0f2392ac438e6 'Original proof tip before consolidation'
+          tag archive/pre-consolidation-paper-2027-01-01 c0a5791622b5fec69e698c827014210e47ca079d 'Original manuscript tip before consolidation'
+          tag archive/pre-consolidation-preview-2027-01-01 1a7873677d0b3a874abf59fc066341a3890ace21 'Original generated PDF tip before consolidation'
+          tag milestone/frozen-controller f1f324d47c56a7033fe4af4b0539eb23ff3805f1 'Frozen single-command controller for C26-C28'
+          tag milestone/c26-integrated-induction 32a98c683ad505f4841534f409402661b505e787 'C26 recorded integrated invariant induction, scope and limitations'
+          tag milestone/c27-constructive-totality e800a3c7bd34aa919367af37a8c01e0dc63dce04 'C27 recorded constructive scheduled totality, scope and limitations'
+          tag milestone/c28-bounded-progress 3f94860eecb2577645654b9204a5e3bb015dd5b9 'C28 recorded bounded head retirement/trap and tagged store publication, scope and limitations'
+          if (( ${#refs[@]} )); then git push --atomic origin "${refs[@]}"; fi
+          for ref in "${refs[@]}"; do
+            [[ "$(git ls-remote origin "$ref^{}" | cut -f1)" == "$(git rev-parse "$ref^{commit}")" ]]
+          done
+  retire:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'retire' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirm main is validated and current PDF was published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]]
+          for workflow in cav-paper.yml frozen-integrated-proof.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&branch=main&status=success" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'
+          done
+          git show origin/preview/cav:evidence.json | python3 -c 'import json,os,sys; assert json.load(sys.stdin)["render_commit"] == os.environ["GITHUB_SHA"]'
+          python3 tools/check_frozen_evidence.py
+      - name: Retire only verified, unchanged archived refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          leases=()
+          deletes=()
+          retire() {
+            local branch="$1" tag="$2" sha="$3" actual
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$sha" ]]
+            actual="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+            [[ -z "$actual" ]] && return 0
+            [[ "$actual" == "$sha" ]] || { echo "Branch advanced: $branch"; exit 1; }
+            leases+=("--force-with-lease=refs/heads/$branch:$sha")
+            deletes+=(":refs/heads/$branch")
+          }
+          git merge-base --is-ancestor 895e10bfe31210dee906b6f38653eb285fb1d099 "$GITHUB_SHA"
+          git merge-base --is-ancestor f820171da170d16534d14c78b6f0f2392ac438e6 "$GITHUB_SHA"
+          git merge-base --is-ancestor c0a5791622b5fec69e698c827014210e47ca079d "$GITHUB_SHA"
+          retire backup/pre-cav-automation-2026-12-27 archive/pre-cav-automation-2026-12-27 f1f324d47c56a7033fe4af4b0539eb23ff3805f1
+          retire backup/pre-cav-streamline-2026-12-27 archive/pre-cav-streamline-2026-12-27 52cb4dacbc93a5651c20e1796b8f68dcd5f40ea8
+          retire feature/mesi-moesi-composable archive/pre-consolidation-source-2027-01-01 895e10bfe31210dee906b6f38653eb285fb1d099
+          retire proof/frozen-integrated-induction archive/pre-consolidation-proof-2027-01-01 f820171da170d16534d14c78b6f0f2392ac438e6
+          retire paper/cav-automation archive/pre-consolidation-paper-2027-01-01 c0a5791622b5fec69e698c827014210e47ca079d
+          integration=integration/consolidate-2027-01-01
+          sha="$(git ls-remote origin "refs/heads/$integration" | cut -f1)"
+          if [[ -n "$sha" ]]; then
+            git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+            leases+=("--force-with-lease=refs/heads/$integration:$sha")
+            deletes+=(":refs/heads/$integration")
+          fi
+          if (( ${#deletes[@]} )); then git push --atomic "${leases[@]}" origin "${deletes[@]}"; fi
+          echo 'Verified archive tags retained; main and preview/cav are untouched.' >> "$GITHUB_STEP_SUMMARY"
