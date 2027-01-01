@@ -1463,6 +1463,97 @@
         "docs/FROZEN_BOUNDED_PROGRESS.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "reserved_authority_tagged_readaround_history",
+      "kind": "inductive_safety_decomposition",
+      "introduced": "2027-01-02 IST C32",
+      "applies_to": "C31 with an independent nonallocating coherent read-around port and reserved authoritative command",
+      "reusable_unit": "Tagged request pool, authority-selection contract, exact history assignment classes and localized read-only speculative operand view",
+      "method": "Reserve authoritative old command lane; bind actual old transition. Verify inverse address map, dynamic identity/generation, actual current authority selection, historical payload stability grouped by exact source assignments, release/discard, and retirement candidate validation. Read-only producer view feeds the unchanged old guard.",
+      "reuse_conditions": [
+        "Exact source-bound state/event projection and immutable historical payload tokens",
+        "Extra requests cannot allocate cache ownership or publish memory",
+        "Persistent generation and dynamic producer identity; explicit reply release",
+        "Actual old guard/barrier checks and authoritative retirement validation"
+      ],
+      "results": [
+        {
+          "claim": "Symbolic J total commands/core, one allocating foreground plus J-1 read-around, 3 exact history assignment classes cover 92 base cases; 3 outstanding in initialized actual allocating read and store-drain executions",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/multi-request-window/multi-request-window-coverage.json"
+          ],
+          "note": "107 symbolic/control and 4765 initialized trace checks; port dependency and stale-response controls; all 92 base cases structurally checked."
+        }
+      ],
+      "negative_controls": [
+        "stale response without generation check",
+        "reverse reservation leak"
+      ],
+      "does_not_establish": [
+        "Concurrent allocating writes or ownership requests",
+        "Full physical NoC resources or performance speedup",
+        "Independent kernel mechanization"
+      ],
+      "implementation": [
+        "tools/multi_request_window.py",
+        "tools/verify_multi_request_window.py",
+        "tools/trace_multi_request_window.py",
+        "tools/multi_request_window_gate.py"
+      ],
+      "verification_commands": [
+        "python3 tools/multi_request_window_gate.py --work-dir /tmp/c32 --jobs 6"
+      ],
+      "documentation": [
+        "docs/MULTI_REQUEST_WINDOW.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "exclusive_phase_additive_stuttering_rank",
+      "kind": "quantitative_progress",
+      "introduced": "2027-01-02 IST C32",
+      "applies_to": "Bounded serial transport phase followed by bounded request-window scan",
+      "reusable_unit": "Combined phase rank reserves next-phase budget until handoff",
+      "method": "Check strict previous rank and new exclusive phase rank, actual one-visit cursor coverage, zero iff joint ready, and reserve future phase budget in old active phase. On handoff reserve moves to new rank without increasing combined rank. Multiply old endpoint bounds by additive total, and count finite visits for admitted request completion.",
+      "reuse_conditions": [
+        "No overlap of extension phases",
+        "Actual base source/transport event markers and old frame",
+        "Exact bounds H and M and constructively total mandatory steps",
+        "Handoff starts next rank within reserved budget"
+      ],
+      "results": [
+        {
+          "claim": "Old source-event costs at most 1+H+N(J-1), H=0 or 18NL+18; accepted read-around completes/discards within three times this quantity",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/multi-request-window/multi-request-window-coverage.json"
+          ],
+          "note": "Derived from C31 source-bound rank and new symbolic handoff/scan rank; 4872 total expected checks."
+        }
+      ],
+      "negative_controls": [
+        "scan stall can starve foreground"
+      ],
+      "does_not_establish": [
+        "Additive bound for concurrent cyclic resource phases",
+        "Optional pre-admission progress",
+        "Physical cycles or full general P2/P3"
+      ],
+      "implementation": [
+        "tools/multi_request_window.py",
+        "tools/verify_multi_request_window.py",
+        "tools/trace_multi_request_window.py",
+        "tools/multi_request_window_gate.py"
+      ],
+      "verification_commands": [
+        "python3 tools/multi_request_window_gate.py --work-dir /tmp/c32 --jobs 6"
+      ],
+      "documentation": [
+        "docs/MULTI_REQUEST_WINDOW.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
