@@ -23,3 +23,11 @@ artifacts/minimized_temporal_progress_v1_9_smoke/
 artifacts/handoff_contracts/
 artifacts/handoff_contracts.tar.gz
 artifacts/handoff_contracts_moesi_integration/
+
+# Fresh CAV paper proof replay, published only as Actions artifacts.
+/proof-output/cav/
+# Full paper replay, including all architecture and independent targets.
+/proof-output/cav-full/
+
+# Timestamped local paper replays.
+/proof-output/cav-local/

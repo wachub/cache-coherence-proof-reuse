@@ -1330,6 +1330,139 @@
         "research/agent_progress/README.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "frozen_integrated_invariant_induction",
+      "kind": "inductive_safety",
+      "introduced": "2026-12-31 C26",
+      "applies_to": "Frozen scheduled parameterized_capacity at f1f324d47c56a7033fe4af4b0539eb23ff3805f1",
+      "reusable_unit": "Simultaneous pointwise invariant induction with exact outer transition enumeration and solver-checked nested-prelude decomposition",
+      "method": "Generate actual scheduled transition case catalogue; assert exact equality with transition(). Prove initialization and every post-invariant on arbitrary valid observations from globally implied invariant instances. For directory timeouts, check wiring implication, affected-line intermediate induction and distinct-line projection frame; compose. Use only conclusive proof routes.",
+      "reuse_conditions": [
+        "Pinned source or fresh exact formula regeneration",
+        "All reduced premises justified by global invariant and static parameter context",
+        "Actual wrapper-to-component implication and intermediate invariants",
+        "All cases and invariant families covered; UNKNOWN cannot close"
+      ],
+      "results": [
+        {
+          "claim": "87 actual cases x 11 families, 11 initialization and 1 expected SAT witness; 969/969 primary records covered, 37/37 decomposition queries UNSAT; fresh 3202 regression checks expected after two exact-query replays, plus 27 derived TBE conclusions",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/frozen-integrated-induction/integrated-coverage.json",
+            "proofs/evidence/frozen-integrated-induction/integrated-evidence.tsv",
+            "proofs/evidence/frozen-integrated-induction/integrated-regression.json"
+          ],
+          "note": "No controller changes; Z3 4.13.3.0. Initial UNKNOWN attempts retained explicitly."
+        }
+      ],
+      "negative_controls": [],
+      "does_not_establish": [
+        "Full constructive scheduled-transition totality",
+        "End-to-end tagged architectural bounded progress or unconditional termination",
+        "Full SC/TSO/PSO trace refinement, independent solver proof objects, RTL, speculative writes, integrated VM/TBE"
+      ],
+      "implementation": [
+        "tools/integrated_induction_gate.py",
+        "tools/verify_integrated_induction.py",
+        "tools/resolve_integrated_induction.py",
+        "tools/decompose_integrated_coherence.py",
+        "tools/replay_integrated_unknown.py"
+      ],
+      "verification_commands": [
+        "python3 tools/integrated_induction_gate.py --work-dir /tmp/frozen-induction --jobs 4"
+      ],
+      "documentation": [
+        "docs/FROZEN_INTEGRATED_INDUCTION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "frozen_integrated_constructive_actor_totality",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-31 C27",
+      "applies_to": "Frozen actual scheduled capacity relation at f1f324d47c56a7033fe4af4b0539eb23ff3805f1 plus C26 invariant",
+      "reusable_unit": "Acyclic successor-definition certificates, exact actual guard coverage, finite-index witness induction",
+      "method": "Extract assignment DAG directly from exact transition disjuncts, choose actual ROB alternative, check residual clauses with dependency cones, cover pre-guards for every valid unseen actual actor. Directory recipient existential by source guard complement and checked individual implications; store-forward witness via finite-prefix induction.",
+      "reuse_conditions": [
+        "Exact transition catalogue and all state-next fields assigned",
+        "No cyclic successor dependencies",
+        "Every residual clause and guard coverage obligation conclusive",
+        "C26 invariant source hashes and coverage binding, existing clock semantics and static parameter context"
+      ],
+      "results": [
+        {
+          "claim": "87 acyclic successor definitions; 106 UNSAT + 2 expected SAT; all 108 final expected checks; every valid unseen scheduler actor constructively enabled on C26-invariant states",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/frozen-integrated-induction/constructive-totality.json",
+            "proofs/evidence/frozen-integrated-induction/constructive-totality-direct-attempt.json"
+          ],
+          "note": "Initial 93 UNSAT and one directory UNKNOWN closed with checked factorization. Unchanged controller, idle ticks count, Z3 4.13.3.0."
+        }
+      ],
+      "negative_controls": [
+        "omit_frontend_idle_halt_variant"
+      ],
+      "does_not_establish": [
+        "Tagged instruction or request bounded response, useful-progress deadlock when only idle ticks continue, full trace refinement, RTL or physical latency",
+        "Independent solver proof-object replay"
+      ],
+      "implementation": [
+        "tools/verify_integrated_totality.py"
+      ],
+      "verification_commands": [
+        "python3 tools/verify_integrated_totality.py --output-dir /tmp/frozen-totality --jobs 4"
+      ],
+      "documentation": [
+        "docs/FROZEN_CONSTRUCTIVE_TOTALITY.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "frozen_end_to_end_bounded_architectural_progress",
+      "kind": "quantitative_progress",
+      "introduced": "2026-12-31 C28",
+      "applies_to": "Frozen scheduled parameterized_capacity at f1f324d47c56a7033fe4af4b0539eb23ff3805f1 with C26 and C27",
+      "reusable_unit": "Actual outer-step rank projection, bounded replacement service, proof-only episode tally induction and tagged store publication rank",
+      "method": "Bind C26/C27 source and evidence; prove every actual case implies backend+clock, preludes frame rank, local simulation with finite RR minimum. Verify head event/identity and busy/wait/idle episodes; check actual-to-ghost bridges, count induction and arithmetic. Separately verify buffer publication interval and ticket/PSO rank across every actual case.",
+      "reuse_conditions": [
+        "Identical frozen source and C26/C27 proofs or full fresh replay",
+        "Conclusive actual case wiring and rank/clock premises",
+        "Exact core/line/actor/event identities and source-valid invariants",
+        "Explicit temporal induction and interval accounting, no external fairness"
+      ],
+      "results": [
+        {
+          "claim": "Head retirement/trap <= T*((Q+3)(8N+13)+17Q+75); accepted store ticket publication <= T*Q(K+1)(24N+110), T=N+L+NL+LD; symbolic parameter domains and frozen modes",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-coverage.json",
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-resolution.json",
+            "proofs/evidence/frozen-integrated-induction/bounded-progress-budget.json"
+          ],
+          "note": "2492 primary records all covered (2475 direct, 17 decomposed), 29 resolution/bridge, 19 arithmetic/ghost induction queries; fresh abstract/eviction/refinement replays. No model edits. Explicit mathematical temporal assembly, not kernel SMT-to-Lean replay."
+        }
+      ],
+      "negative_controls": [],
+      "does_not_establish": [
+        "Tight bound, physical timing or RTL",
+        "Full architectural memory-model trace refinement, optional wrong-path instruction progress, speculative writes, integrated VM/TBE",
+        "Independent kernel-checking of SMT results or whole-proof-object replay"
+      ],
+      "implementation": [
+        "tools/integrated_progress_gate.py",
+        "tools/verify_integrated_progress.py",
+        "tools/progress_resolution.py",
+        "tools/progress_budget.py"
+      ],
+      "verification_commands": [
+        "python3 tools/integrated_progress_gate.py --work-dir /tmp/frozen-progress --jobs 5"
+      ],
+      "documentation": [
+        "docs/FROZEN_BOUNDED_PROGRESS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
@@ -1346,7 +1479,7 @@
     {
       "id": "speculative_preissue_progress",
       "status": "unproved",
-      "description": "Persistent offered architectural instructions have derived bounds under the documented scheduler; latest integrated ROB/capacity temporal lifting is not independently mechanized. Fairness of optional or wrong-path speculation is not claimed."
+      "description": "C28 supplies a source-bound SMT-premise plus mathematical temporal architectural head bound including one-per-head actual speculative read interference and retained replacement plans; independent kernel mechanization and fairness of optional wrong-path speculation remain unproved/out of scope."
     },
     {
       "id": "independently_checked_smt_certificates",
@@ -1361,7 +1494,7 @@
     {
       "id": "integrated_outer_transition_coverage",
       "status": "unproved",
-      "description": "Audit representative capacity variants, nested prelude compatibility, full planned successor construction, and independently mechanized complete temporal lifting; see docs/VERIFICATION_ENGINEERING.md. These are review targets, not newly found SAT bugs."
+      "description": "C26 invariant induction, C27 constructive scheduled totality and C28 tagged head-retirement/trap and store-publication bounds closed on proof/frozen-integrated-induction by source-bound SMT premises and explicit mathematical temporal composition; independent kernel-certified temporal/SMT proof-object replay remains open. See docs/FROZEN_BOUNDED_PROGRESS.md."
     }
   ]
 }

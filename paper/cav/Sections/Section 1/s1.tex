@@ -1,0 +1,119 @@
+\section{Introduction}
+\label{sec:introduction}
+Private caches reduce memory latency but introduce distributed state: a store
+may require invalidating remote copies, transferring ownership, receiving
+acknowledgements, and returning a matching response. Different lines can
+make progress concurrently; a core, however, may also be waiting for an older
+memory operation or a finite buffer slot. Coherence governs the permissible
+copies and values of each location, while memory consistency governs the
+visible order of accesses across locations~\cite{primer,lamport}. Neither
+property alone ensures that an outstanding request eventually finishes.
+
+A useful reference controller should therefore expose both the operational
+protocol and the assumptions under which safety and progress can be analyzed.
+This matters for protocol evolution: a change to acknowledgement handling,
+replacement, store-buffer arbitration or speculation can preserve the stable
+cache states yet invalidate a proof that relies on a particular service
+opportunity. Conversely, rechecking a monolithic transition system after
+each local change can obscure which invariants and guarantees are reusable.
+
+We present \toolname\ (a working name for the Applied Concurrency reference
+protocol), a public collection of executable symbolic models, proof-obligation
+generators and replay tools. The objective is an inspectable starting point
+for rapid synthesis and verification of coherent memory subsystems. The
+current implementation is an abstract controller family, not a physical
+interconnect specification or a production CPU. Its main integrated target
+extends a parameterized directory controller through an operational memory
+ordering frontend to a mini-ISA, reorder buffer and finite private-cache
+replacement. Two separately checked targets explore multiple outstanding
+transactions and virtual memory. The same repository also preserves earlier
+fixed-size MSI and MESI/MOESI proof experiments.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item An executable reference architecture for coherent memory:
+      MESI/MOESI, symbolic core and line counts, shared backing levels,
+      WB/WT policies, TSO/PSO buffering, instruction retirement, speculative
+      reads and replacement. We distinguish integrated models from independent
+      extensions rather than assuming that separately verified features compose.
+\item Integrated symbolic induction and constructive deadlock freedom for
+      the exact frozen controller, followed by end-to-end worst-case bounds
+      for the same architectural head and store ticket. A rank/Need certificate,
+      actor-labelled refinement and ghost episode-count induction connect
+      the coherence backend to retirement, traps and publication. All sizes
+      remain symbolic; the scheduler is part of the transition relation.
+\item A reproducible evidence interface: exact transition coverage, checked
+      decomposition of difficult obligations, query digests and negative
+      controls. We distinguish SMT verification and mathematical trace
+      composition from independent kernel proof checking. A restricted
+      external policy experiment illustrates certificate reuse.
+\end{enumerate}
+The central result concerns one frozen nontrivial architecture rather than
+a collection of separately checked features. We do not claim that
+parameterized coherence, ranking functions or bounded cache latency
+are new in isolation. Related
+verification and controller-generation frameworks have achieved important
+results on these problems~\cite{flash,hemiola,protogen,liveness,ditty}.
+
+\section{Protocol Family at a Glance}
+\label{sec:overview}
+Figure~\ref{fig:architecture} shows the implemented proof targets. The shared
+physical memory backend is progressively extended while retaining its
+original actor labels. Within the integrated target each core has one
+outstanding coherence command; a speculative ROB miss uses that same
+command interface. A multi-TBE backend changes this assumption and is
+therefore maintained independently. Likewise the virtual-memory frontend
+wraps the physical weak-memory model rather than the full ROB target.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Latex,
+  model/.style={draw,rounded corners=2pt,fill=black!5,align=center,minimum height=8mm},
+  arr/.style={-{Latex[length=1.7mm]},thick}]
+\node[model,text width=35mm] (isa) {Mini-ISA, ROB,\newline speculative execution};
+\node[model,text width=35mm,below=4mm of isa] (weak) {Persistent offers, TSO/PSO\newline store buffers and fences};
+\node[model,text width=35mm,below=4mm of weak] (base) {MESI/MOESI directory\newline per-line logical actors};
+\node[model,text width=35mm,below=4mm of base] (back) {Resident WB/WT backing\newline hierarchy and memory};
+\node[model,text width=29mm,left=5mm of weak] (vm) {Separate VM wrapper\newline TLB, page walks, protection};
+\node[model,text width=29mm,right=5mm of base] (tbe) {Separate TBE backend\newline finite credits, multiple commands};
+\node[model,text width=29mm,right=5mm of isa] (l1) {Finite private L1\newline conflict plan, eviction};
+\draw[arr] (isa) -- (weak);
+\draw[arr] (weak) -- (base);
+\draw[arr] (base) -- (back);
+\draw[arr] (l1) -- (isa);
+\draw[arr,dashed] (vm) -- (weak);
+\draw[arr,dashed] (tbe) -- (base);
+\end{tikzpicture}
+\caption{Architecture and proof targets. Solid dependencies belong to the
+integrated single-command model; dashed links are independent extensions of
+an existing backend, not an integrated VM/ROB/multi-TBE proof.}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[t]
+\caption{Configuration parameters and the meaning of a legal symbol.}
+\label{tab:params}
+\centering\small
+\begin{tabular}{@{}lp{0.70\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$N,L\geq1$ & Cores and modeled physical cache-line addresses.\\
+$D\geq1$ & Always-resident shared backing levels.\\
+$Q\geq1$, $K\geq0$ & Store-buffer capacity and maximum non-head publications
+between head removals; TSO selects only the head.\\
+$P,G,R,C\geq1$ & Program length, register count, ROB entries and direct-mapped
+private L1 slots.\\
+$T\geq1$ & Credit slots per core in the independent multi-TBE backend.\\
+$AS,VP,TL,PT$ & Address spaces, virtual pages, TLB slots and reserved
+page-table region in the independent VM model (with its geometry constraints).\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:params} summarizes the symbolic configuration. MESI/MOESI
+selection, TSO/PSO selection and backing write policy are also symbolic
+inputs. The integrated static context additionally requires valid trap
+vectors. Parameterization means verification formulas quantify over legal
+indices and integer sizes, rather than merely executing the same finite
+checker for a chosen list of sizes. Independent targets have their own
+parameter domains; no claim is made for arbitrary combinations of all rows.

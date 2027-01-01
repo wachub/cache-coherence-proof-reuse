@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "scope": "source-bound solver premises and checked arithmetic for mathematically assembled architectural head retirement/trap and tagged coherent store publication bounds",
+  "primary_obligations": 2492,
+  "coverage_counts": {
+    "direct": 2475,
+    "decomposed": 17
+  },
+  "direct_unknown_resolved": {
+    "publication/rank_range": "decomposed",
+    "publication/store_publish/tracked_identity": "decomposed",
+    "publication/store_publish/rank_preservation": "decomposed",
+    "publication/store_publish/alu/tracked_identity": "decomposed",
+    "publication/store_publish/alu/rank_preservation": "decomposed",
+    "publication/store_publish/predict/tracked_identity": "decomposed",
+    "publication/store_publish/predict/rank_preservation": "decomposed",
+    "publication/store_publish/trap/tracked_identity": "decomposed",
+    "publication/store_publish/trap/rank_preservation": "decomposed",
+    "publication/store_publish/halt/tracked_identity": "decomposed",
+    "publication/store_publish/halt/rank_preservation": "decomposed",
+    "publication/store_publish/eret/tracked_identity": "decomposed",
+    "publication/store_publish/eret/rank_preservation": "decomposed",
+    "publication/store_publish/resolve/tracked_identity": "decomposed",
+    "publication/store_publish/resolve/rank_preservation": "decomposed",
+    "publication/store_publish/wait_accept/rank_preservation": "decomposed",
+    "publication/store_publish/halted/rank_preservation": "decomposed"
+  },
+  "case_count": 87,
+  "resolution_queries": 29,
+  "arithmetic_queries": 19,
+  "abstract_rank_queries": 196,
+  "active_eviction_module_queries": 126,
+  "active_rank_queries": 66,
+  "refinement_queries": 35,
+  "refinement_replays": [
+    {
+      "name": "dir_idle",
+      "query_sha256": "c954cc98a35a75d6d1a74a94bb9291a39a9206d76b53904a767c7c8882e76205",
+      "status": "unsat"
+    }
+  ],
+  "preceding_proofs": {
+    "induction_sha256": "dd29762701e57537c098911c06a1a6673b3a178af3c4686712cccde7fb905847",
+    "totality_sha256": "6f1c76be45ada40be9455ad3b19102a80894606a24072668fd9df8a25f04429c"
+  },
+  "source_sha256": {
+    "parameterized_bridge.py": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8",
+    "parameterized_capacity.py": "e404475132db0e7733c743fd4802ff7f45f325dcc91d151b5e50fd929be7307c",
+    "parameterized_eviction.py": "6f8d3088086fe88f470e74047d9d63e6fe56f815c932d3c1a90b967debe5ac8e",
+    "parameterized_eviction_service.py": "0904cd66ffb68a77912aa4a3824e52b30e38e732dafeef681e294ab7ae382869",
+    "parameterized_hierarchy.py": "e72b9f735627c8cd130490816d79a861832b06728daa1bc53d58ee400d12ff7d",
+    "parameterized_instruction.py": "0d0055ad77026e1a52ee9638f692a1a56ee3d2a866ab63dfdc16e262ea43e114",
+    "parameterized_line.py": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972",
+    "parameterized_miniisa.py": "1b3c1f3fdaa3b3e12383ddb4f9cec2b2ed7571355bd271ff392d74e5c6f47b56",
+    "parameterized_multiline.py": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df",
+    "parameterized_progress.py": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e",
+    "parameterized_refinement.py": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3",
+    "parameterized_rob.py": "a1d9f27df4ce0ecf72e81c06b3f9ede12aea182950894ec4c7e97bc280d4db81",
+    "parameterized_speculative_backend.py": "a906eb6e037f182903e22eea857862587dedcdbc952bd406e75218f713f815a0",
+    "parameterized_tbe.py": "a7e2eb4262860a1ec3fa017f1fb6c4c7c82fc743f0d0d4602938db35ae4405b8",
+    "parameterized_tbe_clock.py": "4e1c55aa25a27a9f709e009a9f6facffcdcb078d560e807fb85a5d462f492126",
+    "parameterized_virtual_memory.py": "b51abe1c3055ab668b591632d095c0f352758621dfe604ef881be96350a8ace2",
+    "parameterized_weak_memory.py": "30327a85b2b9499eb81b8b85b0b689facf4ba2ab772f4f5b3a58b3a8eebc3745"
+  },
+  "proof_sha256": {
+    "verify_integrated_progress.py": "3cfd71ee84f47c2d3c740dffda7d64470a90c66d8aed899bba05b69dd4bc7c35",
+    "progress_resolution.py": "380df4ec8a7dec7cddbf98036e5f6f2307751803123376c77e1e992798400554",
+    "progress_budget.py": "1640e9466a2cb1127d9b524396dc3fbb2ca41b09cbcef723cc40ab8e5a2f920a",
+    "integrated_progress_gate.py": "e59053db0ea85b0d1f81dcd1d451b7d3ab60de0e101ab7def9226ad2947e8779"
+  },
+  "bound_rounds": {
+    "backend_busy": "8N+13",
+    "replacement_wait": "13",
+    "architectural_head": "(Q+3)(8N+13)+17Q+75",
+    "next_publication_nonempty": "24N+110",
+    "live_store_ticket": "Q(K+1)(24N+110)"
+  },
+  "round_ticks": "N+L+NL+LD"
+}

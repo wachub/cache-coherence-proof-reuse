@@ -1,0 +1,217 @@
+\section{Evaluation and Artifact}
+\label{sec:evaluation}
+We organize the evaluation around three questions: what architectural scope is
+actually represented and checked; whether the symbolic core proof is
+reproducible; and whether a restricted policy change can be selected using
+resource and progress constraints. The artifact makes all checks inspectable,
+including counterexample queries. We do not infer implementation speed or
+novelty from the number of SMT queries.
+
+\subsection{Verification coverage across the architecture}
+Table~\ref{tab:coverage} reports the established full symbolic regression.
+The reference suite was completed with Z3 4.13.3.0 (tested source revision
+\texttt{5a16fb80}, workflow run \texttt{49744316493}). It covers 3,202
+expected solver answers, including SAT nonvacuity and policy controls, and
+27 separately derived multi-TBE induction conclusions. Subsequent repository
+changes before the paper baseline did not modify these parameterized proof
+runners. The table groups queries by the module that generated them; rows
+are not independent end-to-end theorems. The historical capacity audit checked three properties across all 77
+normal variants (346 checks); it is superseded for integrated induction
+and totality by the stronger exact-transition gates below, not by an
+assumption of complete architectural refinement.
+
+\begin{table}[t]
+\caption{Recorded complete regression. Independent targets share some
+premises but are not certified as one composed implementation.}
+\label{tab:coverage}
+\centering\small
+\begin{tabular}{@{}p{0.36\textwidth}rp{0.41\textwidth}@{}}
+\toprule
+Verification group & Checks & Scope demonstrated by the suite\\
+\midrule
+Parameterized controller & 474 & Rank, line induction, refinement, composition and clock\\
+Hierarchy and weak memory & 495 & WB/WT, payload reference, buffer ordering and clock\\
+Persistent instruction offers & 358 & Admission, publication identity and local budget premises\\
+Mini-ISA and eviction & 587 & Reference steps, speculation candidates, eviction preludes and service\\
+ROB, speculative backend, L1 capacity & 808 & Dependency/retirement, real coherence miss, plan/capacity gates\\
+Multi-TBE and its clock & 270 & Separate resource backend and actor coverage\\
+Virtual-memory frontend & 210 & Separate translation, permission and identity obligations\\
+\midrule
+Total expected SMT answers & 3,202 & Includes deliberate SAT answers\\
+Derived TBE conclusions & 27 & Not additional solver answers\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For this manuscript, we also reran all seventeen parameterized proof modules
+locally from the unchanged paper-baseline source. The final replay yielded
+3,181 expected UNSAT answers and 21 expected SAT answers (3,202 checks),
+plus the 27 derived conclusions. One instruction-acceptance feasibility query
+initially returned UNKNOWN at the historical 10-second timeout; it and the
+remaining layers passed when executed with a 30-second timeout per query.
+The control formulas were not changed. The exact source hashes, per-layer
+timeouts, counts and initial failure are recorded in the paper's replay
+manifest. This illustrates solver sensitivity: the failed attempt is evidence
+of an inconclusive run, not a protocol failure and not a proof.
+
+A fresh 17-module regression on the identical frozen source during the
+integrated-induction task again passed 3,181 UNSAT and 21 expected SAT
+checks, plus 27 derived TBE conclusions. Two legacy plan queries initially
+timed out and passed exact retries at 60 s. The later totality and bounded
+progress tasks reused this source-identical regression rather than claiming
+another full run.
+
+The five-layer base chain was independently replayed on GitHub Actions at
+revision \texttt{9c85483b} and returned 472 UNSAT results and two expected SAT
+initialization witnesses. The artifact retains the solver version, source
+hashes, full queries and raw responses. Its manuscript integration validates each replay before generating a table,
+refuses missing or duplicated checks, checks query inventory and response
+consistency, and fails on UNKNOWN. The build reuses successful results only
+for identical proof sources, solver binary and replay inputs; it identifies
+the original proof revision and labels reused outcomes as cached.
+A LaTeX-only build does not claim a fresh solver run.
+\IfFileExists{generated/evidence.tex}{\input{generated/evidence.tex}}{%
+The automatically generated five-layer table is included when the original
+SMT-evidence workflow is used; the recorded regression appears in
+Table~\ref{tab:coverage}.}
+This paper-build replay covers the five-layer base chain, not the new
+integrated theorem premises.
+
+\subsection{Frozen integrated proof coverage}
+The three new gates (C26--C28) were executed on the unchanged symbolic
+architecture using Z3 4.13.3.0. The proof/evidence revision
+\texttt{3f94860e} is separate from the manuscript branch and changes no
+\codepath{parameterized\_*.py} model source relative to
+\texttt{f1f324d4}. Table~\ref{tab:frozen} reports the primary obligation
+inventory, not a sum of distinct solver invocations or theorems.
+
+\begin{table}[t]
+\caption{Recorded integrated gates on the frozen source. Supporting checks
+are reported separately; all primary obligations have a closed route.}
+\label{tab:frozen}
+\centering\small
+\begin{tabular}{@{}p{0.29\textwidth}rp{0.52\textwidth}@{}}
+\toprule
+Gate & Primary & Final coverage\\
+\midrule
+C26: invariant induction & 969 & 11 init, 957 preservation, 1 expected SAT
+witness; 37 decomposition checks\\
+C27: constructive totality & 108 & 106 UNSAT, 2 expected SAT controls;
+87 acyclic successor witnesses\\
+C28: bounded progress & 2,492 & 2,475 direct UNSAT, 17 closed by
+decomposition; 29 resolution/bridge and 19 budget/ghost checks\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For C26, all 20 initial UNKNOWN results were resolved: 12 exact retries,
+three reduced plan obligations under the proved invariant and five
+directory factorizations. C27 covers every actor guard and explicit
+post-state witness; expected SAT controls are an initialized HALT successor
+and a mutant omitting its variant. C28 additionally replayed the abstract
+rank (196 expected results), active eviction module (126, including
+66 active-rank checks) and local refinement (35, with one exact
+60-second retry). The primary progress inventory includes fresh clock
+checks. Initial SAT failures in weakened contexts and UNKNOWN attempts
+are retained; no SAT/UNKNOWN is accepted as proving a final validity goal.
+The stronger conclusions are theorems about symbolic parameters, not
+extrapolations from the SAT witness sizes.
+
+\subsection{A restricted external policy-selection experiment}
+The artifact also includes a small design gate for an independently sourced
+German cache-coherence control model, rather than treating variants of one
+controller as independent benchmarks. The external model is obtained
+separately at a pinned revision. A restricted guarded-command parser
+constructs the transition system and the proof obligations. Candidate policies
+modify only the invalidation-send guard: allow parallel outstanding
+invalidations, serialize invalidations until their acknowledgements return,
+or disable invalidation sends as a negative control. The scheduler and other
+rules are fixed. The objective is to select a design with at most one
+outstanding logical invalidation and a certified response bound within a
+specified deadline.
+
+The proof vocabulary, scheduler and candidate templates are authored, while
+query generation, exact-obligation reuse, constraint and progress checking,
+selection and fresh replay are automated. For each candidate, the engine
+reconstructs 64 progress and 13 resource obligations. A previously checked
+UNSAT result is reused only when the complete query, declarations, options
+and solver version match exactly. The resource cap checks that at most one
+recipient has an invalidation or its acknowledgement outstanding. The
+progress gate includes enabledness and matching-request service; disabling
+sends cannot satisfy it vacuously.
+
+\begin{table}[t]
+\caption{Recorded German policy experiment with three caches. The finite
+oracle measures request emission to matching grant send under the experiment's
+abstract isolated scheduler. The peak counts logical invalidations in flight.}
+\label{tab:policy}
+\centering\small
+\begin{tabular}{@{}lccrrr@{}}
+\toprule
+Policy & Progress & Cap $\leq1$ & Fresh/reused & Max delay & Peak\\
+\midrule
+Parallel & Pass & Fail & 77/0 & 82 & 3\\
+Serial & Pass & Pass & 14/63 & 100 & 1\\
+Disabled & Fail & Pass & 14/63 & Cycle & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recorded result in Table~\ref{tab:policy} selects the serial policy for
+$N=3$ and a 400-tick deadline. Its conditional symbolic bound is
+$6N^3+12N^2+12N+3=309$ at $N=3$ (for this \emph{external} control model,
+not the integrated reference protocol). The initialized finite oracle
+reports 82 and 100 as exact worst delays for the parallel and serial policies,
+respectively, and a reachable pending cycle for the disabled policy. The
+serial design certifies the resource constraint at the expense of a larger
+observed worst delay. Reuse avoids 63 of 77 fresh solver calls for the serial
+proposal; a fresh replay of the selected candidate establishes all 77 UNSAT
+checks without caching. In a separate recorded test a 1-ms query timeout
+produced inconclusive queries and no selected design. These are limited
+experimental results, not a measured speedup across a suite of independent
+protocols. The core reference protocol was not modified by this experiment.
+
+\subsection{Reproduction interface}
+The public artifact is organized around executable proof generators rather
+than a monolithic binary. Table~\ref{tab:commands} gives the entrypoints;
+individual parameterized tools accept an output directory and a solver
+timeout. The original hierarchy/weak-memory workflow replays the 17 modules.
+The paper workflow regenerates the core table; the new integrated gates
+are separate entrypoints at the pinned proof revision below.
+
+\begin{table}[t]
+\caption{Selected executable entrypoints. Paths are relative to the repository
+root; each parameterized runner emits query and solver evidence.}
+\label{tab:commands}
+\centering\small
+\begin{tabular}{@{}p{0.57\textwidth}p{0.35\textwidth}@{}}
+\toprule
+Path & Purpose\\
+\midrule
+\codepath{tools/parameterized\_progress.py} & Base rank/need obligations\\
+\codepath{tools/parameterized\_multiline.py} & Multi-line and scheduler projection\\
+\codepath{tools/parameterized\_weak\_memory.py} & Data and ordering contracts\\
+\codepath{tools/parameterized\_capacity.py} & Integrated mini-ISA/ROB/L1 target\\
+\codepath{tools/parameterized\_tbe.py} & Separate multi-transaction target\\
+\codepath{tools/parameterized\_virtual\_memory.py} & Separate VM target\\
+\codepath{tools/integrated\_induction\_gate.py} & Integrated invariant gate\\
+\codepath{tools/verify\_integrated\_totality.py} & Constructive totality gate\\
+\codepath{tools/integrated\_progress\_gate.py} & Architectural progress gate\\
+\codepath{research/agent\_progress/design.py} & Restricted policy gate\\
+\codepath{paper/cav/scripts/run\_evidence.sh} & Core paper evidence replay\\
+\bottomrule
+\end{tabular}
+\end{table}
+The runnable protocol models, proof obligation generators, design-gate
+source, recorded evidence and documentation are available at
+\url{https://github.com/wachub/cache-coherence-proof-reuse}. This is a public
+development manuscript rather than a double-blind submission artifact.
+For the integrated gates, use proof revision \texttt{3f94860e}. Commands
+and immutable evidence links are in the manuscript's
+\texttt{PROVENANCE.md}. Both branches share the exact controller revision.
+The
+term \emph{open reference} here denotes publicly inspectable specifications and
+source; no software-licensing rights beyond the repository's actual license
+terms are asserted. The paper supplements source-level specifications; it
+is not a replacement for a versioned protocol specification or a physical
+network implementation manual.

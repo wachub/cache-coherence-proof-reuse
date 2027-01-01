@@ -1,0 +1,196 @@
+\section{Executable Protocol Semantics}
+\label{sec:model}
+\subsection{Directory controller and message state}
+Let $\mathcal C=\{0,\dots,N-1\}$ and $\mathcal L=\{0,\dots,L-1\}$.
+A single-line state contains an owner (or none), a set of sharers, a current
+transaction and its phase, a round-robin pointer, pending read/write request
+flags, message flags for invalidation, recall, writeback, grant and grant
+acknowledgement, and private mode/version arrays indexed by $\mathcal C$.
+For MESI the stable private modes are $I,S,E,M$; MOESI adds $O$ to represent
+a dirty shared owner. A modeled writable cache is in $E$ or $M$; $S$ and $O$
+are readable but do not authorize a store without obtaining exclusive access.
+The directory, network receivers and CPUs take distinct guarded steps. A
+transaction is serialized on its own line; transactions on different lines
+may overlap. There is no single global directory lock.
+
+On a read miss the CPU issues a request and the directory starts the
+minimum-distance queued transaction relative to its cyclic pointer. If a
+remote owner must supply a value, a recall is delivered and the owner's
+response is processed before granting the new copy. A write miss or upgrade
+requires invalidation of conflicting copies. For MESI, the owner response
+may drop a dirty owner; MOESI additionally permits a dirty owner to retain
+$O$ on a compatible remote read with the forwarded current version. A grant
+becomes usable when the receiver delivers it. The grant acknowledgement is
+held until the receiving CPU completes the associated operation, so competing
+requests cannot withdraw its permission before it uses the grant.
+Figure~\ref{fig:transaction} depicts a write that needs revocation; read
+transactions substitute the appropriate recall/downgrade path, and hits can
+complete without a directory transaction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+ node distance=3mm,
+ event/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,text width=24mm},
+ arr/.style={-{Latex[length=1.7mm]},thick}]
+\node[event] (q) {CPU queues\newline write request};
+\node[event,right=of q] (s) {Directory\newline selects request};
+\node[event,right=of s] (r) {Recall / invalidate\newline conflicting copies};
+\node[event,right=of r] (a) {Directory accepts\newline responses / acks};
+\node[event,below=6mm of a] (g) {Send and deliver\newline exclusive grant};
+\node[event,left=of g] (c) {CPU completes\newline protected store};
+\node[event,left=of c] (f) {Release grant ack;\newline directory idle};
+\draw[arr] (q)--(s);\draw[arr] (s)--(r);\draw[arr] (r)--(a);
+\draw[arr] (a)--(g);\draw[arr] (g)--(c);\draw[arr] (c)--(f);
+\end{tikzpicture}
+\caption{Representative ownership acquisition. Ready invalidation
+acknowledgements can be consumed together by a single modeled directory
+tick. Grant acknowledgement is withheld until the receiving command completes.}
+\label{fig:transaction}
+\end{figure}
+
+The backend uses \emph{version tokens} to describe coherence independently of
+particular data values. Let $v_\ell$ be the latest coherent version of line
+$\ell$ and $v_{c,\ell}$ the private version. A successful write changes the
+latest token, and a read obtains the latest coherent data. The control-only
+model abstracts away payloads and permits either CAS outcome; the subsequent
+weak-memory layer introduces a version-indexed ghost payload map and enforces
+actual data equality for CAS. Two distinct versions can carry equal payloads;
+comparing tokens instead of values would incorrectly reject such cases.
+
+The line relation is a finite collection of symbolic guarded assignment
+schemas, indexed by the acting core and the affected line. For example, the
+bulk acknowledgement macro clears the acknowledgement, wait and sharer bits
+of all currently ready recipients in one directory action. The underlying
+updates concern distinct recipients. This is deliberately an abstract service
+macro: a real reduction network may require multiple physical cycles.
+
+\subsection{Concurrency, scheduling and backing memory}
+The global state contains a single busy command (operation and target) per
+core and one directory state per line. For a line $\ell$, a core is projected
+as busy exactly when its global command targets $\ell$. A core cannot change
+the target or operation of an outstanding command. A directory or receiver
+step affects its selected line only. An unrelated CPU action is instead
+projected as the same CPU's legal idle step, so projection cannot hide a
+required service opportunity.
+
+The scheduler implements bounded coverage using visitation masks: each
+of $N$ CPU actors, $L$ directory actors and $NL$ receiver-lane actors ticks
+once in a complete modeled round, in arbitrary order. Each tick executes a
+permitted transition or a legal idle action; repeated visits within a round
+are forbidden. A mask is reset after all actors have ticked. The integrated
+totality theorem in Sect.~\ref{sec:verification} proves that every unseen
+actor has a successor. Optional fresh issues in the offer frontend may be
+delayed; the architectural mini-ISA decodes the next head internally and
+mandatory service cannot be bypassed. A round is not a processor clock cycle.
+
+The hierarchy adds $D$ resident shared backing levels and one memory level.
+Individual backing links have WB/WT policies; dirty private WB ownership may
+leave the backing value stale, while a private WT policy updates the top
+backing token on successful writes. A WB link has a drain/idle actor, while
+WT-connected intervals propagate within a modeled macro. The combined
+scheduler has $N+L+NL+LD$ actors. The checked version-order and policy
+invariants connect the backing top to the directory token and maintain
+coherent read values. A stable top backing version reaches memory within $D$
+complete subsequent rounds (allow $D+1$ round lengths from an arbitrary
+start), not a bound on spontaneous release by a dirty private owner. Shared
+backing levels are resident; they do not model capacity-constrained LLC
+replacement or an arbitrary private-cache tree.
+
+\subsection{Memory ordering and instruction admission}
+The operational TSO/PSO frontend uses bounded per-core store buffers. An
+accepted store first retires into the buffer; global publication occurs only
+on its matching coherent backend completion. TSO selects the queue head.
+PSO also allows non-head stores when no earlier store of the same address
+remains and the head-bypass credit permits it. A load forwards the newest
+matching buffered store or issues a normal coherent read. Full fences wait
+for the buffer to empty; CAS also requires the empty buffer and compares
+actual data. These rules are a restricted operational read/write/fence/CAS
+fragment of TSO/PSO, not an exact characterization of every permitted ISA
+execution~\cite{primer}.
+
+A persistent input latch prevents an offered instruction from being silently
+replaced by later ones. Tickets associate captured offers, acceptance, active
+commands and buffered publication. Compaction preserves the tickets of the
+remaining stores. A blocked offer prevents younger acceptance and an idle
+CPU with a nonempty buffer must dispatch an eligible store when required;
+the head is always available. These restrictions, together with bounded
+bypass, ensure the progress analysis follows the \emph{same} operation rather
+than counting a different request's completion.
+
+\section{Architectural Features and Independent Extensions}
+\label{sec:features}
+\subsection{Mini-ISA, reorder buffer and replacement}
+The architecture defines a small instruction language comprising \texttt{LOAD},
+\texttt{STORE}, \texttt{CAS}, full \texttt{FENCE}, \texttt{ADD}, zero-test
+branch \texttt{BRZ}, \texttt{TRAP}, \texttt{HALT} and \texttt{ERET}.
+Programs and register files are symbolic integer arrays, with mathematical
+integer arithmetic. The architectural PC, registers, flag and synchronous
+trap state follow a separate reference-step relation; only the architectural
+head retires or takes a trap. Earlier stages implement private speculative
+candidates that are validated at the authoritative execution. The integrated
+ROB generalizes this mechanism to a finite number of entries with predicted
+PCs, dependency-aware operand selection from older writers, observation
+identifiers and computed results. Wrong-path suffixes are discarded; younger
+computed values depending on a mispredicted result are invalidated.
+
+Speculative read misses use the actual coherence backend: issue, directory
+service, delivery and protected completion. The result is delivered privately
+to the original ROB entry and is validated again at architectural retirement.
+Speculative stores and CAS do not issue speculative writes to the backend;
+store publication follows architectural acceptance. To bound
+interference the model permits one outstanding coherence command per core,
+at most one speculative miss per architectural head, and speculative miss
+issue only with an empty committed store buffer and no pending architectural
+offer. An in-flight speculative request is completed rather than cancelled;
+wrong-path cache effects may remain. These are reference semantics, not a
+wide-issue industrial pipeline or a transient side-channel guarantee.
+
+Each private L1 maps line $a$ to slot $a\bmod C$. A conflicting valid victim
+creates a persistent replacement plan with exact target and operation data.
+The core cannot issue a different command while that plan is blocked. At the
+victim line's next idle transaction boundary, a directory prelude invalidates
+the victim, writes back its current version if necessary, and then executes
+the ordinary directory action in the same modeled tick. The plan retains
+its identity and reserves the slot on issue. Verification explicitly checks
+capacity uniqueness, victim stability, plan preservation and applicability
+of the original progress projection. This differs from a finite LLC,
+set-associative replacement policy or a shared finite writeback queue.
+
+\subsection{Credit-reserved multiple transactions (independent target)}
+The CHI-inspired backend permits up to $T$ occupied slots per core, at most
+one per core/line. Each slot is free, reserved, or active; reservation binds
+an address, operation and fresh generation. Inverse mappings identify the
+slot associated with a line, and matching completion returns precisely that
+slot. The same version-token line controller handles each transaction.
+Receiver/snoop service does not consume a demand slot; an already accepted
+command cannot become blocked merely because there is no free slot for a
+new demand. A separate logical round contains $L+2NL$ actors (a directory
+per line, and a receiver and command actor per core/line pair).
+
+The solver checks resource invariants, reservation persistence, exact slot
+release, pointwise line induction premises and actor coverage. A two-address
+initialized witness demonstrates simultaneous commands at one core. This
+model is unrelated to actual wire compatibility with AMBA CHI; it has no
+finite shared snoop/data network, no matching late-response tags, and no
+unconditional guarantee that an offered request obtains a credit. Integration
+with the ROB or ordering frontend requires fresh interface proofs.
+
+\subsection{Virtual memory and protection (independent target)}
+A second extension adds virtual Read, Write, CAS and execute-permission fetch
+to the physical TSO/PSO hierarchy. It models immutable two-level page tables
+in a protected physical region, ASID-tagged direct-mapped TLB entries and
+user/supervisor permissions. A TLB miss issues \emph{actual coherent physical
+reads} for both page-table levels; the returned PTE values must agree with
+the initialized immutable image. Each hit rechecks its current access type
+and privilege. User data accesses cannot reach reserved table memory, and
+an unauthorized request faults before issuing the data-memory operation.
+Response acknowledgement and new capture await a drained physical frontend;
+only a trusted, idle control can change ASID or privilege.
+
+The verification goals include authorization, correct address and PTE
+interpretation, TLB induction, immutable table preservation, and fault and
+request-identity framing. Initialized walk and denial traces provide
+nonvacuity examples. This is not integrated with the ROB or multiple-TBE
+backend; dynamic page tables, shootdown, asynchronous interrupts, and a
+complete timed response theorem for translation are still missing.

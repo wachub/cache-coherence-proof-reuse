@@ -1,0 +1,54 @@
+% Based on the supplied modified Springer LLNCS 2.25 template.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\toolname}{\textsc{ACoherence}}
+\newcommand{\codepath}[1]{\texttt{#1}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\Need}{\mathsf{Need}}
+\begin{document}
+\title{An Open Reference Cache-Coherence Architecture with Parameterized Bounded Progress}
+\titlerunning{Parameterized Bounded Progress in a Cache-Coherence Architecture}
+\author{Anonymous Authors}
+\authorrunning{Anonymous Authors}
+\institute{Anonymous affiliation}
+\maketitle
+\begin{abstract}
+We present \toolname, an executable symbolic reference architecture integrating
+directory-based MESI/MOESI, a resident WB/WT hierarchy, bounded TSO/PSO
+store buffers, a mini-ISA, a finite reorder buffer, actual speculative reads
+and finite direct-mapped private L1 caches. For arbitrary legal finite
+configuration sizes, we establish an inductive invariant over all 87 actual
+scheduled transition variants and constructive successor existence for every
+unseen scheduler actor. Together with actor-preserving rank refinement
+and checked episode budgets, these yield end-to-end bounded progress:
+every nonhalted architectural head retires or synchronously traps within
+$H=(Q+3)(8N+13)+17Q+75$ round lengths, and every accepted buffered store
+publishes its matching payload within $V=Q(K+1)(24N+110)$ round lengths,
+where $N$ is the core count, $Q$ the buffer capacity and $K$ the PSO bypass cap.
+A round has $N+L+NL+LD$ abstract actor ticks for $L$ lines and $D$ backing
+levels. The evidence comprises source-bound SMT checks of the concrete
+premises and arithmetic/ghost induction, composed by explicit mathematical
+trace arguments, not a single independently kernel-checked theorem.
+Separate VM and multi-transaction extensions and a restricted policy-selection
+experiment illustrate the scope and reuse of the verification framework.
+The bounds are for the frozen abstract architecture, not physical cycles,
+full ISA or memory-model refinement, or RTL.
+\keywords{Cache coherence \and SMT \and Parameterized verification \and Bounded progress \and Memory ordering}
+\end{abstract}
+
+\input{Sections/Section 1/s1.tex}
+\input{Sections/Section 2/s2.tex}
+\input{Sections/Section 3/s3.tex}
+\input{Sections/Section 4/s4.tex}
+\input{Sections/Section 5/s5.tex}
+\input{Sections/Section 6/s6.tex}
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

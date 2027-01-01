@@ -1,0 +1,192 @@
+name: CAV Paper
+on:
+  push:
+    branches: ['paper/**', 'feature/mesi-moesi-composable']
+    paths:
+      - 'paper/cav/**'
+      - 'tools/parameterized_*.py'
+      - '.github/workflows/cav-paper.yml'
+  pull_request:
+    paths:
+      - 'paper/cav/**'
+      - 'tools/parameterized_*.py'
+      - '.github/workflows/cav-paper.yml'
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: 'Reuse matching evidence, force fresh core replay, or replay all 17 modules'
+        type: choice
+        options: [cached, fresh, full]
+        default: cached
+permissions:
+  contents: read
+concurrency:
+  group: cav-paper-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FORCE_REPLAY: ${{ inputs.replay == 'fresh' || inputs.replay == 'full' || contains(github.event.head_commit.message || '', '[replay]') || contains(github.event.head_commit.message || '', '[full-replay]') }}
+  FULL_REPLAY: ${{ inputs.replay == 'full' || contains(github.event.head_commit.message || '', '[full-replay]') }}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test evidence validation and cache invalidation
+        run: python3 -m unittest discover -s paper/cav/scripts -p 'test_*.py' -v
+      - name: Ensure Z3 runtime is available
+        run: |
+          if ! python3 -c 'import ctypes; ctypes.CDLL("libz3.so.4")'; then
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y libz3-4
+          fi
+      - name: Fingerprint exact proof inputs and solver
+        id: fingerprint
+        run: |
+          key=$(python3 paper/cav/scripts/evidence_cache.py key)
+          [[ "$key" =~ ^[0-9a-f]{64}$ ]]
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore validated replay cache
+        id: restore
+        if: env.FORCE_REPLAY != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: proof-output/cav/
+          key: cav-core-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Validate restored evidence (no solver calls)
+        if: steps.restore.outputs.cache-hit == 'true'
+        run: python3 paper/cav/scripts/evidence_cache.py reuse
+      - name: Replay core SMT obligations on cache miss or explicit request
+        if: steps.restore.outputs.cache-hit != 'true'
+        run: bash paper/cav/scripts/run_evidence.sh
+      - name: Save successful replay only
+        if: steps.restore.outputs.cache-hit != 'true' && env.FORCE_REPLAY != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          path: proof-output/cav/
+          key: cav-core-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Replay remaining 12 architecture modules (optional full regression)
+        if: env.FULL_REPLAY == 'true'
+        run: bash paper/cav/scripts/run_full_replay.sh --extensions-only
+      - name: Compile once with validated evidence
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper/cav
+          root_file: main.tex
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+      - name: Check PDF and display provenance
+        run: |
+          test -s paper/cav/main.pdf
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          e = json.loads(Path("paper/cav/generated/evidence.json").read_text())
+          assert e["render_commit"] == os.environ["GITHUB_SHA"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("# CAV paper\n\n")
+              f.write(f"- Evidence: **{e['replay_mode']}** ({e['total']['checks']} expected checks)\n")
+              f.write(f"- Proof source: `{e['source_commit']}`\n")
+              f.write(f"- Paper source: `{e['render_commit']}`\n")
+              f.write(f"- Solver: {e['solver']}\n")
+              if e["source_run_url"]:
+                  f.write(f"- [Original SMT replay]({e['source_run_url']})\n")
+              if os.environ["GITHUB_REF"] == "refs/heads/paper/cav-automation":
+                  f.write(f"- [Latest successful paper](https://github.com/{os.environ['GITHUB_REPOSITORY']}/blob/preview/cav/CAV-Paper.pdf) (updated by the publish job)\n")
+          PY
+      - name: Upload paper and compact evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cav-paper
+          path: |
+            paper/cav/main.pdf
+            paper/cav/generated/evidence.json
+            paper/cav/generated/evidence.tex
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve raw replay on fresh or failed checks
+        if: always() && (steps.restore.outputs.cache-hit != 'true' || failure())
+        uses: actions/upload-artifact@v4
+        with:
+          name: cav-smt-replay
+          path: |
+            proof-output/cav/
+            proof-output/cav-full/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Preserve LaTeX diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cav-latex-diagnostics
+          path: paper/cav/main.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish-preview:
+    # Untrusted PRs and other branches never receive repository write access.
+    if: github.ref == 'refs/heads/paper/cav-automation' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: cav-paper
+          path: ${{ runner.temp }}/cav-preview
+      - name: Update dedicated PDF-only branch without force pushing
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview="$RUNNER_TEMP/cav-preview"
+          test -s "$preview/main.pdf"
+          test -s "$preview/generated/evidence.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          directory = Path(os.environ["RUNNER_TEMP"]) / "cav-preview"
+          e = json.loads((directory / "generated/evidence.json").read_text())
+          assert e["render_commit"] == os.environ["GITHUB_SHA"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run = os.environ["GITHUB_RUN_ID"]
+          (directory / "README.md").write_text(
+              "# CAV manuscript — latest successful build\n\n"
+              "[View the PDF](CAV-Paper.pdf) · [Verification evidence](evidence.json)\n\n"
+              f"- Manuscript revision: [{e['render_commit'][:12]}](https://github.com/{repo}/commit/{e['render_commit']})\n"
+              f"- Proof revision: [{e['source_commit'][:12]}](https://github.com/{repo}/commit/{e['source_commit']})\n"
+              f"- Evidence: {e['replay_mode']} ({e['total']['checks']} expected checks; five-layer scope)\n"
+              f"- [Build and artifacts](https://github.com/{repo}/actions/runs/{run})\n\n"
+              "Generated public working draft; this is not a conference submission.\n")
+          PY
+          if [[ "$(git ls-remote origin refs/heads/paper/cav-automation | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "Source branch moved; skipping superseded preview."
+            exit 0
+          fi
+          if [[ -n "$(git ls-remote origin refs/heads/preview/cav)" ]]; then
+            git fetch --depth=1 origin refs/heads/preview/cav
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan preview/cav
+          fi
+          cp "$preview/main.pdf" CAV-Paper.pdf
+          cp "$preview/generated/evidence.json" evidence.json
+          cp "$preview/README.md" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- CAV-Paper.pdf evidence.json README.md
+          if git diff --cached --quiet; then
+            echo "Preview unchanged."
+            exit 0
+          fi
+          git commit -m "Render CAV paper from ${GITHUB_SHA:0:12}"
+          # Check again immediately before publication; never force-push.
+          if [[ "$(git ls-remote origin refs/heads/paper/cav-automation | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "Source branch moved; skipping superseded preview."
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/preview/cav
+          echo "[View latest PDF](https://github.com/$GITHUB_REPOSITORY/blob/preview/cav/CAV-Paper.pdf)" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,1183 @@
+{
+  "passed": true,
+  "solver": "4.13.3.0",
+  "scope": "Symbolic N control abstraction, not full backend refinement",
+  "checks": [
+    {
+      "name": "initial",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "rank_range",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "some_actor_needed",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "initial_satisfiable",
+      "status": "sat",
+      "expected": "sat",
+      "passed": true
+    },
+    {
+      "name": "start/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "start/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "bulk_ack/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "response/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "grant/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "release/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "dir_idle/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_inv/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_recall/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "deliver_grant/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "net_idle/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "held_complete/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "ask/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "hit_complete/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "issue/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "cpu_other_or_idle/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/busy_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/completion_clears_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/held_cpu_completes",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/busy_nonpending_cpu_progress",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/ask_creates_pending",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/induction",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/rank_nonincrease",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/no_new_need",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/selected_discharge",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/pending_departure",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/hold_persists",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    },
+    {
+      "name": "other_line/grant_protects",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true
+    }
+  ]
+}

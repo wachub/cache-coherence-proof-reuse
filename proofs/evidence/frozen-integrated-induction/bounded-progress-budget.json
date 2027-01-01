@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "queries": 19,
+  "results": [
+    {
+      "name": "round/positive",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.17519,
+      "sha256": "2daea1feab2e4a5d0503d01658505d4c6c42370bb675d8e7013b33311f9d086c",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "round/pending_budget",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.02054,
+      "sha256": "0a1f757199e7d5bf37d2ad2e86f5e38a9af8e9b3cbb4e15f8f8a7e3395359940",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "round/residual_and_wait_budget",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.02199,
+      "sha256": "daa45ec2cf8b02548479dbddf5da65f47b3386bb0d7124d9f0d190e40e72dea1",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "head/count_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.0412,
+      "sha256": "ae9578af8df42eace09f24c05162b5f0d2ceec63605e39c30ef4d001c36cdd14",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "head/count_wait",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.05068,
+      "sha256": "8ec9d18d9f4830fb2f6ee82f158af06734385f8c8a2d64b492e037b29d96607e",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "head/count_idle_windows",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.03275,
+      "sha256": "c4d8eac4af75a6e06d41fdac3aa0b767ad4ff9b5fd973bfc561414aa5db0a299",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "head/round_budget",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.06966,
+      "sha256": "28e0379f759dd38fa9c8e9623b99277682d5d9d2f222bc8d8cb7a54fd937508e",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "publication/count_busy",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.0389,
+      "sha256": "3d96db7f76a88b6356bdbea68adb03ada94ac1b251599562dfa8a4646e810e71",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "publication/count_wait",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.01881,
+      "sha256": "be3d78beb9751af65b1b1c1b9208af49dd31dfe6aa9085932d702d69c34fbf47",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "publication/count_idle_windows",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.01818,
+      "sha256": "ec39b2e03af243dbe83f251fca6df6b1484cbaa659887813f0398afa75d11306",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "publication/round_budget",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.04275,
+      "sha256": "c87d6f4d6ac30d6fedb770fc6d617410b5aabb466fb86f811f2ce69976219b8d",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "publication/other_rank_count",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.02315,
+      "sha256": "de4907e4e2d1c12c25aa11f71606ace2a6c6914bc0402e0b7399702f7860db50",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "combined/positive_bounds",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.09452,
+      "sha256": "080e4b55061085ec26dc03009cdb791251af8ae2db4765271e18e2dd0c786623",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "combined/head_formula",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.02136,
+      "sha256": "7a606451aed882072108b9b85eba384a7d798bd94bee63cdd2ecafc7b915d5ba",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "combined/pub_formula",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.16805,
+      "sha256": "2cade956ebe5f3e2aec080d5d4b0bc22fe458d7b5b16f1cacf61c4eecd8a6c22",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "ghost/head_initial",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.01671,
+      "sha256": "297650bb29f918adc4857dc36e01d6947375855da79a8bd88ae70f41c0299b5b",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "ghost/head_step",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.0138,
+      "sha256": "0e8ff59b8373d93c575f4c024aabd5254045c25b5e44280d59c839c08ff76261",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "ghost/publication_initial",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.00423,
+      "sha256": "82813e31a934fd6516b77eb11d12285b3601237dcd8f72726845d4618300fc7f",
+      "solver": "4.13.3.0"
+    },
+    {
+      "name": "ghost/publication_step",
+      "status": "unsat",
+      "expected": "unsat",
+      "passed": true,
+      "seconds": 0.01335,
+      "sha256": "342438245a4964ffb496f7e0a4f177a9c9f9ad3ad1d5abb9e78b9bb1e8ee2d65",
+      "solver": "4.13.3.0"
+    }
+  ]
+}
