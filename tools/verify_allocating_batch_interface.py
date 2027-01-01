@@ -36,8 +36,13 @@ def successor(n,t):
         if isinstance(q,list) and len(q)==3 and q[0]=='=' and isinstance(q[1],str) and q[1] in keys:
             assert q[1] not in assignments,(n,q[1]);assignments[q[1]]=T.fmt(q[2])
     assert set(assignments)==keys,(n,keys-set(assignments))
-    assert all(not (T.free(T.parse(v))&keys) for v in assignments.values())
-    return T.inst(t,{**assignments,'sc_hit':'D'})
+    # Physical macro slot assignments may refer to its reply witness.
+    resolved={'sc_hit':'D'}
+    while assignments:
+        ready=[k for k,v in assignments.items() if not (T.free(T.parse(v))&set(assignments))]
+        assert ready,(n,list(assignments))
+        for k in ready:resolved[k]=T.inst(assignments.pop(k),resolved)
+    return T.inst(t,resolved)
 def goals():
     d=P.declarations();p=BATCH.pre();c='c';a='ell'
     old=OLD.core(c);new=OLD.core(c,True)
