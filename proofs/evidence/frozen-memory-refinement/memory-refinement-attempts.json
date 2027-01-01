@@ -1,0 +1,286 @@
+{
+  "date": "2027-01-01 IST",
+  "solver": "4.13.3.0",
+  "runs": [
+    {
+      "run": "memory-first",
+      "note": "First full refinement pass, before explicit actor-domain checks and negative controls.",
+      "queries": 629,
+      "passed": true,
+      "complete": true,
+      "status_counts": {
+        "unsat": 628,
+        "sat": 1
+      },
+      "proof_sha256": {
+        "architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+        "verify_integrated_memory.py": "14a319048b75834fb0d59a152870439ac4af7524ae839fb5735ea19afb4d67fc",
+        "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+        "verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1"
+      },
+      "non_unsat_results": [
+        {
+          "name": "initial/nonvacuity",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 0.33107,
+          "sha256": "3372dc0bc3962a5360fa39093174a06ee9bcadd7d1fcea27b6e5b14a495809b8",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "memory-final",
+      "note": "Full source pass including domain checks; both deliberate SAT mutant controls unknown at timeout, all universal queries UNSAT.",
+      "queries": 719,
+      "passed": false,
+      "complete": true,
+      "status_counts": {
+        "unsat": 716,
+        "sat": 1,
+        "unknown": 2
+      },
+      "proof_sha256": {
+        "architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+        "verify_integrated_memory.py": "371300bcdb29fbebb434c325318e6dba6b278becc411a5de5229ec9090ec8fbd",
+        "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+        "verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1"
+      },
+      "non_unsat_results": [
+        {
+          "name": "initial/nonvacuity",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 0.16439,
+          "sha256": "3372dc0bc3962a5360fa39093174a06ee9bcadd7d1fcea27b6e5b14a495809b8",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/stale_load_rejected",
+          "status": "unknown",
+          "expected": "sat",
+          "passed": false,
+          "seconds": 5.07392,
+          "sha256": "fd57e51d85a3860aba663affda9ea798f398bef445867ccd918a639aacb544b6",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/lost_publication_rejected",
+          "status": "unknown",
+          "expected": "sat",
+          "passed": false,
+          "seconds": 5.07071,
+          "sha256": "81189eaa1fdc02d9db0f14bc1846c5c2835b39513674d3f8422cd0336feabcfb",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "memory-mutants",
+      "note": "Repeat negative controls only with small domain and longer timeout; lost-publication witness still unknown.",
+      "queries": 2,
+      "passed": false,
+      "complete": false,
+      "status_counts": {
+        "sat": 1,
+        "unknown": 1
+      },
+      "proof_sha256": {
+        "architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+        "verify_integrated_memory.py": "93f536c7c92dfb58e95cce2d4e42c398733a312150bb70bd8433d8cc5c94589b",
+        "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+        "verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1"
+      },
+      "non_unsat_results": [
+        {
+          "name": "mutant/stale_load_rejected",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 9.58215,
+          "sha256": "81c116d08ab89ec5aae61f09fe1c92ad367778568642b03221cdfb0ec8287e73",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/lost_publication_rejected",
+          "status": "unknown",
+          "expected": "sat",
+          "passed": false,
+          "seconds": 30.2265,
+          "sha256": "18b42da4e409f74b63d6112c5bb9834cc15a5c5073972c046aa3ab0e6935b04b",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "memory-mutants2",
+      "note": "Both controls SAT with concrete invariant-context lost-publication witness; not a full suite.",
+      "queries": 2,
+      "passed": false,
+      "complete": false,
+      "status_counts": {
+        "sat": 2
+      },
+      "proof_sha256": {
+        "architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+        "verify_integrated_memory.py": "efb963a37d47b1a93218d3b6bf98f848f98d7ef8904e7475042e1cdfab66afe0",
+        "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+        "verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1"
+      },
+      "non_unsat_results": [
+        {
+          "name": "mutant/stale_load_rejected",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 7.58626,
+          "sha256": "04619ea6e837f4ab08f592d09c57caba57404ccf42eb40ff64f0151926fdabdb",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/lost_publication_rejected",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 0.14754,
+          "sha256": "cdf32792adf08dc4b5646569247ac8a98d82cd78b91e4d48b5ea09475580eb60",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "memory-gate/source",
+      "note": "Fresh final complete source replay.",
+      "queries": 719,
+      "passed": true,
+      "complete": true,
+      "status_counts": {
+        "unsat": 716,
+        "sat": 3
+      },
+      "proof_sha256": {
+        "architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+        "verify_integrated_memory.py": "efb963a37d47b1a93218d3b6bf98f848f98d7ef8904e7475042e1cdfab66afe0",
+        "verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+        "verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1"
+      },
+      "non_unsat_results": [
+        {
+          "name": "initial/nonvacuity",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 0.40142,
+          "sha256": "2af3e8adf9ac6417c328ff86cc948498c2747c19982ccb6094a39f680e65dfc2",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/stale_load_rejected",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 6.88765,
+          "sha256": "04619ea6e837f4ab08f592d09c57caba57404ccf42eb40ff64f0151926fdabdb",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "mutant/lost_publication_rejected",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "seconds": 0.08564,
+          "sha256": "cdf32792adf08dc4b5646569247ac8a98d82cd78b91e4d48b5ea09475580eb60",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "memory-gate/reference",
+      "note": "Fresh final independent reference checks.",
+      "queries": 27,
+      "passed": true,
+      "complete": null,
+      "status_counts": {
+        "unsat": 18,
+        "sat": 9
+      },
+      "proof_sha256": null,
+      "non_unsat_results": [
+        {
+          "name": "litmus/TSO_store_buffering_allowed",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "876daa023a38d07bbe06cca0ce585fb9878d9281ded8c4befeaedd8a885dd7c5",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/PSO_store_buffering_allowed",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "bc7acd01e09e140968191dc7d64e3ba485166d0dfae2529ea3fca2e24e52cfa4",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/PSO_unfenced_message_passing_allowed",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "d03ac2772c8b20ba135b82022c65b83e2f2729088306480ffffd09a5aad2f7f4",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/PSO_fenced_message_passing_correct",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "5155aa3f998b86ee2325969acfb3aea1d85b818ecd87a5c6ce6e8869cdd2ba95",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/PSO_youngest_forwarding",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "e8fdaf32be222d54c280f20918a93a7f1321d3d939090b5d3f4c0d04aa3c94ea",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/PSO_same_address_FIFO",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "06759ba02f90210d886ebf5f8c0404dd26ccf324d7752e57b69470a08d17970a",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/CAS_unique_success",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "4eb6e72eebe1fc4a5cd4158ad9ecf93768405b15ac7e8edbb5e0219940958b49",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/precise_address_trap",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "37759f6f10841275da5b39f496876c564e841d9977f13d1618f2916622e13329",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "litmus/retired_store_publishes_after_halt",
+          "status": "sat",
+          "expected": "sat",
+          "passed": true,
+          "sha256": "27593918a508ba3768d0e3221b5b4a11d7d31a62f5dcbc443288efd7247830b7",
+          "solver": "4.13.3.0"
+        }
+      ]
+    }
+  ]
+}
