@@ -1602,6 +1602,54 @@
         "docs/ALLOCATING_REQUEST_BATCH.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "line_lease_bounded_foreground_overlap",
+      "kind": "compositional_refinement",
+      "introduced": "2027-01-02 IST C34",
+      "applies_to": "Bounded overlap of an allocating permission engine with a previously verified foreground",
+      "reusable_unit": "Disjoint physical resource lease, writeback escrow, exact source frame, finite actor interleaving and drained join",
+      "method": "Partition actual physical line and tag ownership by a lease mask. Keep the original source relation with mask/slot exclusion and protected old episode frames; preserve C29 reference history; join drained leases and escrowed backing state. Use independent arbitrary observers and exact conjunction splitting for quantified obligations. Bound service by complete mandatory actor rounds with at most one optional foreground tick per visit.",
+      "reuse_conditions": [
+        "Admission leases only an old idle line, excludes old busy/wait/eviction and colliding private slots",
+        "No architectural publication by extra TBE; exact request identity and stale-discard event",
+        "Actual source read and write guards exclude leased resources; old active episodes frame at join",
+        "No admission during service; full deterministic actor coverage and one old step between epochs",
+        "Dirty recalls escrow authority; matching WT copies updated at drained join"
+      ],
+      "results": [
+        {
+          "claim": "Actual foreground store publication and source retirement while two additional RFOs active; 504 symbolic plus 2571 initialized checks; conservative finite epoch budget",
+          "status": "documented_fresh_local_checks_and_derived",
+          "evidence": [
+            "proofs/evidence/overlapping-allocating-requests/overlapping-allocating-requests-coverage.json"
+          ]
+        }
+      ],
+      "negative_controls": [
+        "Old busy target on leased line",
+        "New old busy target on protected slot",
+        "Credit blocks existing old busy slot"
+      ],
+      "does_not_establish": [
+        "Unrestricted continuous admission",
+        "Independent extra allocating demand retirement/publication",
+        "Cancellation of in-flight coherence",
+        "Shared finite physical NoC or independent kernel proof"
+      ],
+      "implementation": [
+        "tools/overlapping_allocating_requests.py",
+        "tools/verify_overlapping_allocating_requests.py",
+        "tools/trace_overlapping_allocating_requests.py",
+        "tools/overlapping_allocating_requests_gate.py"
+      ],
+      "verification_commands": [
+        "python3 tools/overlapping_allocating_requests_gate.py --work-dir /tmp/c34 --jobs 6"
+      ],
+      "documentation": [
+        "docs/OVERLAPPING_ALLOCATING_REQUESTS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
