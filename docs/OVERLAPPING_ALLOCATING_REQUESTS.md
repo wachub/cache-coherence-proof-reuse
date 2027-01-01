@@ -1,0 +1,60 @@
+# C34 — Allocating permission engines overlapping architectural execution
+
+**Scope:** isolated successor candidate to the preserved C32 and C33 controllers, based on main `ffd44a46c3ad5f7795a27822df6031ffb8894976`. The global foreground-quiescence restriction of C33 is removed during permission service. The existing architectural pipeline can actually retire and publish while multiple additional allocating ownership requests on the same core remain active. This is not yet the full unrestricted P2 architecture: the extra engines prepare permission, not independently publishing architectural demand transactions.
+
+## Architecture and composition
+
+Use the admissible parameters of C32, with an additional nonnegative integer T (allocating permission TBEs per core). T=0 disables every new epoch; the source schedule and semantics are exactly C32. J retains its C32 meaning (one authoritative foreground command and J-1 nonallocating read-around candidates). The upper bound on concurrent allocated command/candidate slots is J+T per core, subject to line/slot conflicts, not a promise that all slots can be filled. N, L, T, private capacity and the old parameters are symbolic in the SMT lemmas. The trace below uses one concrete configuration.
+
+The relation is the union of all 97 unchanged C32 source cases with a ready/overlap wrapper, and 30 added lease cases, total 127 labels. No old controller files are modified.
+
+1. At the end of a C32 step at a joint window/transport READY boundary, optionally begin an epoch. Foreground busy, replacement wait, and other-line eviction are no longer globally forbidden. Take a logical snapshot of the source line and tag arrays. Admission visits each of the N*T core/TBE slots once, either accepting a guard-enabled real ROB load/store candidate or buffer ticket, or skipping. The scan briefly pauses foreground execution. No replenishment is allowed during service.
+2. Credit leases its line only when that line has no old transaction, pending eviction, old busy or replacement demand; it reserves the actual private L1 slot. Reject colliding resident or credited lines and any old busy or wait overlapping a protected slot. Multiple cores may have requests for the same leased line, governed by the actual coherent line rules. The per-core inverse map permits at most one TBE per line.
+3. During service the actual per-line controller is the leased overlay for leased lines and the old source elsewhere. The frozen base row on a leased line is a **logical snapshot**, not a second physically accessible cache. Actual private tag is the overlay tag precisely for protected slots, otherwise the source tag. Lease engine steps run the existing allocating TBE line rules, excluding complete_write; they do not publish architectural data or update architectural history. A dirty recall moves current-version authority into the overlay writeback escrow, not a newly created version. Ownerless overlay grants use that escrow/backing authority.
+4. Alternate every permission actor visit with a foreground opportunity. At such an opportunity any old C32 disjunct may run if its actual outputs preserve the leased lines, protected slot tags, exclusion of new old busy/wait/eviction work on the leased resources, and unleased residents. Explicit guards exclude reads/admission/sampling of a leased logical snapshot. Otherwise skip the opportunity. An already active unleased old store or load may complete, other instructions may retire, and nonconflicting queues, operands and source actions can progress without globally draining the permission engine. No extra fairness assumption is used for optional foreground opportunities, since the epoch necessarily terminates.
+5. Upon exact request completion, release the reserved TBE using its line, slot, generation, originating ROB or buffer identity. The completion records whether that consumer is still live; a stale consumer is discarded, without writing a register, ROB slot, store buffer, or publishing a value. This is late completion, not revocation of an in-flight coherence transaction. A slot's epoch is retained across reuse.
+6. On empty permission pool and all leased directories idle, join atomically: replace leased rows, update the reserved tag slots, write the escrow versions and corresponding payloads into RAM and every matching resident shared WT copy. Preserve other source lines and active old episodes. Both engines operate on disjoint physical resources as guaranteed by the mask, not on independently inconsistent copies of a leased line. At least one C32 step precedes another epoch.
+
+## Source-bound proof interface
+
+The gate pins C32 4,872-query and C33 3,395-query evidence and their source hashes (including inherited C26-C31 binding). Every old transition retains the exact source relation; guards only restrict optional overlap, and ready-phase source steps remain unrestricted. On each admitted line the leased local invariant starts from the old coherent idle row. Per-line projection, off-line frame, pool induction, private capacity/reservation, permission-only mode, backing write-authority and progress-clock frames are checked against the actual added relations. Nonleased overlay rows do not need to satisfy the independent line invariant while the source runs. At join check the actual pointwise old coherence and tag/residency conditions, busy and victim frame, core components, payload history, RAM/WT copies and exclusion of old pending lanes. Source arbiter explicitly frames leased rows and protected slots and preserves separation. Every added disjunct has a constructive assignment witness; directory/network/CPU guard coverage gives actor choice, while skip and join handle the other phases. Source-clock steps and C29 architectural reference observations are distinguished: all added transitions stutter at the C29 reference, not necessarily at the physical C32 cache state.
+
+The new SMT suite checks 504 symbolic obligations, with all 504 UNSAT. It includes per-action constructive assignments, exact mapped TBE relation, split pool invariants, local line induction, off-line frames, permission/capacity, stale completion identity, admission rank decrease, actor-domain and exact sweep cursor/turn, separation and explicit conflicting-source negative obligations. The initialized trace additionally checks 2,571 selected actual guard and assignment obligations (all UNSAT). Total 3,075 fresh conclusive outcomes; prior evidence is bound, not counted as fresh. The local checker gives exact formula and outcome coverage, not a claim of a fully automated global temporal or independently kernel-checked theorem.
+
+### Quantitative composition
+
+For T>0 define the conservative epoch budget (in modeled transitions)
+
+`B = N*T + 2*(8*N+20)*L*(2*N+1) + 1`.
+
+For T=0, B=0. The admission rank decreases at each of the NT visits. Each complete permission sweep visits L*(2N+1) actors (directory + N network + N CPU per line), and at most one foreground/skip opportunity follows each visit. The old source-pinned line rank/Need and C33 late grant-ack drain premises give at most 8N+20 complete sweeps including initial mandatory issue, partial sweep and terminal drain. Leased state is not changed by optional old source steps, so skipped foreground opportunities cannot slow the permission engine beyond the factor two. Join uses one transition. Every admitted permission transaction completes and releases its slot within this budget from epoch entry. It does not bound time to admit an *optional, uncredited* offer.
+
+For the old C32 architectural progress budgets, use the conservative derived envelope `(1+B) * old_C32_bound`. The proof idea is to preserve the old active resource episodes and source clock while servicing the leased mask and then use the old C32 step budgets. Local frame checks give the required busy/slot/victim, architectural episode fields, and reference interfaces. The finite epoch prevents indefinite interference and a source step is always possible before the next epoch. This is a mathematical composition of the checked local premises and the pinned old progress derivation, not an exact physical-state trace-erasure argument, a fresh global kernel theorem, or a cycle/latency bound. Full P2 acceptance still requires a general end-to-end integrated demand/retirement/response progress theorem; do not silently equate the permission-only envelope with that result.
+
+## Initialized actual transition witness
+
+One core, three distinct addresses/slots, T=2, J=1, abstract C31 transport, MOESI, WB private L1 and TSO. Program STORE 0, STORE 1, STORE 2, HALT. The source has a foreground store already holding its real grant when the optional epoch opens:
+
+- The actual foreground write and two allocated RFOs simultaneously become active (three outstanding commands on one core).
+- Store to line 0 actually publishes while both extra RFOs remain active. A later store retires to the architectural buffer while both remain active.
+- 27 original C32 transitions execute with additional active TBEs. One permission completion has a stale originating ROB identity because its operation already retired; the exact slot releases and no architectural data is changed by this completion.
+- After join, ordinary TSO publication remains ordered 0,1,2. The initialized trace reaches PC 4 with all three versions 1 over 173 actual combined transitions.
+
+This is a concrete nonvacuity witness, not an all-parameter performance benchmark or a representative interleaving assumption in the symbolic checks.
+
+## Reusable verification techniques
+
+- **Line-lease cut instead of a global quiescent cut:** a source step may proceed while an independent controller owns a mask of disjoint physical resources; retain the old relation and certify frame/exclusion at the interface, then join only a drained mask. Avoid demanding invariance of stale, nonowned snapshot rows.
+- **Authority escrow instead of redundant publication:** preserve the canonical version and payload history while a leased controller moves ownership/dirty data. At return, atomically update only its matching resident WT copies; no new architecture-level memory reference event.
+- **Bounded optional interleaving:** reserve permission-engine actor turns, allow a bounded number of optional foreground steps between them, and charge time dilation to the finite epoch rather than assuming fairness of competing offers.
+- **Solver decomposition:** splitting an exact conjunction of quantified guards and extensional lambda-array assignments into individual quantified atoms and residual equalities closed the trace timeout without weakening its witness. For credit-pool induction, instantiate the two universal postconditions at independent arbitrary slot/line observers; each proof needs only that observer's original pre-invariant instance. This eliminated a 15s UNKNOWN and is sound because the observers are arbitrary.
+
+## Replay and remaining restrictions
+
+```sh
+python3 tools/overlapping_allocating_requests_gate.py --work-dir /tmp/c34 --jobs 6
+```
+
+Solver Z3 4.13.3.0. See [source-bound manifest](../proofs/evidence/overlapping-allocating-requests/overlapping-allocating-requests-coverage.json). The workflow replays both new suites and compares exact formulas, outcomes, source hashes and initialized records.
+
+Remaining: admission is a finite nonreplenishing scan; same-line and slot conflicts block source proposals, not arbitrary simultaneous accesses. Extra TBEs do not independently publish or retire loads/stores, acquire permissions only, and do not cancel in-flight coherence. The permission engine uses logical actor lanes, not shared finite physical NoC queues; C31 still applies only to the old source transport. P3 integration, cancellation with resource release, full independent allocating-demand/retirement semantics and independently checked global bounded-progress theorem remain open. C26-C33 baselines are preserved. No claim of RTL timing, measured speedup or research novelty.
