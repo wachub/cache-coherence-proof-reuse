@@ -1,0 +1,54 @@
+name: Configurable transport proof
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/configurable_transport*.py'
+      - 'tools/verify_configurable_transport.py'
+      - 'tools/trace_configurable_transport.py'
+      - 'tools/finite_shared_cache*.py'
+      - 'tools/parameterized_*.py'
+      - 'proofs/evidence/configurable-transport/**'
+      - 'proofs/evidence/finite-shared-cache/**'
+      - '.github/workflows/configurable-transport.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/configurable_transport*.py'
+      - 'tools/verify_configurable_transport.py'
+      - 'tools/trace_configurable_transport.py'
+      - 'proofs/evidence/configurable-transport/**'
+      - '.github/workflows/configurable-transport.yml'
+permissions:
+  contents: read
+jobs:
+  c31-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin exact solver
+        run: |
+          python3 -m pip install z3-solver==4.13.3.0
+          mkdir -p "$RUNNER_TEMP/z3"
+          python3 - <<'PY'
+          import pathlib, os, z3
+          lib = pathlib.Path(z3.__file__).parent / "lib" / "libz3.so"
+          assert lib.is_file(), lib
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "z3" / "libz3.so.4").symlink_to(lib)
+          PY
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/z3" >> "$GITHUB_ENV"
+      - name: Replay C31 and check exact recorded evidence
+        run: python3 tools/configurable_transport_gate.py --work-dir proof-output/c31 --jobs 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: configurable-transport-SMT
+          path: proof-output/c31/
+          if-no-files-found: warn
