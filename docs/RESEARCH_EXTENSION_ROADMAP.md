@@ -19,7 +19,7 @@ Two streams can proceed independently: architectural breadth and general verific
 | Experiment | Existing technique to reuse | New difficulty | Deliverable |
 |---|---|---|---|
 | Set associative L1 | Resource reservation | Arbitrary ways, victim selection | Capacity/dirty writeback and policy certificate |
-| Finite shared L2/LLC | Hierarchy invariant + eviction | Inclusion, dirty authority, child invalidations | Shared-capacity proof and revised progress |
+| Finite shared L2/LLC | Hierarchy invariant + eviction | **C30 complete for finite non-inclusive WT shared levels**; shared WB, inclusivity and physical timing remain | [C30](FINITE_SHARED_CACHE.md) exact tick-preserving transfer; later variants need new proof |
 | Multiple MSHRs | Persistent IDs + bounded interference | Concurrent commands, matching responses | Resource/transaction identity and request bound |
 | Finite shared network | Rank/Need | Backpressure and dependency cycles | Service-window and deadlock certificate |
 | Private cache trees | Per-line projection + contracts | Parent/child assume-guarantee compatibility | Arbitrary-topology composition |
@@ -41,6 +41,8 @@ Begin with deterministic round-robin victim or FIFO. Add LRU using relative rece
 Experiments: same protocol, capacity and traffic with FIFO/RR/LRU; compare number of proof gates, time, worst-case waiting and observed misses on an explicitly defined synthetic trace. Show a bad replacement mutant losing dirty data or overwriting reserved way. Candidate research result: proof reuse across replacement policies with same permission and reservation contracts; no universal latency/throughput superiority is claimed.
 
 ### B. Finite shared cache levels
+
+**C30 (2027-01-01):** the user-selected simplest finite-capacity subcase is complete: arbitrary-depth, independently sized direct-mapped clean non-inclusive WT shared caches beneath the unchanged directory, exact source/tick refinement and constructive lifting. [Theorem, proof and controls](FINITE_SHARED_CACHE.md). The rest of this subsection describes broader follow-up possibilities, not gaps in C30's stated scope. P2 and P3 remain open.
 
 The existing hierarchy is a per-line resident version chain, so it cannot establish presence/absence, capacity, inclusivity or exclusivity. Add per-level valid/tag/dirty authority and explicit child summary. Choose non-inclusive/non-exclusive first if it simplifies authority; do not confuse absence of a backing cache copy with no coherent data anywhere. On inclusive parent eviction, children must lose permission or transfer dirty authority before parent slot reuse. Exclusive movement requires a unique authority transfer, not necessarily unique clean copies in the same abstract system.
 

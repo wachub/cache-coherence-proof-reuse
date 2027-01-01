@@ -1,0 +1,222 @@
+{
+  "date": "2027-01-01 IST",
+  "runs": [
+    {
+      "run": "first symbolic",
+      "note": "One SAT on underconstrained conflicting-victim query: exact slot equality omitted; introduced it as consequence of valid tag invariant, not architecture restriction. Two positive finite controls UNKNOWN with unconstrained full trace search.",
+      "queries": 381,
+      "passed": false,
+      "status_counts": {
+        "unsat": 377,
+        "sat": 2,
+        "unknown": 2
+      },
+      "unexpected": [
+        {
+          "name": "component/read/clean_conflict_evicts",
+          "status": "sat",
+          "expected": "unsat",
+          "sha256": "517b4b24dd4372bb88f4e38c2ace10f9e2601fe92caf7bec68d6842a755b7bfa",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "controls/initialized_trace_exists",
+          "status": "unknown",
+          "expected": "sat",
+          "sha256": "d7de238e10d7995902ca7b473a88f7a0b198e9ed64b5f102db75287705508169",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "controls/mutant_stale_write",
+          "status": "unknown",
+          "expected": "sat",
+          "sha256": "b4935aafab85460a199e8fc4da7096eb6be4dd38b5441276fe0abd5da0bf101d",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "second symbolic",
+      "note": "Explicit concrete macro witnesses; script construction lowercased nested Array sort name; Z3 parser error, run aborted. Fixed serialization; no solver result claimed."
+    },
+    {
+      "run": "third symbolic",
+      "note": "Four direct projection UNKNOWN; all other checks passed. Exact equality-congruence substitution, AST equality and full query coverage resolve these four.",
+      "queries": 479,
+      "passed": false,
+      "status_counts": {
+        "unsat": 471,
+        "sat": 4,
+        "unknown": 4
+      },
+      "unexpected": [
+        {
+          "name": "actual/backend_accept_wb_E/projection",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "de77c4910c1c0ac861db84b4142dc97878d6c029ffcddede0d84d38943ecba1e",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "actual/backend_accept_wb_O/projection",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "ef99c113ec70132e34ce768906300cbfee13a89ab5433b845b75741876118f54",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "actual/backend_accept_wb_drop/projection",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "9d5f144b8fd10f682087316c33fab155547518c04786b3b8f6d25dacea3b9a53",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "actual/backend_dir_idle/projection",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "af200e3619b072761bd03f9bc649543b481a2fc1332cb6fbf241cf0f13ecac3c",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "fourth symbolic",
+      "note": "Final full symbolic/interface/component/control suite passed.",
+      "queries": 479,
+      "passed": true,
+      "status_counts": {
+        "unsat": 475,
+        "sat": 4
+      },
+      "unexpected": []
+    },
+    {
+      "run": "integrated model search",
+      "note": "First unconstrained solver search for actual initialized successor returned UNKNOWN; abandoned search in favor of C27 constructive witness evaluator."
+    },
+    {
+      "run": "direct concrete trace",
+      "note": "862-tick witness chosen; whole-formula array equality queries had 607 UNKNOWN.",
+      "queries": 863,
+      "passed": false,
+      "status_counts": {
+        "unknown": 607,
+        "unsat": 256
+      },
+      "unexpected": [
+        {
+          "name": "trace/0043",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "66e91faef22cb63cb2187d24decd9e22b0eb9b518eaf502de431e4503d9d7576",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0064",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "ef1dbf2040eb654ee442747ba9e0e9995cf1eae1ec184335f8bbba481e68f0a1",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0065",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "d1209a760c20ee7092d11a0344f2571fb9e973cdd5c208af28780ff4f917549b",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0066",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "50b676c0803bfb691a42a6ae9f8ea21f2182cc165469da4d4ca2546a9d2fd658",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0067",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "a5f1c6e5bd2ddf071bdc3d2b4cb9a7dac521d36c016cbb78d91c94760cb77468",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0068",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "49987155a640c67bbf75aca8f7e6bb404a6d43be7c0ec647c3d78b7c2def9fe6",
+          "solver": "4.13.3.0"
+        }
+      ],
+      "unexpected_count": 607
+    },
+    {
+      "run": "pointwise concrete trace",
+      "note": "Selected actual disjuncts and arbitrary-index extensional decomposition; six directory-start witness queries remained UNKNOWN.",
+      "queries": 863,
+      "passed": false,
+      "status_counts": {
+        "unknown": 6,
+        "unsat": 857
+      },
+      "unexpected": [
+        {
+          "name": "trace/0171",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "261eb9e138e2647036904f965a220acddc173a49fafd947a4a648449ed764ecb",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0295",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "cbbbbf807e453cf1c71b9e14b8a40b7e4f06d27fc2beb5616903fc6cc0a7272c",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0425",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "5d48d70f8cf672a7dd518dd93acea44f00d2c5309ff166142a319b2f8d03354b",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0547",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "1ab707e130eadba91ff41b75832513558c286e386d50f712fc0d1884bbc554a0",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0681",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "049c3aed61ff94be8f0efae86c28911d1c2253214763b024a0f785560237ed21",
+          "solver": "4.13.3.0"
+        },
+        {
+          "name": "trace/0799",
+          "status": "unknown",
+          "expected": "unsat",
+          "sha256": "d6bb92719292c02b43e62a14d7d2b77959bb70cf2fe5cb74dfd4500e80a45827",
+          "solver": "4.13.3.0"
+        }
+      ]
+    },
+    {
+      "run": "final concrete trace",
+      "note": "Exact substitution and partition of every selected conjunction at all seven directory-start events; every check passed, no weakened goals.",
+      "queries": 919,
+      "passed": true,
+      "status_counts": {
+        "unsat": 919
+      },
+      "unexpected": []
+    },
+    {
+      "run": "evidence binding",
+      "note": "Initial strict equality of all source manifests rejected the C26 manifest (it intentionally predates the three separate TBE/VM sources). Explicitly checked exact C26 subset and full later manifests; all source hashes match."
+    }
+  ]
+}
