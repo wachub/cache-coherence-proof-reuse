@@ -184,3 +184,7 @@ generated formulas and all causal case groups, and records source/query
 hashes. [Manifest](../proofs/evidence/p2-completion-contract/p2-completion-contract-coverage.json).
 The gate does not independently kernel-check SMT proof objects; no full
 P2 claim, architecture change, physical timing, or novelty claim.
+
+## Follow-up proof-only interfaces
+
+[Local composition](P2_LOCAL_COMPOSITION.md) supplies the next checked receipt-lifetime, disjunctive projection and per-line ownership handoff contracts (91 expected SMT outcomes). Actual consumption/fallback, online admission and integrated bounded progress remain open.
