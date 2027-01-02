@@ -199,3 +199,7 @@ array witness resolves the satisfiability check, not an unproved safety
 obligation. The final replay has no unknowns. No kernel proof-object
 certificate, full P2 verification, RTL timing or measured end-to-end
 speedup is claimed.
+
+## Integrated successor (C35)
+
+[Online allocating requests](ONLINE_ALLOCATING_REQUESTS.md) implements the local handoff and receipt/fallback contracts in an actual four-stage controller. Its bounded admission-charge policy and source-bound progress composition provide scoped P2 closure, not arbitrary independent publishing agents or P3.
