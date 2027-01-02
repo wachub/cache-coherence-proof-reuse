@@ -1,0 +1,51 @@
+name: C35 online allocating requests proof
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/*online_allocating_requests*.py'
+      - 'tools/p2_*composition*.py'
+      - 'tools/p2_completion_contract.py'
+      - 'tools/parameterized_*.py'
+      - 'proofs/evidence/online-allocating-requests/**'
+      - 'proofs/evidence/p2-local-composition/**'
+      - '.github/workflows/online-allocating-requests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/*online_allocating_requests*.py'
+      - 'proofs/evidence/online-allocating-requests/**'
+      - '.github/workflows/online-allocating-requests.yml'
+permissions:
+  contents: read
+jobs:
+  c35-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin recorded solver
+        run: |
+          python3 -m pip install z3-solver==4.13.3.0
+          mkdir -p "$RUNNER_TEMP/z3"
+          python3 - <<'PY'
+          import os, pathlib, z3
+          lib = pathlib.Path(z3.__file__).parent / "lib" / "libz3.so"
+          assert lib.is_file(), lib
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "z3" / "libz3.so.4").symlink_to(lib)
+          PY
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/z3" >> "$GITHUB_ENV"
+      - name: Replay C35 symbolic and initialized-trace suites
+        run: python3 tools/online_allocating_requests_gate.py --work-dir proof-output/c35 --jobs 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c35-online-allocating-requests-SMT
+          path: proof-output/c35/
+          if-no-files-found: warn
