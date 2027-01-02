@@ -1896,6 +1896,51 @@
         "docs/P2_LOCAL_COMPOSITION.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "finite_refill_charge",
+      "kind": "quantitative_composition",
+      "applies_to": "Overlapping permission requests and authoritative foreground execution",
+      "reusable_unit": "Finite arrival charge plus service gap bound and forced actor cursor",
+      "method": "Charge each core/line acquisition between successful source ticks. Count at most N*L such arrivals, partition a source-free interval at arrivals, bound each credit-free gap by the local admitted-command and reclaim theorem. Compose with old source actor/architecture bounds through rank-silent local return and exact receipt retirement.",
+      "reuse_conditions": [
+        "A finite charge domain, charge is fresh and only source progress resets it",
+        "All admitted requests have forced bounded actor service",
+        "Local ownership release when drained",
+        "Source totality in unmasked state, original ordered publication arbiter and validated bounded fallback"
+      ],
+      "negative_controls": [
+        "Remove fresh-charge guard",
+        "Omit inverse release",
+        "Remove receipt identity guard"
+      ],
+      "does_not_establish": [
+        "Bounded admission of optional speculative offers",
+        "Independent publication agents",
+        "Physical shared overlay NoC progress"
+      ],
+      "introduced": "2027-01-02 IST C35",
+      "results": [
+        {
+          "claim": "770 symbolic checks and 16,559 initialized actual trace checks; derived source-step envelope and admitted/architectural progress",
+          "status": "fresh_local_SMT_checks_and_derived_temporal_composition",
+          "evidence": [
+            "proofs/evidence/online-allocating-requests/online-allocating-requests-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/online_allocating_requests.py",
+        "tools/verify_online_allocating_requests.py",
+        "tools/online_allocating_requests_gate.py"
+      ],
+      "verification_commands": [
+        "python3 tools/online_allocating_requests_gate.py --work-dir /tmp/c35 --jobs 6"
+      ],
+      "documentation": [
+        "docs/ONLINE_ALLOCATING_REQUESTS.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [

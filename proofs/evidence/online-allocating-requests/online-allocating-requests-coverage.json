@@ -1,0 +1,394 @@
+{
+  "passed": true,
+  "scope": "C35 online allocating requests with resource-local return, optional checked read retirement, serialized ordered store publication and finite per-source-tick admission charge; not P3",
+  "previous_p2_sha256": "d8ca4b2a56df1fa8346ee4cf5cc8b7a04ae9bfca5121f41f8dfa0db2ef92f4ad",
+  "catalogue": [
+    "base/base/source/backend_start_rqR",
+    "base/base/source/backend_start_rqW",
+    "base/base/source/backend_grant_E",
+    "base/base/source/backend_grant_S",
+    "base/base/source/backend_grant_M",
+    "base/base/source/backend_bulk_ack",
+    "base/base/source/backend_accept_wb_E",
+    "base/base/source/backend_accept_wb_O",
+    "base/base/source/backend_accept_wb_drop",
+    "base/base/source/backend_accept_gack",
+    "base/base/source/backend_invalidate",
+    "base/base/source/backend_recall_dirty_read",
+    "base/base/source/backend_recall_E_read",
+    "base/base/source/backend_recall_M_read_MESI",
+    "base/base/source/backend_recall_write",
+    "base/base/source/backend_deliver_grS",
+    "base/base/source/backend_deliver_grM",
+    "base/base/source/backend_ask_rqR",
+    "base/base/source/backend_ask_rqR/alu",
+    "base/base/source/backend_ask_rqR/predict",
+    "base/base/source/backend_ask_rqR/trap",
+    "base/base/source/backend_ask_rqR/halt",
+    "base/base/source/backend_ask_rqR/eret",
+    "base/base/source/backend_ask_rqR/resolve",
+    "base/base/source/backend_ask_rqR/wait_accept",
+    "base/base/source/backend_ask_rqR/wait_result",
+    "base/base/source/backend_ask_rqR/halted",
+    "base/base/source/backend_ask_rqW",
+    "base/base/source/backend_ask_rqW/alu",
+    "base/base/source/backend_ask_rqW/predict",
+    "base/base/source/backend_ask_rqW/trap",
+    "base/base/source/backend_ask_rqW/halt",
+    "base/base/source/backend_ask_rqW/eret",
+    "base/base/source/backend_ask_rqW/resolve",
+    "base/base/source/backend_ask_rqW/wait_accept",
+    "base/base/source/backend_ask_rqW/wait_result",
+    "base/base/source/backend_ask_rqW/halted",
+    "base/base/source/backend_dir_idle",
+    "base/base/source/backend_net_idle",
+    "base/base/source/drain_issue",
+    "base/base/source/drain_issue/alu",
+    "base/base/source/drain_issue/predict",
+    "base/base/source/drain_issue/trap",
+    "base/base/source/drain_issue/halt",
+    "base/base/source/drain_issue/eret",
+    "base/base/source/drain_issue/resolve",
+    "base/base/source/drain_issue/wait_accept",
+    "base/base/source/drain_issue/wait_result",
+    "base/base/source/drain_issue/halted",
+    "base/base/source/load_issue",
+    "base/base/source/cas_issue",
+    "base/base/source/store_publish",
+    "base/base/source/store_publish/alu",
+    "base/base/source/store_publish/predict",
+    "base/base/source/store_publish/trap",
+    "base/base/source/store_publish/halt",
+    "base/base/source/store_publish/eret",
+    "base/base/source/store_publish/resolve",
+    "base/base/source/store_publish/wait_accept",
+    "base/base/source/store_publish/wait_result",
+    "base/base/source/store_publish/halted",
+    "base/base/source/load_complete",
+    "base/base/source/cas_success",
+    "base/base/source/cas_failure",
+    "base/base/source/enqueue",
+    "base/base/source/forward_load",
+    "base/base/source/fence",
+    "base/base/source/frontend_idle",
+    "base/base/source/frontend_idle/alu",
+    "base/base/source/frontend_idle/predict",
+    "base/base/source/frontend_idle/trap",
+    "base/base/source/frontend_idle/halt",
+    "base/base/source/frontend_idle/eret",
+    "base/base/source/frontend_idle/resolve",
+    "base/base/source/frontend_idle/wait_accept",
+    "base/base/source/frontend_idle/wait_result",
+    "base/base/source/frontend_idle/halted",
+    "base/base/source/spec_issue",
+    "base/base/source/spec_ask_rqR",
+    "base/base/source/spec_complete_read",
+    "base/base/source/spec_cpu_idle",
+    "base/base/source/start_wait_drain_issue",
+    "base/base/source/start_wait_load_issue",
+    "base/base/source/start_wait_cas_issue",
+    "base/base/source/start_wait_spec_issue",
+    "base/base/source/wait",
+    "base/base/source/flush",
+    "base/base/transport/skip",
+    "base/base/transport/enqueue",
+    "base/base/transport/full_backpressure",
+    "base/base/transport/drain",
+    "base/base/transport/next_kind",
+    "base/window/skip",
+    "base/window/admit",
+    "base/window/sample",
+    "base/window/delay",
+    "base/window/reply",
+    "base/receipt",
+    "online/credit_new",
+    "online/credit_existing",
+    "online/skip_source",
+    "online/skip_admit",
+    "online/skip_unleased",
+    "online/return",
+    "online/skip_return",
+    "online/start_rqR",
+    "online/start_rqW",
+    "online/grant_E",
+    "online/grant_S",
+    "online/grant_M",
+    "online/bulk_ack",
+    "online/accept_wb_E",
+    "online/accept_wb_O",
+    "online/accept_wb_drop",
+    "online/accept_gack",
+    "online/invalidate",
+    "online/recall_dirty_read",
+    "online/recall_E_read",
+    "online/recall_M_read_MESI",
+    "online/recall_write",
+    "online/deliver_grS",
+    "online/deliver_grM",
+    "online/ask_rqR",
+    "online/ask_rqW",
+    "online/complete_read",
+    "online/complete_cas_fail",
+    "online/issue",
+    "online/dir_idle",
+    "online/net_idle",
+    "online/cpu_idle"
+  ],
+  "symbolic_queries": 770,
+  "symbolic_status_counts": {
+    "unsat": 767,
+    "sat": 3
+  },
+  "symbolic_index_sha256": "10f22ef634180c04ebb172529f9547fcf9fc7c4c9db60dec7ac97305ace187d5",
+  "traces": {
+    "read": {
+      "checks": 1821,
+      "stats": {
+        "mode": "read",
+        "ticks": 149,
+        "peak_allocating": 1,
+        "accepted": [
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "completed": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "local_returns": [
+          [
+            0,
+            0
+          ]
+        ],
+        "publications": [],
+        "overlap_source_ticks": 0,
+        "admissions_with_active_tbe": 0,
+        "receipt_retirement": true
+      },
+      "query_index_sha256": "482dd01ccb5dcd072745455b2e6e07e5da85a3889d99758f3f1b2d64ad7b1d14"
+    },
+    "fallback": {
+      "checks": 2892,
+      "stats": {
+        "mode": "fallback",
+        "ticks": 229,
+        "peak_allocating": 1,
+        "accepted": [
+          [
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "completed": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "local_returns": [
+          [
+            0,
+            0
+          ]
+        ],
+        "publications": [],
+        "overlap_source_ticks": 0,
+        "admissions_with_active_tbe": 0,
+        "receipt_retirement": false
+      },
+      "query_index_sha256": "a0f5b21f1bdfbac81b80c2319078e06cb7d40f382fbe8af6c57c4a0e57da0d99"
+    },
+    "rfo": {
+      "checks": 5923,
+      "stats": {
+        "mode": "rfo",
+        "ticks": 441,
+        "peak_allocating": 2,
+        "accepted": [
+          [
+            0,
+            1,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            3,
+            2
+          ]
+        ],
+        "completed": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "local_returns": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "overlap_source_ticks": 33,
+        "admissions_with_active_tbe": 1,
+        "receipt_retirement": false
+      },
+      "query_index_sha256": "fac2d3999f2721bb30136fcdc518c5d41ffbdd2dcdecf2fef04beb1d6f1385d1"
+    },
+    "rolling": {
+      "checks": 5923,
+      "stats": {
+        "mode": "rolling",
+        "ticks": 441,
+        "peak_allocating": 2,
+        "accepted": [
+          [
+            0,
+            1,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            3,
+            2
+          ]
+        ],
+        "completed": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "local_returns": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "publications": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "overlap_source_ticks": 60,
+        "admissions_with_active_tbe": 1,
+        "receipt_retirement": false
+      },
+      "query_index_sha256": "5a2df171468459a76de1005df934211697bf36abf5f9965d07fcf2e4f0ab9f9e"
+    }
+  },
+  "trace_queries": 16559,
+  "total_queries": 17329,
+  "derived_bounds": {
+    "actor_sweep": "A=L*(2*N+1)",
+    "admitted_TBE": "4*A*(8*N+15)+4 (T>0)",
+    "zero_admission_gap_cycles": "(8*N+20)*A+2",
+    "source_step_stretch": "1 if T=0, otherwise E=4*((N*L+1)*((8*N+20)*A+2)+1)",
+    "architectural": "E * prior C32 architectural bounds; mathematical composition, not kernel-checked temporal proof"
+  },
+  "source_sha256": {
+    "tools/parameterized_bridge.py": "fab9f7c0bbd10371643bc98e98badb83f3f2dd5d7f350c1de1bee6b3f64bb1c8",
+    "tools/parameterized_capacity.py": "e404475132db0e7733c743fd4802ff7f45f325dcc91d151b5e50fd929be7307c",
+    "tools/parameterized_eviction.py": "6f8d3088086fe88f470e74047d9d63e6fe56f815c932d3c1a90b967debe5ac8e",
+    "tools/parameterized_eviction_service.py": "0904cd66ffb68a77912aa4a3824e52b30e38e732dafeef681e294ab7ae382869",
+    "tools/parameterized_hierarchy.py": "e72b9f735627c8cd130490816d79a861832b06728daa1bc53d58ee400d12ff7d",
+    "tools/parameterized_instruction.py": "0d0055ad77026e1a52ee9638f692a1a56ee3d2a866ab63dfdc16e262ea43e114",
+    "tools/parameterized_line.py": "201e800fde5877e5f83acedff854446c8e577b2de36ee5b23f8676c347d94972",
+    "tools/parameterized_miniisa.py": "1b3c1f3fdaa3b3e12383ddb4f9cec2b2ed7571355bd271ff392d74e5c6f47b56",
+    "tools/parameterized_multiline.py": "154a249085500e58cfd8f8e0f09ba0cc8536eedb0ba359129fcfce04a256f5df",
+    "tools/parameterized_progress.py": "c0323dca1decd6a3e50430e0c7b1e4057ea59cd0e939fa99c25f70528c73a21e",
+    "tools/parameterized_refinement.py": "a4df06ea5aba20927315bec787e5ca13e02653ceb93fd2b084f1214a736d21e3",
+    "tools/parameterized_rob.py": "a1d9f27df4ce0ecf72e81c06b3f9ede12aea182950894ec4c7e97bc280d4db81",
+    "tools/parameterized_speculative_backend.py": "a906eb6e037f182903e22eea857862587dedcdbc952bd406e75218f713f815a0",
+    "tools/parameterized_tbe.py": "a7e2eb4262860a1ec3fa017f1fb6c4c7c82fc743f0d0d4602938db35ae4405b8",
+    "tools/parameterized_tbe_clock.py": "4e1c55aa25a27a9f709e009a9f6facffcdcb078d560e807fb85a5d462f492126",
+    "tools/parameterized_virtual_memory.py": "b51abe1c3055ab668b591632d095c0f352758621dfe604ef881be96350a8ace2",
+    "tools/parameterized_weak_memory.py": "30327a85b2b9499eb81b8b85b0b689facf4ba2ab772f4f5b3a58b3a8eebc3745",
+    "tools/allocating_request_batch.py": "4873749cdffa194c948d1b6ec2fd2aab3b0e99f88a79a5447eb732a48176d372",
+    "tools/verify_allocating_request_batch.py": "3565049f08d7d93ff61bcb4ccc911039a9fe37994a0e69b5ff54f2fce0c60a00",
+    "tools/trace_allocating_request_batch.py": "92476b454e42bebb25b8b595bb0d705370b8b4de4ec3ba2cdd97dbc42b45401e",
+    "tools/allocating_request_batch_gate.py": "6576f5a8d45bc0297ad162e3914480ef9821f77e87c17c5d8d6aed386f46c705",
+    "tools/verify_allocating_batch_interface.py": "98a15dd9d9705b7745abfabf0f69440085f687bfa621e3708a1d1ad1b05db364",
+    "tools/multi_request_window.py": "3a8d0cd27250b04e89a392063e9dd3ab5104a7896a3385ffb3acc76bdb7706c7",
+    "tools/verify_multi_request_window.py": "44dcc506af461f2bde6e9f6be8ee2af8da455dda2368fdeb6446df5c9f44d669",
+    "tools/trace_multi_request_window.py": "4ff81e634cc72c711fbff354590601107e85e97b4524bbd6b5122724f7cd8fb7",
+    "tools/multi_request_window_gate.py": "86e8f0c67e271e4a301606ee5ee786e1f0d77ee7aaeb2c19f0c43ce179c3e0b2",
+    "tools/verify_integrated_memory.py": "efb963a37d47b1a93218d3b6bf98f848f98d7ef8904e7475042e1cdfab66afe0",
+    "tools/verify_integrated_progress.py": "3cfd71ee84f47c2d3c740dffda7d64470a90c66d8aed899bba05b69dd4bc7c35",
+    "tools/verify_integrated_induction.py": "2c0650cda62d13fdea656a6fd267e5aaef0fc2b2afb54e32d666b2afa7acae65",
+    "tools/verify_integrated_totality.py": "e275b4ce8b419e7b84c74209380eb08486b86929d0e0a67e9e2e7c133f5c91a1",
+    "tools/finite_shared_cache.py": "12c738e6265a31674bcd768f6b31272339d123ad70178a741087d1f9bd6840ee",
+    "tools/configurable_transport.py": "b2a38211a8b3130c6c74b9c6096102ab508eaa7e4cd06aa883d3381cde4d7bfd",
+    "tools/trace_finite_shared_cache.py": "ad902190b157b053f6d41ec3bc0e9abd139bad626724b2919f5eefd1d353c39c",
+    "tools/overlapping_allocating_requests.py": "6ded2cef0877ca3aa81dfe9a7a246be3a05b410cb3fdaeada177b75bae74522e",
+    "tools/verify_overlapping_allocating_requests.py": "4e83262bba61f69fffa65444be49b15f3560d3de2d3b59de5531c92c9f181c90",
+    "tools/trace_overlapping_allocating_requests.py": "90dfffd385da8f98218771693335be857ac8878c651bbe2e72eb6981432e25d1",
+    "tools/overlapping_allocating_requests_gate.py": "442d134999329061b7ab6f316e751317e93f5169f4b8cfaafa09c5831b5d4d9e",
+    "tools/architectural_memory_reference.py": "09155abd66e4a680d74e7cee267fd5cd8440d4ed0e46685e8df6a07bb90a07cf",
+    "tools/finite_shared_cache_gate.py": "3fdf652cb7107ad64bbfcc1f170acfbf9c9b958eade5c9aed9b1b2a1ba5668cd",
+    "tools/p2_completion_contract.py": "e35ad5b33938e292432cff87813e5cae8dad7b4fb6b70eac5de4e746e6934c14",
+    "tools/p2_local_composition.py": "3dbb4be3dcd8aec69530d6d5f3d84474a595611c4b0e430e7bf42b6d337849b0",
+    "tools/online_allocating_requests.py": "d447ee506bb1f1ca363eb87d0f58d8e22f2dc2b4699bda16b0dc4558c8746489",
+    "tools/verify_online_allocating_requests.py": "9f8bc9c2df57439f36952727dd8c63e192888a7b6747755e7b40403eb674b165",
+    "tools/trace_online_allocating_requests.py": "96f1acc7543ed7e8688c8de090de21642cee060c15350a93b092bc878940ee9e",
+    "tools/online_allocating_requests_gate.py": "0c404e4b0ec097bc8860be1b0ad81ea6d18e07736f60f5bc9a6021fccec47ca6"
+  },
+  "solver": "4.13.3.0"
+}
