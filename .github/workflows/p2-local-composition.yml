@@ -1,0 +1,53 @@
+name: P2 local composition proof
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/p2_local_composition.py'
+      - 'tools/overlapping_allocating_requests*.py'
+      - 'tools/parameterized_*.py'
+      - 'tools/p2_completion_contract.py'
+      - 'tools/verify_overlapping_allocating_requests.py'
+      - 'proofs/evidence/p2-completion-contract/**'
+      - 'proofs/evidence/p2-local-composition/**'
+      - 'proofs/evidence/overlapping-allocating-requests/**'
+      - '.github/workflows/p2-local-composition.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/p2_local_composition.py'
+      - 'proofs/evidence/p2-local-composition/**'
+      - '.github/workflows/p2-local-composition.yml'
+permissions:
+  contents: read
+jobs:
+  contract-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin exact recorded solver
+        run: |
+          python3 -m pip install z3-solver==4.13.3.0
+          mkdir -p "$RUNNER_TEMP/z3"
+          python3 - <<'PY'
+          import os, pathlib, z3
+          lib = pathlib.Path(z3.__file__).parent / "lib" / "libz3.so"
+          assert lib.is_file(), lib
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "z3" / "libz3.so.4").symlink_to(lib)
+          PY
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/z3" >> "$GITHUB_ENV"
+      - name: Replay exact P2 contract and compare manifest
+        run: python3 tools/p2_local_composition.py --output-dir proof-output/p2-local --jobs 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2-local-composition-SMT
+          path: proof-output/p2-local/
+          if-no-files-found: warn
