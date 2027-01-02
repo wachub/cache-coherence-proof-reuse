@@ -1775,6 +1775,127 @@
         "docs/P2_COMPLETION_CONTRACT.md",
         "docs/VERIFICATION_TECHNIQUES.md"
       ]
+    },
+    {
+      "id": "disjunctive_footprint_projection",
+      "kind": "symbolic_composition",
+      "applies_to": "Transition catalogues with nested positive disjunctions",
+      "reusable_unit": "Complete small state-update footprints",
+      "method": "Project AND by Cartesian union and OR by union; discard opaque atoms; fail closed for missing/conflicting fields or excessive alternatives. Prove each effect once.",
+      "reuse_conditions": [
+        "All actual source labels and branches covered",
+        "Local invariant premises for each projected effect"
+      ],
+      "negative_controls": [
+        "Missing assignment in an OR branch",
+        "Assignment under implication or negation",
+        "Conflicting assignments"
+      ],
+      "does_not_establish": [
+        "Complete integrated induction",
+        "Measured end-to-end speedup"
+      ],
+      "introduced": "2027-01-02 IST P2 local composition",
+      "results": [
+        {
+          "claim": "127 labels, three ROB effects and four history effects; 17 UNSAT frontier, explicit preimage and immutable-prefix queries.",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-local-composition/p2-local-composition-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_local_composition.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_local_composition.py --output-dir /tmp/p2-local --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_LOCAL_COMPOSITION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "disposable_completion_receipt",
+      "kind": "lifetime_separation",
+      "applies_to": "Speculative read completion and finite TBE pool",
+      "reusable_unit": "Historic receipt keyed by immutable ROB ID",
+      "method": "Record the actual completion in an overwriteable optional H-slot cache, separating network completion from architectural consumption; use frontier/history lemmas for preservation.",
+      "reuse_conditions": [
+        "No-wrap ROB IDs",
+        "Actual read completion version and event, historical-prefix and frontier invariants",
+        "Check current identity/address/version and buffer alias at consumption",
+        "Bounded old-path fallback independent of H"
+      ],
+      "negative_controls": [
+        "H=1 ID collision",
+        "Actual completion capture SAT control"
+      ],
+      "does_not_establish": [
+        "Installed correctness of the new receipt consumption path",
+        "Bounded fallback progress"
+      ],
+      "introduced": "2027-01-02 IST P2 local composition",
+      "results": [
+        {
+          "claim": "6 UNSAT local capture/frame/preservation checks plus two associated SAT controls.",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-local-composition/p2-local-composition-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_local_composition.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_local_composition.py --output-dir /tmp/p2-local --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_LOCAL_COMPOSITION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
+    },
+    {
+      "id": "line_local_lease_transfer",
+      "kind": "refinement_and_partial_order",
+      "applies_to": "Concurrent allocating requests sharing source and overlay physical cache",
+      "reusable_unit": "Neutral line-local ownership handoff and commuting distinct-line returns",
+      "method": "Copy one locally quiet line into an overlay; return one locally drained line and matching WT data/tag cells. Preserve actual observation and authority. Compose independent returns pointwise.",
+      "reuse_conditions": [
+        "Source/overlay tag-domain and protection premises",
+        "Local source idle and reverse-slot readiness for take",
+        "Local reverse bindings and overlay transaction idle for return",
+        "Install guard coverage and fair admission"
+      ],
+      "negative_controls": [
+        "Take and return with a different active TBE, local SAT controls"
+      ],
+      "does_not_establish": [
+        "Unrestricted online scheduling and admission",
+        "End-to-end P2 bounded progress"
+      ],
+      "introduced": "2027-01-02 IST P2 local composition",
+      "results": [
+        {
+          "claim": "24 return, 10 take, 30 commutativity UNSAT checks; two associated local SAT controls.",
+          "status": "fresh_local_SMT_checks",
+          "evidence": [
+            "proofs/evidence/p2-local-composition/p2-local-composition-coverage.json"
+          ]
+        }
+      ],
+      "implementation": [
+        "tools/p2_local_composition.py"
+      ],
+      "verification_commands": [
+        "python3 tools/p2_local_composition.py --output-dir /tmp/p2-local --jobs 6"
+      ],
+      "documentation": [
+        "docs/P2_LOCAL_COMPOSITION.md",
+        "docs/VERIFICATION_TECHNIQUES.md"
+      ]
     }
   ],
   "open_proof_goals": [
